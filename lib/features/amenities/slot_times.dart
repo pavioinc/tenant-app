@@ -30,3 +30,24 @@ String dayLabel(String day, DateTime now) {
 
 String slotWhen(DateTime start, DateTime end) =>
     '${formatDisplayDate(indiaDay(start))}, ${timeRange(start, end)}';
+
+/// "45 min", "2 h 10 min", "3 days".
+String durationWords(Duration duration) {
+  final minutes = (duration.inSeconds / 60).ceil();
+  if (minutes < 60) return '$minutes min';
+  if (minutes >= 48 * 60) return '${minutes ~/ (24 * 60)} days';
+  final rest = minutes % 60;
+  return '${minutes ~/ 60} h${rest == 0 ? '' : ' $rest min'}';
+}
+
+/// "Thu", for a day given as YYYY-MM-DD.
+String weekdayShort(String day) =>
+    _shortWeekdays[DateTime.parse(day).weekday - 1];
+
+enum DayPart { morning, afternoon, evening }
+
+DayPart dayPart(DateTime instant) {
+  final hour = indiaClock(instant).hour;
+  if (hour < 12) return DayPart.morning;
+  return hour < 17 ? DayPart.afternoon : DayPart.evening;
+}

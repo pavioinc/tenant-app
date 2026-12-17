@@ -104,11 +104,13 @@ class _Server {
     Map<String, dynamic>? overview,
     this.bookings = const [],
     this.onPost,
+    this.slots,
   }) : overview = overview ?? _overview();
 
   final Map<String, dynamic> overview;
   final List<Map<String, dynamic>> bookings;
   final http.Response Function(http.Request request)? onPost;
+  final List<Map<String, dynamic>>? slots;
   final posts = <http.Request>[];
 
   AmenitiesRepository get repository => AmenitiesRepository(
@@ -124,22 +126,24 @@ class _Server {
             'date': request.url.queryParameters['date'],
             'open': true,
             'price': 5000,
-            'slots': [
-              {
-                'starts_at': '2027-01-09T08:30:00.000Z',
-                'ends_at': '2027-01-09T09:30:00.000Z',
-                'mine': false,
-                'units': [
-                  {'unit_id': 'u1', 'label': 'Machine 1'},
+            'slots':
+                slots ??
+                [
+                  {
+                    'starts_at': '2027-01-09T08:30:00.000Z',
+                    'ends_at': '2027-01-09T09:30:00.000Z',
+                    'mine': false,
+                    'units': [
+                      {'unit_id': 'u1', 'label': 'Machine 1'},
+                    ],
+                  },
+                  {
+                    'starts_at': '2027-01-09T09:30:00.000Z',
+                    'ends_at': '2027-01-09T10:30:00.000Z',
+                    'mine': false,
+                    'units': <Object>[],
+                  },
                 ],
-              },
-              {
-                'starts_at': '2027-01-09T09:30:00.000Z',
-                'ends_at': '2027-01-09T10:30:00.000Z',
-                'mine': false,
-                'units': <Object>[],
-              },
-            ],
           });
         }
         if (path.endsWith('/bookings')) return _json({'bookings': bookings});
@@ -187,19 +191,61 @@ void main() {
     expect(dayLabel('2027-01-11', _now), 'Mon 11');
   });
 
-  testWidgets('lists what can be booked, the bookings and the limit', (
+  testWidgets('puts the next booking on a pass, with the time left to scan', (
     tester,
   ) async {
     await _pump(tester, _Server(bookings: [_booking()]));
 
-    expect(find.text('Washing machine · Machine 1'), findsOneWidget);
-    expect(find.text('Booked · ₹50 · start by 11:45 AM'), findsOneWidget);
+    expect(find.text('Washing machine, Machine 1'), findsOneWidget);
+    expect(find.text('11:30 AM'), findsOneWidget);
+    expect(find.text('Today, until 12:30 PM'), findsOneWidget);
+    expect(find.text('15 min left to scan'), findsOneWidget);
     expect(find.text('Scan to start'), findsOneWidget);
-    expect(find.text('₹50 a slot'), findsOneWidget);
     expect(
       find.text('₹65 of your ₹2,000 limit for extras is in use'),
       findsOneWidget,
     );
+  });
+
+  testWidgets('draws what is left of today and names the next free time', (
+    tester,
+  ) async {
+    final handle = tester.ensureSemantics();
+    await _pump(tester, _Server());
+
+    expect(find.text('Next free today at 2:00 PM'), findsOneWidget);
+    expect(
+      find.bySemanticsLabel(RegExp('1 of 2 times free today')),
+      findsOneWidget,
+    );
+    expect(find.text('₹50'), findsOneWidget);
+    handle.dispose();
+  });
+
+  testWidgets('says how long until a later booking, and still offers to scan', (
+    tester,
+  ) async {
+    final later = _booking(canStart: false)
+      ..['starts_at'] = '2027-01-09T08:10:00.000Z'
+      ..['ends_at'] = '2027-01-09T09:10:00.000Z'
+      ..['start_by'] = '2027-01-09T08:25:00.000Z';
+    await _pump(tester, _Server(bookings: [later]));
+
+    expect(find.text('Starts in 2 h 10 min'), findsOneWidget);
+    expect(find.text('Scan to start'), findsNothing);
+    expect(find.text('Scan a machine'), findsOneWidget);
+  });
+
+  testWidgets('keeps past bookings closed until asked for', (tester) async {
+    await _pump(
+      tester,
+      _Server(bookings: [_booking(status: 'completed', canStart: false)]),
+    );
+
+    expect(find.text('Used'), findsNothing);
+    await tester.tap(find.text('Last 30 days'));
+    await tester.pumpAndSettle();
+    expect(find.text('Used'), findsOneWidget);
   });
 
   testWidgets('says why booking is not possible and does not open the times', (
@@ -223,6 +269,33 @@ void main() {
     expect(find.text('Today'), findsNothing);
   });
 
+  testWidgets('counts the last free machine where there are several', (
+    tester,
+  ) async {
+    Map<String, dynamic> slot(String start, List<String> units) => {
+      'starts_at': '2027-01-09T$start:00.000Z',
+      'ends_at': '2027-01-09T12:00:00.000Z',
+      'mine': false,
+      'units': [
+        for (final unit in units) {'unit_id': unit, 'label': unit},
+      ],
+    };
+    await _pump(
+      tester,
+      _Server(
+        slots: [
+          slot('08:30', ['u1']),
+          slot('09:30', ['u1', 'u2']),
+        ],
+      ),
+    );
+
+    await tester.tap(find.text('Washing machine'));
+    await tester.pumpAndSettle();
+    expect(find.text('1 free'), findsOneWidget);
+    expect(find.text('2 free'), findsOneWidget);
+  });
+
   testWidgets('shows the price and the rules before booking a slot', (
     tester,
   ) async {
@@ -231,10 +304,14 @@ void main() {
 
     await tester.tap(find.text('Washing machine'));
     await tester.pumpAndSettle();
-    expect(find.text('₹50 a slot, added to your next invoice'), findsOneWidget);
+    expect(
+      find.text('₹50 a time, added to your next invoice. Each is 1 h.'),
+      findsOneWidget,
+    );
+    expect(find.text('Afternoon'), findsOneWidget);
     expect(find.text('Full'), findsOneWidget);
 
-    await tester.tap(find.text('2:00 PM – 3:00 PM'));
+    await tester.tap(find.text('2:00 PM'));
     await tester.pumpAndSettle();
     expect(
       find.text('₹50 goes on your next invoice once you start.'),
@@ -274,7 +351,7 @@ void main() {
       await _pump(tester, server);
       await tester.tap(find.text('Washing machine'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('2:00 PM – 3:00 PM'));
+      await tester.tap(find.text('2:00 PM'));
       await tester.pumpAndSettle();
 
       await tester.tap(find.text('Book for ₹50'));
@@ -327,7 +404,7 @@ void main() {
     );
     await _pump(tester, server);
 
-    await tester.tap(find.text('Cancel'));
+    await tester.tap(find.text('Cancel booking'));
     await tester.pumpAndSettle();
     expect(
       find.text('It is late to cancel: a ₹20 fee goes on your next invoice.'),
@@ -337,9 +414,9 @@ void main() {
     await tester.pumpAndSettle();
     expect(server.posts, isEmpty);
 
-    await tester.tap(find.text('Cancel'));
-    await tester.pumpAndSettle();
     await tester.tap(find.text('Cancel booking'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(TextButton, 'Cancel booking').last);
     await tester.pumpAndSettle();
     expect(server.posts.single.url.path, endsWith('/bookings/b1/cancel'));
   });
