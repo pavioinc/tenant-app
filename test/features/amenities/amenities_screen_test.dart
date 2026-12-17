@@ -147,6 +147,7 @@ class _Server {
           });
         }
         if (path.endsWith('/bookings')) return _json({'bookings': bookings});
+        if (path.endsWith('/orders')) return _json({'orders': <Object>[]});
         return _json(overview);
       }),
     ),

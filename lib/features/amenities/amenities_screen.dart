@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import '../../core/api_client.dart';
+import '../../core/date_utils.dart';
 import '../../theme/pavio_colors.dart';
 import '../../theme/pavio_spacing.dart';
 import '../../theme/pavio_text_styles.dart';
@@ -8,8 +9,12 @@ import '../auth/auth_repository.dart';
 import '../payments/money.dart';
 import 'amenities_repository.dart';
 import 'booking_pass.dart';
+import 'code_screen.dart';
 import 'day_strip.dart';
+import 'order_card.dart';
+import 'report_dialog.dart';
 import 'scan_screen.dart';
+import 'service_request_sheet.dart';
 import 'slot_times.dart';
 import 'slots_screen.dart';
 
@@ -49,6 +54,7 @@ class AmenitiesScreen extends StatefulWidget {
 class _AmenitiesScreenState extends State<AmenitiesScreen> {
   AmenityOverview? _overview;
   List<Booking> _bookings = [];
+  List<ServiceOrder> _orders = [];
   String? _error;
   bool _busy = false;
   // What is left of today for each amenity, filled in after the screen is up.
@@ -107,10 +113,12 @@ class _AmenitiesScreenState extends State<AmenitiesScreen> {
       final token = await _token();
       final overview = await widget.repository.overview(token);
       final bookings = await widget.repository.bookings(token);
+      final orders = await widget.repository.orders(token);
       if (!mounted) return;
       setState(() {
         _overview = overview;
         _bookings = bookings;
+        _orders = orders;
         _error = null;
       });
       await _loadToday(token, overview.amenities);
@@ -186,6 +194,71 @@ class _AmenitiesScreenState extends State<AmenitiesScreen> {
     });
   }
 
+  Future<void> _cancelOrder(ServiceOrder order) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Cancel this request?'),
+        content: const Text('There is no charge.'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: const Text('Keep it'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(true),
+            child: const Text('Cancel request'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+    await _act((token) async {
+      await widget.repository.cancelOrder(token, order.orderId);
+      return 'Request cancelled';
+    });
+  }
+
+  Future<void> _report(ServiceOrder order) async {
+    final message = await askWhatIsWrong(context);
+    if (message == null || !mounted) return;
+    await _act((token) async {
+      await widget.repository.reportOrder(token, order.orderId, message);
+      return 'Sent to the desk';
+    });
+  }
+
+  Future<void> _ask(Service service) async {
+    final asked = await showModalBottomSheet<bool>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (_) => ServiceRequestSheet(
+        auth: widget.auth,
+        repository: widget.repository,
+        service: service,
+        clock: widget.clock,
+      ),
+    );
+    if (!mounted) return;
+    if (asked == true) _say('Asked. Take your things to the desk.');
+    await _load();
+  }
+
+  Future<void> _showCode() async {
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute(
+        builder: (_) => CodeScreen(
+          auth: widget.auth,
+          repository: widget.repository,
+          clock: widget.clock,
+        ),
+      ),
+    );
+    // Something may have been handed over while it was up.
+    if (mounted) await _load();
+  }
+
   Future<void> _open(Amenity amenity) async {
     await Navigator.of(context).push<bool>(
       MaterialPageRoute(
@@ -231,6 +304,35 @@ class _AmenitiesScreenState extends State<AmenitiesScreen> {
       });
     final past = _bookings.where((b) => !b.isCurrent).toList();
     final now = widget.clock();
+    final orders = _orders.where((o) => o.needsAttention).toList();
+    final oldOrders = _orders.where((o) => !o.needsAttention).toList();
+    final laundry = <Widget>[
+      if (orders.isNotEmpty || overview.services.isNotEmpty) ...[
+        Text('Laundry and ironing', style: PavioText.h3),
+        const SizedBox(height: PavioSpacing.s12),
+        for (final order in orders)
+          OrderCard(
+            order: order,
+            now: now,
+            onCancel: _busy ? null : () => _cancelOrder(order),
+            onReport: _busy ? null : () => _report(order),
+          ),
+        if (orders.any((o) => o.isOpen)) ...[
+          // Elevated, so it takes the app's button shape and height from the theme.
+          ElevatedButton.icon(
+            onPressed: _showCode,
+            icon: const Icon(Icons.qr_code_2),
+            label: const Text('Show my code'),
+          ),
+          const SizedBox(height: PavioSpacing.s12),
+        ],
+        for (final service in overview.services)
+          _serviceCard(service, overview.canBook),
+        const SizedBox(height: PavioSpacing.s12),
+      ],
+    ];
+    // With something on the go, it comes before the things that could be booked.
+    final laundryFirst = orders.any((o) => o.isOpen || o.canReport);
 
     return ListView(
       padding: const EdgeInsets.all(PavioSpacing.s16),
@@ -262,18 +364,25 @@ class _AmenitiesScreenState extends State<AmenitiesScreen> {
           for (final booking in current.skip(1)) _later(booking, now),
           const SizedBox(height: PavioSpacing.s24),
         ],
+        if (laundryFirst) ...laundry,
         if (overview.amenities.isNotEmpty) ...[
           Text('Book a time', style: PavioText.h3),
           const SizedBox(height: PavioSpacing.s12),
           for (final amenity in overview.amenities)
             _amenityCard(amenity, overview.canBook),
-          if (overview.creditLimit != null) ...[
-            const SizedBox(height: PavioSpacing.s8),
-            _limit(overview.creditOwed!, overview.creditLimit!),
-          ],
-        ] else if (overview.message == null)
+        ],
+        if (!laundryFirst) ...laundry,
+        if (overview.amenities.isEmpty &&
+            laundry.isEmpty &&
+            overview.message == null)
           Text('There is nothing to book yet.', style: PavioText.body),
-        if (past.isNotEmpty) ...[
+        if (overview.creditLimit != null &&
+            (overview.amenities.isNotEmpty ||
+                overview.services.isNotEmpty)) ...[
+          const SizedBox(height: PavioSpacing.s8),
+          _limit(overview.creditOwed!, overview.creditLimit!),
+        ],
+        if (past.isNotEmpty || oldOrders.isNotEmpty) ...[
           const SizedBox(height: PavioSpacing.s16),
           // Closed until asked for: the screen is about what happens next.
           Theme(
@@ -281,7 +390,10 @@ class _AmenitiesScreenState extends State<AmenitiesScreen> {
             child: ExpansionTile(
               tilePadding: EdgeInsets.zero,
               title: Text('Last 30 days', style: PavioText.label),
-              children: [for (final booking in past) _pastRow(booking)],
+              children: [
+                for (final booking in past) _pastRow(booking),
+                for (final order in oldOrders) _pastOrderRow(order),
+              ],
             ),
           ),
         ],
@@ -377,6 +489,78 @@ class _AmenitiesScreenState extends State<AmenitiesScreen> {
       ),
     );
   }
+
+  Widget _serviceCard(Service service, bool canBook) {
+    final radius = BorderRadius.circular(PavioRadius.card);
+    final cheapest = service.items.isEmpty
+        ? null
+        : service.items.reduce((a, b) => a.price <= b.price ? a : b);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: PavioSpacing.s12),
+      child: Material(
+        color: PavioColors.white,
+        shape: RoundedRectangleBorder(
+          borderRadius: radius,
+          side: const BorderSide(color: PavioColors.line),
+        ),
+        child: InkWell(
+          borderRadius: radius,
+          onTap: canBook ? () => _ask(service) : null,
+          child: Padding(
+            padding: const EdgeInsets.all(PavioSpacing.s16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(child: Text(service.name, style: PavioText.h3)),
+                    if (cheapest != null)
+                      Text(
+                        'from ${formatPaise(cheapest.price)}',
+                        style: PavioText.label.copyWith(
+                          color: PavioColors.gold800,
+                        ),
+                      ),
+                  ],
+                ),
+                if (service.description != null)
+                  Text(service.description!, style: _muted),
+                Text(
+                  'Ready about ${service.turnaroundHours} hours after drop-off',
+                  style: _muted,
+                ),
+                const SizedBox(height: PavioSpacing.s8),
+                Text(
+                  'Ask for a drop-off',
+                  style: PavioText.sectionTitle.copyWith(
+                    color: canBook
+                        ? PavioColors.primary700
+                        : PavioColors.ink500,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _pastOrderRow(ServiceOrder order) => ListTile(
+    contentPadding: EdgeInsets.zero,
+    dense: true,
+    title: Text(order.amenityName, style: PavioText.bodySmall),
+    subtitle: Text(
+      '${formatDisplayDate(order.dropOffDate)}'
+      '${order.total > 0 ? ', ${formatPaise(order.total)}' : ''}',
+      style: _muted,
+    ),
+    trailing: Text(
+      order.status == 'cancelled' ? 'Cancelled' : 'Collected',
+      style: _muted,
+    ),
+  );
 
   Widget _limit(int owed, int limit) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
