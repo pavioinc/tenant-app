@@ -19,11 +19,15 @@ class CodeScreen extends StatefulWidget {
     required this.auth,
     required this.repository,
     this.clock = DateTime.now,
+    this.hint = 'Show this at the desk.',
   });
 
   final AuthRepository auth;
   final AmenitiesRepository repository;
   final DateTime Function() clock;
+
+  /// Where the resident shows it.
+  final String hint;
 
   @override
   State<CodeScreen> createState() => _CodeScreenState();
@@ -93,11 +97,7 @@ class _CodeScreenState extends State<CodeScreen> {
       body: ListView(
         padding: const EdgeInsets.all(PavioSpacing.s24),
         children: [
-          Text(
-            'Show this at the desk.',
-            style: PavioText.body,
-            textAlign: TextAlign.center,
-          ),
+          Text(widget.hint, style: PavioText.body, textAlign: TextAlign.center),
           const SizedBox(height: PavioSpacing.s24),
           if (code != null) ...[
             Center(

@@ -63,6 +63,15 @@ class ApiClient {
     return _decode(res);
   }
 
+  Future<Map<String, dynamic>> put(String path, Map<String, dynamic> body, {String? token}) async {
+    final res = await _client.put(
+      Uri.parse('$baseUrl$path'),
+      headers: {'Content-Type': 'application/json', if (token != null) 'Authorization': 'Bearer $token'},
+      body: jsonEncode(body),
+    );
+    return _decode(res);
+  }
+
   Future<void> delete(String path, {String? token, Map<String, dynamic>? body}) async {
     final res = await _client.delete(
       Uri.parse('$baseUrl$path'),
