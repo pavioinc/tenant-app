@@ -1,6 +1,7 @@
 import 'dart:math';
 import 'package:flutter/material.dart';
 import '../../core/api_client.dart';
+import '../../core/date_utils.dart';
 import '../../theme/pavio_colors.dart';
 import '../../theme/pavio_spacing.dart';
 import '../../theme/pavio_text_styles.dart';
@@ -128,10 +129,11 @@ class _SlotsScreenState extends State<SlotsScreen> {
                 for (final day in days)
                   Padding(
                     padding: const EdgeInsets.only(right: PavioSpacing.s8),
-                    child: ChoiceChip(
-                      label: Text(dayLabel(day, now)),
+                    child: _DayPill(
+                      day: day,
+                      label: dayLabel(day, now),
                       selected: day == _date,
-                      onSelected: (_) {
+                      onTap: () {
                         _date = day;
                         _load();
                       },
@@ -140,13 +142,13 @@ class _SlotsScreenState extends State<SlotsScreen> {
               ],
             ),
           ),
-          Expanded(child: _slots()),
+          Expanded(child: _slots(now)),
         ],
       ),
     );
   }
 
-  Widget _slots() {
+  Widget _slots(DateTime now) {
     if (_error != null) {
       return Center(
         child: Column(
@@ -161,40 +163,193 @@ class _SlotsScreenState extends State<SlotsScreen> {
     final day = _day;
     if (day == null) return const Center(child: CircularProgressIndicator());
     if (day.slots.isEmpty) {
-      return Center(child: Text('No times on this day', style: PavioText.body));
+      return Center(
+        child: Text(
+          day.open ? 'No times left on this day' : 'Not open for booking yet',
+          style: PavioText.body,
+        ),
+      );
     }
+    final first = day.slots.first;
+    final length = durationWords(first.endsAt.difference(first.startsAt));
+    // With more than one machine, every open time says how many are left, one included.
+    final several = day.slots.any((s) => s.freeUnits.length > 1);
     return ListView(
+      padding: const EdgeInsets.symmetric(horizontal: PavioSpacing.s16),
       children: [
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: PavioSpacing.s16),
-          child: Text(
-            day.price == 0
-                ? 'No charge'
-                : '${formatPaise(day.price)} a slot, added to your next invoice',
-            style: PavioText.bodySmall.copyWith(color: PavioColors.ink500),
+        Text(
+          day.price == 0
+              ? 'No charge. Each time is $length.'
+              : '${formatPaise(day.price)} a time, added to your next invoice. Each is $length.',
+          style: PavioText.bodySmall.copyWith(color: PavioColors.ink700),
+        ),
+        for (final part in DayPart.values)
+          if (day.slots.any((s) => dayPart(s.startsAt) == part)) ...[
+            const SizedBox(height: PavioSpacing.s20),
+            Text(_partNames[part]!, style: PavioText.label),
+            const SizedBox(height: PavioSpacing.s8),
+            LayoutBuilder(
+              builder: (context, constraints) {
+                // Three to a row, so a whole day is taken in at a glance.
+                final width = (constraints.maxWidth - 2 * PavioSpacing.s8) / 3;
+                return Wrap(
+                  spacing: PavioSpacing.s8,
+                  runSpacing: PavioSpacing.s8,
+                  children: [
+                    for (final slot in day.slots.where(
+                      (s) => dayPart(s.startsAt) == part,
+                    ))
+                      SizedBox(
+                        width: width,
+                        child: _TimeTile(
+                          slot: slot,
+                          countFree: several,
+                          onTap: () => _choose(slot, day.price),
+                        ),
+                      ),
+                  ],
+                );
+              },
+            ),
+          ],
+        const SizedBox(height: PavioSpacing.s24),
+      ],
+    );
+  }
+}
+
+const _partNames = {
+  DayPart.morning: 'Morning',
+  DayPart.afternoon: 'Afternoon',
+  DayPart.evening: 'Evening',
+};
+
+/// A day to pick: its name over its date.
+class _DayPill extends StatelessWidget {
+  const _DayPill({
+    required this.day,
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final String day;
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final colour = selected ? PavioColors.white : PavioColors.ink900;
+    final radius = BorderRadius.circular(PavioRadius.card);
+    final named = label == 'Today' || label == 'Tomorrow';
+    return Semantics(
+      button: true,
+      selected: selected,
+      child: Material(
+        color: selected ? PavioColors.primary700 : PavioColors.white,
+        shape: RoundedRectangleBorder(
+          borderRadius: radius,
+          side: BorderSide(
+            color: selected ? PavioColors.primary700 : PavioColors.line,
           ),
         ),
-        for (final slot in day.slots)
-          ListTile(
-            title: Text(
-              timeRange(slot.startsAt, slot.endsAt),
-              style: PavioText.body,
+        child: InkWell(
+          borderRadius: radius,
+          onTap: onTap,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minWidth: 76),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: PavioSpacing.s12,
+                vertical: PavioSpacing.s8,
+              ),
+              child: Column(
+                children: [
+                  Text(
+                    named ? label : weekdayShort(day),
+                    style: PavioText.caption.copyWith(color: colour),
+                  ),
+                  Text(
+                    '${DateTime.parse(day).day}',
+                    style: PavioText.h2.copyWith(color: colour),
+                  ),
+                ],
+              ),
             ),
-            subtitle: Text(
-              slot.mine
-                  ? 'Booked by you'
-                  : slot.freeUnits.isEmpty
-                  ? 'Full'
-                  : '${slot.freeUnits.length} free',
-              style: PavioText.bodySmall.copyWith(color: PavioColors.ink500),
-            ),
-            enabled: !slot.mine && slot.freeUnits.isNotEmpty,
-            trailing: !slot.mine && slot.freeUnits.isNotEmpty
-                ? const Icon(Icons.chevron_right)
-                : null,
-            onTap: () => _choose(slot, day.price),
           ),
-      ],
+        ),
+      ),
+    );
+  }
+}
+
+/// One time: free to take, already the resident's, or gone.
+class _TimeTile extends StatelessWidget {
+  const _TimeTile({
+    required this.slot,
+    required this.countFree,
+    required this.onTap,
+  });
+
+  final Slot slot;
+  final bool countFree;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final full = !slot.mine && slot.freeUnits.isEmpty;
+    final free = !slot.mine && !full;
+    final radius = BorderRadius.circular(PavioRadius.button);
+    final note = slot.mine
+        ? 'Yours'
+        : full
+        ? 'Full'
+        : countFree
+        ? '${slot.freeUnits.length} free'
+        : null;
+    return Semantics(
+      button: true,
+      enabled: free,
+      child: Material(
+        color: slot.mine
+            ? PavioColors.primary100
+            : full
+            ? PavioColors.canvas
+            : PavioColors.white,
+        shape: RoundedRectangleBorder(
+          borderRadius: radius,
+          side: BorderSide(
+            color: slot.mine
+                ? PavioColors.primary700
+                : full
+                ? PavioColors.canvas
+                : PavioColors.ink300,
+          ),
+        ),
+        child: InkWell(
+          borderRadius: radius,
+          onTap: free ? onTap : null,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(
+              minHeight: PavioSpacing.buttonHeightMobile + PavioSpacing.s8,
+            ),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Text(
+                  clockTime(slot.startsAt),
+                  style: PavioText.sectionTitle.copyWith(
+                    color: full ? PavioColors.ink500 : PavioColors.ink900,
+                    decoration: full ? TextDecoration.lineThrough : null,
+                  ),
+                ),
+                if (note != null) Text(note, style: PavioText.caption),
+              ],
+            ),
+          ),
+        ),
+      ),
     );
   }
 }
@@ -244,16 +399,25 @@ class _ConfirmSheetState extends State<_ConfirmSheet> {
     }
   }
 
-  List<String> get _rules {
+  List<(IconData, String)> get _rules {
     final amenity = widget.amenity;
     return [
-      widget.price == 0
-          ? 'No charge for this slot.'
-          : '${formatPaise(widget.price)} goes on your next invoice once you start.',
+      (
+        Icons.receipt_long_outlined,
+        widget.price == 0
+            ? 'No charge for this time.'
+            : '${formatPaise(widget.price)} goes on your next invoice once you start.',
+      ),
       if (amenity.lateCancelFee > 0)
-        'Free to cancel until ${amenity.cancelCutoffMinutes} minutes before. After that the fee is ${formatPaise(amenity.lateCancelFee)}.',
-      'Scan the code on the machine within ${amenity.graceMinutes} minutes of the start, or the slot is released'
-          '${amenity.noShowFee > 0 ? ' and a ${formatPaise(amenity.noShowFee)} fee applies' : ''}.',
+        (
+          Icons.event_busy_outlined,
+          'Free to cancel until ${amenity.cancelCutoffMinutes} minutes before. After that the fee is ${formatPaise(amenity.lateCancelFee)}.',
+        ),
+      (
+        Icons.qr_code_scanner,
+        'Scan the code on the machine within ${amenity.graceMinutes} minutes of the start, or the time is released'
+            '${amenity.noShowFee > 0 ? ' and a ${formatPaise(amenity.noShowFee)} fee applies' : ''}.',
+      ),
     ];
   }
 
@@ -266,10 +430,11 @@ class _ConfirmSheetState extends State<_ConfirmSheet> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(widget.amenity.name, style: PavioText.h3),
+            Text(widget.amenity.name, style: PavioText.body),
+            Text(clockTime(widget.slot.startsAt), style: PavioText.display),
             Text(
-              slotWhen(widget.slot.startsAt, widget.slot.endsAt),
-              style: PavioText.body,
+              'to ${clockTime(widget.slot.endsAt)}, ${formatDisplayDate(indiaDay(widget.slot.startsAt))}',
+              style: PavioText.body.copyWith(color: PavioColors.ink700),
             ),
             const SizedBox(height: PavioSpacing.s12),
             if (widget.slot.freeUnits.length > 1) ...[
@@ -287,16 +452,27 @@ class _ConfirmSheetState extends State<_ConfirmSheet> {
                 ],
               ),
               const SizedBox(height: PavioSpacing.s12),
-            ] else
+            ] else ...[
               Text(_unit.label, style: PavioText.body),
-            for (final rule in _rules)
+              const SizedBox(height: PavioSpacing.s12),
+            ],
+            for (final (icon, rule) in _rules)
               Padding(
-                padding: const EdgeInsets.only(bottom: PavioSpacing.s8),
-                child: Text(
-                  rule,
-                  style: PavioText.bodySmall.copyWith(
-                    color: PavioColors.ink700,
-                  ),
+                padding: const EdgeInsets.only(bottom: PavioSpacing.s12),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Icon(icon, size: 20, color: PavioColors.primary700),
+                    const SizedBox(width: PavioSpacing.s12),
+                    Expanded(
+                      child: Text(
+                        rule,
+                        style: PavioText.bodySmall.copyWith(
+                          color: PavioColors.ink700,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
             if (_error != null)

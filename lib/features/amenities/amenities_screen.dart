@@ -1,19 +1,19 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import '../../core/api_client.dart';
 import '../../theme/pavio_colors.dart';
 import '../../theme/pavio_spacing.dart';
 import '../../theme/pavio_text_styles.dart';
-import '../../widgets/pavio_menu_row.dart';
 import '../auth/auth_repository.dart';
 import '../payments/money.dart';
 import 'amenities_repository.dart';
+import 'booking_pass.dart';
+import 'day_strip.dart';
 import 'scan_screen.dart';
 import 'slot_times.dart';
 import 'slots_screen.dart';
 
 const _statusLabels = {
-  'booked': 'Booked',
-  'in_use': 'In use',
   'completed': 'Used',
   'cancelled': 'Cancelled',
   'late_cancelled': 'Cancelled late',
@@ -51,11 +51,49 @@ class _AmenitiesScreenState extends State<AmenitiesScreen> {
   List<Booking> _bookings = [];
   String? _error;
   bool _busy = false;
+  // What is left of today for each amenity, filled in after the screen is up.
+  Map<String, List<Slot>> _today = {};
+  Timer? _tick;
 
   @override
   void initState() {
     super.initState();
     _load();
+    // Keeps the countdown on the pass moving.
+    _tick = Timer.periodic(const Duration(seconds: 20), (_) {
+      if (mounted && _bookings.any((b) => b.isCurrent)) setState(() {});
+    });
+  }
+
+  @override
+  void dispose() {
+    _tick?.cancel();
+    super.dispose();
+  }
+
+  Future<void> _loadToday(String token, List<Amenity> amenities) async {
+    final date = indiaDay(widget.clock());
+    final entries = await Future.wait(
+      amenities.map((amenity) async {
+        try {
+          final day = await widget.repository.slots(
+            token,
+            amenity.amenityId,
+            date,
+          );
+          return MapEntry(amenity.amenityId, day.slots);
+        } catch (_) {
+          // The line is a convenience: without it the amenity can still be opened.
+          return null;
+        }
+      }),
+    );
+    if (!mounted) return;
+    setState(
+      () => _today = Map.fromEntries(
+        entries.whereType<MapEntry<String, List<Slot>>>(),
+      ),
+    );
   }
 
   Future<String> _token() async {
@@ -75,6 +113,7 @@ class _AmenitiesScreenState extends State<AmenitiesScreen> {
         _bookings = bookings;
         _error = null;
       });
+      await _loadToday(token, overview.amenities);
     } catch (error) {
       if (!mounted) return;
       setState(
@@ -184,17 +223,19 @@ class _AmenitiesScreenState extends State<AmenitiesScreen> {
         ],
       );
     }
-    // Upcoming first, soonest on top; then what is past, newest on top.
+    // What is running or comes next goes on the pass; anything after it is listed below.
     final current = _bookings.where((b) => b.isCurrent).toList()
-      ..sort((a, b) => a.startsAt.compareTo(b.startsAt));
+      ..sort((a, b) {
+        if (a.status != b.status) return a.status == 'in_use' ? -1 : 1;
+        return a.startsAt.compareTo(b.startsAt);
+      });
     final past = _bookings.where((b) => !b.isCurrent).toList();
-    final canStartSome = current.any((b) => b.canStart);
-    final muted = PavioText.bodySmall.copyWith(color: PavioColors.ink500);
+    final now = widget.clock();
 
     return ListView(
       padding: const EdgeInsets.all(PavioSpacing.s16),
       children: [
-        if (_error != null) Text(_error!, style: muted),
+        if (_error != null) Text(_error!, style: _muted),
         if (overview.message != null) ...[
           Container(
             padding: const EdgeInsets.all(PavioSpacing.s16),
@@ -212,120 +253,163 @@ class _AmenitiesScreenState extends State<AmenitiesScreen> {
           const SizedBox(height: PavioSpacing.s16),
         ],
         if (current.isNotEmpty) ...[
-          Text('Your bookings', style: PavioText.label),
-          const SizedBox(height: PavioSpacing.s8),
-          for (final booking in current) _bookingCard(booking),
-          // Always offered while something is booked: the phone's list may be a few
-          // minutes old, and the server decides whether the scan counts.
-          if (!canStartSome && current.any((b) => b.status == 'booked'))
-            TextButton.icon(
-              onPressed: _busy ? null : _scan,
-              icon: const Icon(Icons.qr_code_scanner),
-              label: const Text('Scan a machine'),
-            ),
-          const SizedBox(height: PavioSpacing.s16),
+          BookingPass(
+            booking: current.first,
+            now: now,
+            onScan: _busy ? null : _scan,
+            onCancel: _busy ? null : () => _cancel(current.first),
+          ),
+          for (final booking in current.skip(1)) _later(booking, now),
+          const SizedBox(height: PavioSpacing.s24),
         ],
         if (overview.amenities.isNotEmpty) ...[
-          Text('Book', style: PavioText.label),
-          const SizedBox(height: PavioSpacing.s8),
-          PavioMenuGroupCard(
-            children: [
-              for (final amenity in overview.amenities)
-                // A tile needs its own Material for its tap ripple to show on the card.
-                Material(
-                  type: MaterialType.transparency,
-                  child: ListTile(
-                    title: Text(amenity.name, style: PavioText.body),
-                    subtitle: Text(
-                      [
-                        amenity.price == 0
-                            ? 'Free'
-                            : '${formatPaise(amenity.price)} a slot',
-                        if (amenity.freeLeftThisMonth > 0)
-                          '${amenity.freeLeftThisMonth} free left this month',
-                        if (amenity.description != null) amenity.description!,
-                      ].join(' · '),
-                      style: muted,
-                    ),
-                    enabled: overview.canBook,
-                    trailing: overview.canBook
-                        ? const Icon(Icons.chevron_right)
-                        : null,
-                    onTap: () => _open(amenity),
-                  ),
-                ),
-            ],
-          ),
+          Text('Book a time', style: PavioText.h3),
+          const SizedBox(height: PavioSpacing.s12),
+          for (final amenity in overview.amenities)
+            _amenityCard(amenity, overview.canBook),
           if (overview.creditLimit != null) ...[
             const SizedBox(height: PavioSpacing.s8),
-            Text(
-              '${formatPaise(overview.creditOwed!)} of your ${formatPaise(overview.creditLimit!)} limit for extras is in use',
-              style: muted,
-            ),
+            _limit(overview.creditOwed!, overview.creditLimit!),
           ],
-          const SizedBox(height: PavioSpacing.s16),
         ] else if (overview.message == null)
           Text('There is nothing to book yet.', style: PavioText.body),
         if (past.isNotEmpty) ...[
-          Text('Last 30 days', style: PavioText.label),
-          const SizedBox(height: PavioSpacing.s8),
-          for (final booking in past) _bookingCard(booking),
+          const SizedBox(height: PavioSpacing.s16),
+          // Closed until asked for: the screen is about what happens next.
+          Theme(
+            data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
+            child: ExpansionTile(
+              tilePadding: EdgeInsets.zero,
+              title: Text('Last 30 days', style: PavioText.label),
+              children: [for (final booking in past) _pastRow(booking)],
+            ),
+          ),
         ],
       ],
     );
   }
 
-  Widget _bookingCard(Booking booking) {
-    final muted = PavioText.bodySmall.copyWith(color: PavioColors.ink500);
-    return Card(
-      key: Key('booking-${booking.bookingId}'),
-      color: PavioColors.white,
-      margin: const EdgeInsets.only(bottom: PavioSpacing.s8),
-      child: Padding(
-        padding: const EdgeInsets.all(PavioSpacing.s16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              '${booking.amenityName} · ${booking.unitLabel}',
-              style: PavioText.body.copyWith(fontWeight: FontWeight.w600),
-            ),
-            Text(
-              slotWhen(booking.startsAt, booking.endsAt),
-              style: PavioText.bodySmall,
-            ),
-            Text(
-              [
-                _statusLabels[booking.status] ?? booking.status,
-                if (booking.price > 0 && booking.isCurrent)
-                  formatPaise(booking.price),
-                if (booking.startBy != null)
-                  'start by ${clockTime(booking.startBy!)}',
-              ].join(' · '),
-              style: muted,
-            ),
-            if (booking.canStart ||
-                (booking.status == 'booked' && booking.canCancel))
-              // Wraps rather than overflows on a narrow phone or with large text.
-              Wrap(
-                spacing: PavioSpacing.s8,
-                children: [
-                  if (booking.canStart)
-                    TextButton.icon(
-                      onPressed: _busy ? null : _scan,
-                      icon: const Icon(Icons.qr_code_scanner),
-                      label: const Text('Scan to start'),
+  TextStyle get _muted =>
+      PavioText.bodySmall.copyWith(color: PavioColors.ink500);
+
+  Widget _later(Booking booking, DateTime now) => ListTile(
+    contentPadding: EdgeInsets.zero,
+    title: Text(
+      '${dayLabel(indiaDay(booking.startsAt), now)}, ${clockTime(booking.startsAt)}',
+      style: PavioText.sectionTitle,
+    ),
+    subtitle: Text(
+      '${booking.amenityName}, ${booking.unitLabel}',
+      style: _muted,
+    ),
+    trailing: booking.status == 'booked' && booking.canCancel
+        ? TextButton(
+            onPressed: _busy ? null : () => _cancel(booking),
+            child: const Text('Cancel'),
+          )
+        : null,
+  );
+
+  Widget _amenityCard(Amenity amenity, bool canBook) {
+    final slots = _today[amenity.amenityId];
+    Slot? next;
+    for (final slot in slots ?? const <Slot>[]) {
+      if (!slot.mine && slot.freeUnits.isNotEmpty) {
+        next = slot;
+        break;
+      }
+    }
+    final radius = BorderRadius.circular(PavioRadius.card);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: PavioSpacing.s12),
+      child: Material(
+        color: PavioColors.white,
+        shape: RoundedRectangleBorder(
+          borderRadius: radius,
+          side: const BorderSide(color: PavioColors.line),
+        ),
+        child: InkWell(
+          borderRadius: radius,
+          onTap: canBook ? () => _open(amenity) : null,
+          child: Padding(
+            padding: const EdgeInsets.all(PavioSpacing.s16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(child: Text(amenity.name, style: PavioText.h3)),
+                    Text(
+                      amenity.price == 0 ? 'Free' : formatPaise(amenity.price),
+                      style: PavioText.h3.copyWith(color: PavioColors.gold800),
                     ),
-                  if (booking.canCancel)
-                    TextButton(
-                      onPressed: _busy ? null : () => _cancel(booking),
-                      child: const Text('Cancel'),
-                    ),
+                  ],
+                ),
+                if (amenity.description != null)
+                  Text(amenity.description!, style: _muted),
+                if (amenity.freeLeftThisMonth > 0)
+                  Text(
+                    '${amenity.freeLeftThisMonth} free left this month',
+                    style: _muted,
+                  ),
+                if (slots != null && slots.isNotEmpty) ...[
+                  const SizedBox(height: PavioSpacing.s12),
+                  DayStrip(slots: slots),
                 ],
-              ),
-          ],
+                if (slots != null) ...[
+                  const SizedBox(height: PavioSpacing.s8),
+                  Text(
+                    next != null
+                        ? 'Next free today at ${clockTime(next.startsAt)}'
+                        : 'Nothing left today. See the coming days.',
+                    style: PavioText.sectionTitle.copyWith(
+                      color: canBook
+                          ? PavioColors.primary700
+                          : PavioColors.ink500,
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
         ),
       ),
     );
   }
+
+  Widget _limit(int owed, int limit) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      ClipRRect(
+        borderRadius: BorderRadius.circular(PavioRadius.pill),
+        child: LinearProgressIndicator(
+          value: limit == 0 ? 1 : (owed / limit).clamp(0, 1).toDouble(),
+          minHeight: PavioSpacing.s4,
+          color: PavioColors.gold700,
+          backgroundColor: PavioColors.line,
+          semanticsLabel: 'Limit for extras used',
+        ),
+      ),
+      const SizedBox(height: PavioSpacing.s8),
+      Text(
+        '${formatPaise(owed)} of your ${formatPaise(limit)} limit for extras is in use',
+        style: _muted,
+      ),
+    ],
+  );
+
+  Widget _pastRow(Booking booking) => ListTile(
+    contentPadding: EdgeInsets.zero,
+    dense: true,
+    title: Text(
+      '${booking.amenityName}, ${booking.unitLabel}',
+      style: PavioText.bodySmall,
+    ),
+    subtitle: Text(slotWhen(booking.startsAt, booking.endsAt), style: _muted),
+    trailing: Text(
+      _statusLabels[booking.status] ?? booking.status,
+      style: _muted,
+    ),
+  );
 }
