@@ -186,6 +186,17 @@ rendering correctness instead.
 Every backend-touching change here is zero: this arc changed **no backend files** —
 purely Flutter UI/navigation.
 
+## Home redesign (2026-12-16)
+
+Replaces the Resident Hub tile grid. From the top: what is owed (tall green block with a
+Pay button when money is due, one line when paid up), anything waiting on the resident
+(laundry to collect or drop off, a lease to sign or ending within 45 days), the next four
+meals, bookings and laundry returns in time order, then every destination.
+
+- Rent that cannot be loaded says so and offers "Try again". It never reads as paid.
+- Home reloads after returning from any screen it opened.
+- A service that does not answer leaves only its own part out.
+
 ## Real backends for Contacts, Vehicles, Guest Manager, Documents (2026-08-18)
 
 Direct follow-up to the Resident Hub redesign — the four non-Payments placeholder
@@ -342,11 +353,11 @@ authenticated a real API call that would otherwise have 401'd.
   native checkout SDK, used by Payments.
 - `lib/features/auth/` — `SignupScreen`, `LoginScreen`, `AuthRepository` (signup,
   login, `refreshConnectionStatus`, logout).
-- `lib/features/home/home_screen.dart` — the renter's nav shell: always visible
-  regardless of connection status, with a connect-prompt banner, a payment banner, and a
-  2-column Resident Hub grid, locked/disabled when unconnected. `_MenuItem.screenBuilder`
-  is null for tiles not built yet (tapping says so rather than pretending to work) and a
-  real widget builder once wired.
+- `lib/features/home/` — Home. `home_screen.dart` loads each service on its own and
+  lays the page out; `home_header.dart` is the green block (name, door plate, rent);
+  `home_sections.dart` holds the notices, the day line and the destination rows;
+  `home_agenda.dart` is the pure function that decides what is coming up;
+  `almost_there_card.dart` is all an unconnected renter sees.
 - `lib/theme/` — design tokens ported by hand from `design_handoff_pavio/`, the
   same source `owner-dashboard/app/tokens.css` encodes for the web. No shared package
   between Dart and TypeScript; keep both in sync manually.

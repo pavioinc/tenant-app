@@ -102,6 +102,16 @@ class PavioText {
     color: PavioColors.ink900,
   );
 
+  /// The one large money figure on Home, on the dark green header.
+  static const amount = TextStyle(
+    fontFamily: _fontMono,
+    fontSize: 36,
+    fontWeight: FontWeight.w600,
+    height: 1.2,
+    letterSpacing: -0.5,
+    color: PavioColors.white,
+  );
+
   static const sectionTitle = TextStyle(
     fontFamily: _fontSans,
     fontSize: 15,

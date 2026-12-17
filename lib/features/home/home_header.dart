@@ -1,0 +1,264 @@
+import 'package:flutter/material.dart';
+import '../../core/date_utils.dart';
+import '../../theme/pavio_colors.dart';
+import '../../theme/pavio_spacing.dart';
+import '../../theme/pavio_text_styles.dart';
+import '../amenities/slot_times.dart';
+import '../payments/money.dart';
+import '../payments/payments_repository.dart';
+import '../rental/rental_repository.dart';
+
+/// The solid green block at the top of Home: who and where the resident is, then whether
+/// they owe anything. Its height answers that before a word is read.
+class HomeHeader extends StatelessWidget {
+  const HomeHeader({
+    super.key,
+    required this.name,
+    this.bed,
+    this.onAccount,
+    this.child,
+  });
+
+  final String name;
+  final BedInfo? bed;
+
+  /// Only for a resident who is not connected yet, who has no account row below.
+  final VoidCallback? onAccount;
+  final Widget? child;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      color: PavioColors.primary800,
+      padding: const EdgeInsets.fromLTRB(
+        PavioSpacing.s20,
+        PavioSpacing.s16,
+        PavioSpacing.s20,
+        PavioSpacing.s24,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // The plate drops below the name rather than squeeze it when text is large.
+          SizedBox(
+            width: double.infinity,
+            child: Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              spacing: PavioSpacing.s12,
+              runSpacing: PavioSpacing.s12,
+              children: [
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Namaskaram 🙏',
+                      style: PavioText.body.copyWith(
+                        color: PavioColors.primary100,
+                      ),
+                    ),
+                    Text(
+                      name,
+                      style: PavioText.h1.copyWith(color: PavioColors.white),
+                    ),
+                  ],
+                ),
+                if (bed != null) _DoorPlate(bed: bed!),
+                if (onAccount != null)
+                  IconButton(
+                    key: const Key('user-menu-button'),
+                    icon: const Icon(Icons.person_outline),
+                    color: PavioColors.white,
+                    tooltip: 'Account',
+                    onPressed: onAccount,
+                  ),
+              ],
+            ),
+          ),
+          if (child != null) ...[
+            const SizedBox(height: PavioSpacing.s24),
+            child!,
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// "Room 204" whether the hostel calls the room "204" or "Room 204".
+String _named(String kind, String value) =>
+    value.toLowerCase().startsWith(kind.toLowerCase()) ? value : '$kind $value';
+
+/// The room and bed, drawn like the plate on the door.
+class _DoorPlate extends StatelessWidget {
+  const _DoorPlate({required this.bed});
+
+  final BedInfo bed;
+
+  @override
+  Widget build(BuildContext context) {
+    final room = _named('Room', bed.roomName);
+    final place = _named('Bed', bed.label);
+    return Semantics(
+      label: '$room, $place',
+      excludeSemantics: true,
+      child: Container(
+        constraints: const BoxConstraints(minWidth: 88, maxWidth: 220),
+        padding: const EdgeInsets.symmetric(
+          horizontal: PavioSpacing.s12,
+          vertical: PavioSpacing.s8,
+        ),
+        decoration: BoxDecoration(
+          color: PavioColors.white,
+          borderRadius: BorderRadius.circular(PavioRadius.md),
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(room, style: PavioText.h3, textAlign: TextAlign.center),
+            Text(
+              place,
+              style: PavioText.label.copyWith(color: PavioColors.ink500),
+              textAlign: TextAlign.center,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// What the resident owes. [invoices] is null until the first answer; [failed] means
+/// there has never been one, which must not read as "paid up".
+class RentStatement extends StatelessWidget {
+  const RentStatement({
+    super.key,
+    required this.invoices,
+    required this.failed,
+    required this.now,
+    required this.onPay,
+    required this.onRetry,
+  });
+
+  final PendingInvoices? invoices;
+  final bool failed;
+  final DateTime now;
+  final VoidCallback onPay;
+  final VoidCallback onRetry;
+
+  static final _quiet = PavioText.body.copyWith(color: PavioColors.primary100);
+
+  @override
+  Widget build(BuildContext context) {
+    final invoices = this.invoices;
+    if (invoices == null) {
+      if (!failed) return Text('Checking your rent…', style: _quiet);
+      return Wrap(
+        crossAxisAlignment: WrapCrossAlignment.center,
+        spacing: PavioSpacing.s8,
+        children: [
+          Text('Could not load your rent.', style: _quiet),
+          TextButton(
+            onPressed: onRetry,
+            style: TextButton.styleFrom(foregroundColor: PavioColors.white),
+            child: const Text('Try again'),
+          ),
+        ],
+      );
+    }
+    if (invoices.totalDue <= 0) {
+      return Row(
+        children: [
+          const Icon(Icons.check_circle, color: PavioColors.positiveTint),
+          const SizedBox(width: PavioSpacing.s8),
+          Expanded(
+            child: Text(
+              'All paid up',
+              style: PavioText.h3.copyWith(color: PavioColors.white),
+            ),
+          ),
+        ],
+      );
+    }
+
+    final amount = formatPaise(invoices.totalDue);
+    final dates = invoices.invoices.map((i) => i.dueDate).toList()..sort();
+    final earliest = dates.isEmpty ? null : dates.first;
+    final today = indiaDay(now);
+    final overdue = earliest != null && earliest.compareTo(today) < 0;
+    final when = earliest == null
+        ? 'Due now'
+        : overdue
+        ? 'Overdue since ${formatDueDate(earliest)}'
+        : earliest == today
+        ? 'Due today'
+        : 'Due ${formatDueDate(earliest)}';
+    final bills = invoices.invoices.length;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Align(
+          alignment: Alignment.centerLeft,
+          child: overdue ? _OverdueChip(when) : Text(when, style: _quiet),
+        ),
+        const SizedBox(height: PavioSpacing.s4),
+        // A large amount shrinks to fit rather than breaking across lines.
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: Alignment.centerLeft,
+          child: Text(amount, style: PavioText.amount),
+        ),
+        if (bills > 1) Text('Across $bills bills', style: _quiet),
+        const SizedBox(height: PavioSpacing.s16),
+        ElevatedButton(
+          onPressed: onPay,
+          style: ElevatedButton.styleFrom(
+            backgroundColor: PavioColors.gold500,
+            foregroundColor: PavioColors.goldTextOn,
+          ),
+          child: Text('Pay $amount'),
+        ),
+      ],
+    );
+  }
+}
+
+class _OverdueChip extends StatelessWidget {
+  const _OverdueChip(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(
+        horizontal: PavioSpacing.s12,
+        vertical: PavioSpacing.s4,
+      ),
+      decoration: BoxDecoration(
+        color: PavioColors.negativeTint,
+        borderRadius: BorderRadius.circular(PavioRadius.md),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Icon(
+            Icons.error_outline,
+            size: 16,
+            color: PavioColors.negativeTextOnTint,
+          ),
+          const SizedBox(width: PavioSpacing.s8),
+          Flexible(
+            child: Text(
+              text,
+              style: PavioText.label.copyWith(
+                color: PavioColors.negativeTextOnTint,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
