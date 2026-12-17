@@ -1,4 +1,7 @@
 import '../../core/api_client.dart';
+import 'service_models.dart';
+
+export 'service_models.dart';
 
 /// Something a resident can book by the slot, such as a washing machine.
 class Amenity {
@@ -47,6 +50,7 @@ class AmenityOverview {
     required this.creditLimit,
     required this.creditOwed,
     required this.amenities,
+    this.services = const [],
   });
 
   final bool canBook;
@@ -56,6 +60,7 @@ class AmenityOverview {
   final int? creditLimit;
   final int? creditOwed;
   final List<Amenity> amenities;
+  final List<Service> services;
 
   factory AmenityOverview.fromJson(Map<String, dynamic> json) {
     final credit = json['credit'] as Map<String, dynamic>?;
@@ -66,6 +71,9 @@ class AmenityOverview {
       creditOwed: credit?['owed'] as int?,
       amenities: (json['amenities'] as List)
           .map((a) => Amenity.fromJson(a as Map<String, dynamic>))
+          .toList(),
+      services: (json['services'] as List? ?? const [])
+          .map((s) => Service.fromJson(s as Map<String, dynamic>))
           .toList(),
     );
   }
@@ -216,6 +224,50 @@ class AmenitiesRepository {
       Booking.fromJson(
         await _api.post('$_base/bookings/$bookingId/cancel', {}, token: token),
       );
+
+  Future<List<ServiceOrder>> orders(String token) async {
+    final body = await _api.get('$_base/orders', token: token);
+    return (body['orders'] as List)
+        .map((o) => ServiceOrder.fromJson(o as Map<String, dynamic>))
+        .toList();
+  }
+
+  /// Sending the same [idempotencyKey] again returns the first request instead of a second.
+  Future<ServiceOrder> requestOrder(
+    String token, {
+    required String amenityId,
+    required String dropOffDate,
+    required int estimatedCount,
+    required String? note,
+    required String idempotencyKey,
+  }) async => ServiceOrder.fromJson(
+    await _api.post('$_base/orders', {
+      'amenity_id': amenityId,
+      'drop_off_date': dropOffDate,
+      'estimated_count': estimatedCount,
+      'note': note,
+      'idempotency_key': idempotencyKey,
+    }, token: token),
+  );
+
+  Future<ServiceOrder> cancelOrder(String token, String orderId) async =>
+      ServiceOrder.fromJson(
+        await _api.post('$_base/orders/$orderId/cancel', {}, token: token),
+      );
+
+  Future<ServiceOrder> reportOrder(
+    String token,
+    String orderId,
+    String message,
+  ) async => ServiceOrder.fromJson(
+    await _api.post('$_base/orders/$orderId/report', {
+      'message': message,
+    }, token: token),
+  );
+
+  /// A new code each time; the one before stops working.
+  Future<ResidentCode> issueCode(String token) async =>
+      ResidentCode.fromJson(await _api.post('$_base/code', {}, token: token));
 
   /// [code] is the text of the QR code on the machine.
   Future<Booking> scanMachine(String token, String code) async =>

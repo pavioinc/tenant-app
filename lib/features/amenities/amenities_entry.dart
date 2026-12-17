@@ -33,13 +33,17 @@ class _AmenitiesEntryState extends State<AmenitiesEntry> {
       final session = await widget.auth.currentSession();
       if (session == null) return;
       final overview = await _repository.overview(session.accessToken);
-      var show = overview.amenities.isNotEmpty;
+      var show = overview.amenities.isNotEmpty || overview.services.isNotEmpty;
       // After a plan lapses nothing new can be booked, but a booking already made can
-      // still be cancelled.
+      // still be cancelled, and things already handed over still collected.
       if (!show) {
-        show = (await _repository.bookings(
-          session.accessToken,
-        )).any((b) => b.isCurrent);
+        show =
+            (await _repository.bookings(
+              session.accessToken,
+            )).any((b) => b.isCurrent) ||
+            (await _repository.orders(
+              session.accessToken,
+            )).any((o) => o.needsAttention);
       }
       if (mounted) setState(() => _show = show);
     } catch (_) {

@@ -1,4 +1,3 @@
-import 'dart:math';
 import 'package:flutter/material.dart';
 import '../../core/api_client.dart';
 import '../../core/date_utils.dart';
@@ -10,14 +9,6 @@ import '../auth/auth_repository.dart';
 import '../payments/money.dart';
 import 'amenities_repository.dart';
 import 'slot_times.dart';
-
-String _newKey() {
-  final random = Random.secure();
-  return List.generate(
-    16,
-    (_) => random.nextInt(256).toRadixString(16).padLeft(2, '0'),
-  ).join();
-}
 
 /// One amenity's free times by day, and booking one. Pops true when a booking was made.
 class SlotsScreen extends StatefulWidget {
@@ -386,7 +377,10 @@ class _ConfirmSheetState extends State<_ConfirmSheet> {
       _error = null;
     });
     try {
-      await widget.book(_unit, _keys.putIfAbsent(_unit.unitId, _newKey));
+      await widget.book(
+        _unit,
+        _keys.putIfAbsent(_unit.unitId, newIdempotencyKey),
+      );
       if (mounted) Navigator.of(context).pop(true);
     } catch (error) {
       if (!mounted) return;

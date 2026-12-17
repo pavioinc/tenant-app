@@ -1,4 +1,14 @@
+import 'dart:math';
 import '../../core/date_utils.dart';
+
+/// One key per thing being asked for, so asking twice cannot make two.
+String newIdempotencyKey() {
+  final random = Random.secure();
+  return List.generate(
+    16,
+    (_) => random.nextInt(256).toRadixString(16).padLeft(2, '0'),
+  ).join();
+}
 
 /// Slots happen at the hostel, so they are shown in India time whatever the phone is set to.
 DateTime indiaClock(DateTime instant) =>
