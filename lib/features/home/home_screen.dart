@@ -10,6 +10,8 @@ import '../../widgets/pavio_logo.dart';
 import '../../widgets/pavio_menu_row.dart';
 import '../amenities/amenities_entry.dart';
 import '../amenities/amenities_repository.dart';
+import '../food/food_entry.dart';
+import '../food/food_repository.dart';
 import '../auth/auth_repository.dart';
 import '../profile/user_screen.dart';
 import '../lease/lease_screen.dart';
@@ -102,6 +104,7 @@ class HomeScreen extends StatefulWidget {
     this.rentalRepository,
     this.documentsRepository,
     this.amenitiesRepository,
+    this.foodRepository,
   });
 
   final AuthRepository? authRepository;
@@ -110,6 +113,7 @@ class HomeScreen extends StatefulWidget {
   final RentalRepository? rentalRepository;
   final DocumentsRepository? documentsRepository;
   final AmenitiesRepository? amenitiesRepository;
+  final FoodRepository? foodRepository;
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -434,6 +438,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     ],
                   ),
                 ),
+                FoodEntry(auth: _auth, repository: widget.foodRepository),
                 AmenitiesEntry(
                   auth: _auth,
                   repository: widget.amenitiesRepository,
