@@ -318,7 +318,8 @@ class _AmenitiesScreenState extends State<AmenitiesScreen> {
             onReport: _busy ? null : () => _report(order),
           ),
         if (orders.any((o) => o.isOpen)) ...[
-          FilledButton.icon(
+          // Elevated, so it takes the app's button shape and height from the theme.
+          ElevatedButton.icon(
             onPressed: _showCode,
             icon: const Icon(Icons.qr_code_2),
             label: const Text('Show my code'),

@@ -106,7 +106,13 @@ class _CodeScreenState extends State<CodeScreen> {
                 height: 240,
                 child: Semantics(
                   label: 'Your QR code',
-                  child: PrettyQrView.data(data: code.qrPayload),
+                  // Plain squares: the shape a camera reads most reliably.
+                  child: PrettyQrView.data(
+                    data: code.qrPayload,
+                    decoration: const PrettyQrDecoration(
+                      shape: PrettyQrSquaresSymbol(),
+                    ),
+                  ),
                 ),
               ),
             ),
