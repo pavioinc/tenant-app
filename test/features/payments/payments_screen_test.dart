@@ -8,7 +8,10 @@ import 'package:pavio_tenant_app/core/api_client.dart';
 import 'package:pavio_tenant_app/core/cache_store.dart';
 import 'package:pavio_tenant_app/core/razorpay_checkout.dart';
 import 'package:pavio_tenant_app/core/session_store.dart';
+import 'package:pavio_tenant_app/core/url_opener.dart';
 import 'package:pavio_tenant_app/features/auth/auth_repository.dart';
+import 'package:pavio_tenant_app/features/payments/billing_repository.dart';
+import 'package:pavio_tenant_app/features/payments/money.dart';
 import 'package:pavio_tenant_app/features/payments/payments_repository.dart';
 import 'package:pavio_tenant_app/features/payments/payments_screen.dart';
 import 'package:pavio_tenant_app/theme/pavio_theme.dart';
@@ -108,10 +111,14 @@ http.Client _clientFor({
   Map<String, dynamic> invoices = const {'invoices': [], 'total_due': 0},
   Map<String, dynamic> transactions = _emptyTransactions,
   Map<String, dynamic>? orderResponse,
+  Map<String, dynamic> charges = const {'charges': [], 'unbilled_total': 0},
 }) {
   return MockClient((request) async {
     if (request.method == 'POST') {
       return _json(orderResponse!, 201);
+    }
+    if (request.url.path.endsWith('/charges')) {
+      return _json(charges, 200);
     }
     if (request.url.path.endsWith('/transactions')) {
       return _json(transactions, 200);
@@ -120,7 +127,185 @@ http.Client _clientFor({
   });
 }
 
+class _FakeUrlOpener implements UrlOpener {
+  String? opened;
+
+  @override
+  Future<bool> open(String url) async {
+    opened = url;
+    return true;
+  }
+}
+
+const _ironing = {
+  'description': 'Ironing',
+  'quantity': 5,
+  'amount': 5000,
+  'service_date': '2026-08-02',
+};
+
+/// The resident's billing routes: one invoice with a grouped ironing line and rent.
+http.Client _billingClient() {
+  const invoice = {
+    'invoice_id': 'invoice-1',
+    'amount': 804000,
+    'due_date': '2026-08-15',
+    'status': 'paid',
+  };
+  return MockClient((request) async {
+    final path = request.url.path;
+    if (path.endsWith('/charges')) {
+      return _json({
+        'charges': [_ironing],
+        'unbilled_total': 5000,
+      }, 200);
+    }
+    if (path.endsWith('/tenant/me/invoices')) {
+      return _json({
+        'invoices': [invoice],
+      }, 200);
+    }
+    if (path.endsWith('/pdf')) {
+      return _json({'download_url': 'https://example.test/invoice.pdf'}, 200);
+    }
+    return _json({
+      ...invoice,
+      'lines': [
+        {'description': 'Rent', 'quantity': 1, 'amount': 800000, 'charges': []},
+        {
+          'description': 'Washing machine',
+          'quantity': 2,
+          'amount': 4000,
+          'charges': [
+            {
+              ..._ironing,
+              'description': 'Washing machine',
+              'quantity': 1,
+              'amount': 2000,
+              'service_date': '2026-07-03',
+            },
+            {
+              ..._ironing,
+              'description': 'Washing machine',
+              'quantity': 1,
+              'amount': 2000,
+              'service_date': '2026-07-09',
+            },
+          ],
+        },
+      ],
+    }, 200);
+  });
+}
+
 void main() {
+  test('formats paise with Indian grouping, paise only when present', () {
+    expect(formatPaise(10304000), '₹1,03,040');
+    expect(formatPaise(-16050), '-₹160.50');
+    expect(withQuantity('Ironing', 5.0), 'Ironing × 5');
+  });
+
+  testWidgets('shows what is not yet billed', (tester) async {
+    final auth = await _connectedAuth();
+    await tester.pumpWidget(
+      _wrap(
+        PaymentsScreen(
+          authRepository: auth,
+          paymentsRepository: PaymentsRepository(
+            apiClient: ApiClient(httpClient: _clientFor()),
+          ),
+          billingRepository: BillingRepository(
+            apiClient: ApiClient(httpClient: _billingClient()),
+          ),
+          cacheStore: _InMemoryCacheStore(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Ironing × 5'), findsOneWidget);
+    expect(find.text('2 Aug 2026'), findsOneWidget);
+    expect(
+      find.text('Total ₹50. This goes on your next invoice.'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('a resident in credit is told so, not promised an invoice', (
+    tester,
+  ) async {
+    final auth = await _connectedAuth();
+    final client = MockClient(
+      (request) async => _json({
+        'charges': [
+          {
+            ..._ironing,
+            'description': 'Credit owed after check-out',
+            'quantity': 1,
+            'amount': -512129,
+          },
+        ],
+        'unbilled_total': -512129,
+      }, 200),
+    );
+    await tester.pumpWidget(
+      _wrap(
+        PaymentsScreen(
+          authRepository: auth,
+          paymentsRepository: PaymentsRepository(
+            apiClient: ApiClient(httpClient: _clientFor()),
+          ),
+          billingRepository: BillingRepository(
+            apiClient: ApiClient(httpClient: client),
+          ),
+          cacheStore: _InMemoryCacheStore(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('You are in credit by ₹5,121.29.'), findsOneWidget);
+    expect(find.textContaining('next invoice'), findsNothing);
+  });
+
+  testWidgets('a paid invoice opens to its lines, each use, and the PDF', (
+    tester,
+  ) async {
+    final auth = await _connectedAuth();
+    final opener = _FakeUrlOpener();
+    await tester.pumpWidget(
+      _wrap(
+        PaymentsScreen(
+          authRepository: auth,
+          paymentsRepository: PaymentsRepository(
+            apiClient: ApiClient(httpClient: _clientFor()),
+          ),
+          billingRepository: BillingRepository(
+            apiClient: ApiClient(httpClient: _billingClient()),
+          ),
+          cacheStore: _InMemoryCacheStore(),
+          urlOpener: opener,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('All invoices'));
+    await tester.pumpAndSettle();
+    expect(find.text('Due 15 Aug 2026 · Paid'), findsOneWidget);
+
+    await tester.tap(find.text('₹8,040'));
+    await tester.pumpAndSettle();
+    expect(find.text('Rent'), findsOneWidget);
+    expect(find.text('Washing machine × 2'), findsOneWidget);
+    expect(find.text('3 Jul 2026 · Washing machine'), findsOneWidget);
+    expect(find.text('Total'), findsOneWidget);
+
+    await tester.tap(find.text('Download PDF'));
+    await tester.pumpAndSettle();
+    expect(opener.opened, 'https://example.test/invoice.pdf');
+  });
+
   testWidgets('shows nothing due and hides the Pay bar with nothing pending', (
     tester,
   ) async {
@@ -131,6 +316,9 @@ void main() {
         PaymentsScreen(
           authRepository: auth,
           paymentsRepository: PaymentsRepository(
+            apiClient: ApiClient(httpClient: _clientFor()),
+          ),
+          billingRepository: BillingRepository(
             apiClient: ApiClient(httpClient: _clientFor()),
           ),
           cacheStore: _InMemoryCacheStore(),
@@ -163,13 +351,16 @@ void main() {
             paymentsRepository: PaymentsRepository(
               apiClient: ApiClient(httpClient: client),
             ),
+            billingRepository: BillingRepository(
+              apiClient: ApiClient(httpClient: client),
+            ),
             cacheStore: _InMemoryCacheStore(),
           ),
         ),
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('Rent due'), findsOneWidget);
+      expect(find.text('Amount due'), findsOneWidget);
       expect(find.text('₹1,500'), findsOneWidget);
       // 2026-08-15 is a Saturday.
       expect(find.text('Saturday 15 August · 1 invoice'), findsOneWidget);
@@ -194,6 +385,9 @@ void main() {
         PaymentsScreen(
           authRepository: auth,
           paymentsRepository: PaymentsRepository(
+            apiClient: ApiClient(httpClient: client),
+          ),
+          billingRepository: BillingRepository(
             apiClient: ApiClient(httpClient: client),
           ),
           cacheStore: _InMemoryCacheStore(),
@@ -256,6 +450,9 @@ void main() {
             paymentsRepository: PaymentsRepository(
               apiClient: ApiClient(httpClient: client),
             ),
+            billingRepository: BillingRepository(
+              apiClient: ApiClient(httpClient: client),
+            ),
             cacheStore: _InMemoryCacheStore(),
           ),
         ),
@@ -302,6 +499,9 @@ void main() {
             paymentsRepository: PaymentsRepository(
               apiClient: ApiClient(httpClient: client),
             ),
+            billingRepository: BillingRepository(
+              apiClient: ApiClient(httpClient: client),
+            ),
             cacheStore: _InMemoryCacheStore(),
             checkout: checkout,
           ),
@@ -344,6 +544,9 @@ void main() {
           paymentsRepository: PaymentsRepository(
             apiClient: ApiClient(httpClient: client),
           ),
+          billingRepository: BillingRepository(
+            apiClient: ApiClient(httpClient: client),
+          ),
           cacheStore: _InMemoryCacheStore(),
           checkout: checkout,
         ),
@@ -381,6 +584,9 @@ void main() {
           PaymentsScreen(
             authRepository: auth,
             paymentsRepository: PaymentsRepository(
+              apiClient: ApiClient(httpClient: client),
+            ),
+            billingRepository: BillingRepository(
               apiClient: ApiClient(httpClient: client),
             ),
             cacheStore: cache,

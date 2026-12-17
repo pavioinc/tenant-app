@@ -4,6 +4,7 @@ import '../../core/cache_store.dart';
 import '../../core/cached_fetch.dart';
 import '../../core/date_utils.dart';
 import '../../core/razorpay_checkout.dart';
+import '../../core/url_opener.dart';
 import '../../theme/pavio_colors.dart';
 import '../../theme/pavio_spacing.dart';
 import '../../theme/pavio_text_styles.dart';
@@ -11,6 +12,9 @@ import '../../widgets/pavio_section_label.dart';
 import '../../widgets/pavio_skeleton.dart';
 import '../../widgets/pavio_stale_banner.dart';
 import '../auth/auth_repository.dart';
+import 'billing_repository.dart';
+import 'invoice_screens.dart';
+import 'money.dart';
 import 'payments_repository.dart';
 
 /// Indian digit grouping (last 3 digits, then pairs: ₹1,03,000) — the mock's own "₹3,300"
@@ -60,12 +64,16 @@ class PaymentsScreen extends StatefulWidget {
     this.paymentsRepository,
     this.cacheStore,
     this.checkout,
+    this.billingRepository,
+    this.urlOpener,
   });
 
   final AuthRepository? authRepository;
   final PaymentsRepository? paymentsRepository;
   final CacheStore? cacheStore;
   final RazorpayCheckout? checkout;
+  final BillingRepository? billingRepository;
+  final UrlOpener? urlOpener;
 
   @override
   State<PaymentsScreen> createState() => _PaymentsScreenState();
@@ -79,12 +87,17 @@ class _PaymentsScreenState extends State<PaymentsScreen> {
       widget.cacheStore ?? const SharedPreferencesCacheStore();
   late final RazorpayCheckout _checkout =
       widget.checkout ?? RealRazorpayCheckout();
+  late final BillingRepository _billing =
+      widget.billingRepository ?? BillingRepository();
+  late final UrlOpener _urlOpener = widget.urlOpener ?? const RealUrlOpener();
 
   String? _token;
   List<PendingInvoice> _invoices = [];
   int _totalDue = 0;
   List<TenantTransaction> _transactions = [];
   String? _transactionsError;
+  UnbilledCharges? _unbilled;
+  String? _unbilledError;
   String? _payingInvoiceId;
   bool _loading = true;
   bool _stale = false;
@@ -127,7 +140,7 @@ class _PaymentsScreenState extends State<PaymentsScreen> {
         _stale = result.stale;
         _lastSyncedAt = result.lastSyncedAt;
       });
-      await _loadTransactions();
+      await Future.wait([_loadTransactions(), _loadUnbilled()]);
     } on ApiException catch (e) {
       setState(() => _error = e.message);
     } catch (_) {
@@ -161,6 +174,49 @@ class _PaymentsScreenState extends State<PaymentsScreen> {
     }
   }
 
+  // Not cached: a running total that is out of date is worse than none.
+  Future<void> _loadUnbilled() async {
+    try {
+      final result = await _billing.unbilledCharges(_token!);
+      if (!mounted) return;
+      setState(() {
+        _unbilled = result;
+        _unbilledError = null;
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _unbilled = null;
+        _unbilledError = 'Could not load charges since your last invoice';
+      });
+    }
+  }
+
+  void _showDetail(String invoiceId) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => InvoiceDetailScreen(
+          billing: _billing,
+          token: _token!,
+          invoiceId: invoiceId,
+          urlOpener: _urlOpener,
+        ),
+      ),
+    );
+  }
+
+  void _showAllInvoices() {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => InvoiceListScreen(
+          billing: _billing,
+          token: _token!,
+          urlOpener: _urlOpener,
+        ),
+      ),
+    );
+  }
+
   Future<void> _pay(PendingInvoice invoice) async {
     if (_token == null) return;
     setState(() => _payingInvoiceId = invoice.invoiceId);
@@ -190,7 +246,7 @@ class _PaymentsScreenState extends State<PaymentsScreen> {
           currency: invoice.currency,
         ),
         name: 'Pavio',
-        description: 'Rent payment',
+        description: 'Invoice payment',
         onSuccess: () {
           if (!mounted) return;
           setState(() => _payingInvoiceId = null);
@@ -272,6 +328,16 @@ class _PaymentsScreenState extends State<PaymentsScreen> {
                                   color: PavioColors.ink500,
                                 ),
                               ),
+                              TextButton(
+                                style: TextButton.styleFrom(
+                                  padding: EdgeInsets.zero,
+                                ),
+                                onPressed: () {
+                                  Navigator.pop(sheetContext);
+                                  _showDetail(invoice.invoiceId);
+                                },
+                                child: const Text('See details'),
+                              ),
                             ],
                           ),
                         ),
@@ -347,7 +413,30 @@ class _PaymentsScreenState extends State<PaymentsScreen> {
                               onTap: _showInvoices,
                             ),
                           ],
-                          const SizedBox(height: PavioSpacing.s24),
+                          if (_unbilledError != null) ...[
+                            const SizedBox(height: PavioSpacing.s24),
+                            Text(
+                              _unbilledError!,
+                              style: PavioText.body.copyWith(
+                                color: PavioColors.ink500,
+                              ),
+                            ),
+                          ],
+                          if (_unbilled?.charges.isNotEmpty ?? false) ...[
+                            const SizedBox(height: PavioSpacing.s24),
+                            const PavioSectionLabel('Not yet billed'),
+                            const SizedBox(height: PavioSpacing.s12),
+                            _UnbilledCard(unbilled: _unbilled!),
+                          ],
+                          const SizedBox(height: PavioSpacing.s12),
+                          Align(
+                            alignment: Alignment.centerLeft,
+                            child: TextButton(
+                              onPressed: _showAllInvoices,
+                              child: const Text('All invoices'),
+                            ),
+                          ),
+                          const SizedBox(height: PavioSpacing.s12),
                           const PavioSectionLabel('Recent payments'),
                           const SizedBox(height: PavioSpacing.s12),
                           if (_transactionsError != null)
@@ -470,7 +559,7 @@ class _RentDueHero extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Rent due',
+            'Amount due',
             style: PavioText.label.copyWith(color: PavioColors.gold800),
           ),
           const SizedBox(height: PavioSpacing.s8),
@@ -520,11 +609,74 @@ class _NothingDueCard extends StatelessWidget {
                 Text('Nothing to Pay', style: PavioText.h3),
                 const SizedBox(height: PavioSpacing.s4),
                 Text(
-                  "You're all caught up on rent.",
+                  "You're all caught up.",
                   style: PavioText.body.copyWith(color: PavioColors.ink500),
                 ),
               ],
             ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Charges since the last invoice, with their running total.
+class _UnbilledCard extends StatelessWidget {
+  const _UnbilledCard({required this.unbilled});
+
+  final UnbilledCharges unbilled;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(PavioSpacing.s16),
+      decoration: BoxDecoration(
+        color: PavioColors.white,
+        border: Border.all(color: PavioColors.line),
+        borderRadius: BorderRadius.circular(PavioRadius.card),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (final charge in unbilled.charges)
+            Padding(
+              padding: const EdgeInsets.only(bottom: PavioSpacing.s12),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          withQuantity(charge.description, charge.quantity),
+                          style: PavioText.body.copyWith(
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        Text(
+                          formatDisplayDate(charge.serviceDate),
+                          style: PavioText.caption,
+                        ),
+                      ],
+                    ),
+                  ),
+                  Text(
+                    formatPaise(charge.amount),
+                    style: PavioText.mono.copyWith(
+                      fontSize: 15,
+                      color: PavioColors.ink900,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          Text(
+            // A credit can outlive the stay, when there may be no next invoice.
+            unbilled.total < 0
+                ? 'You are in credit by ${formatPaise(-unbilled.total)}.'
+                : 'Total ${formatPaise(unbilled.total)}. This goes on your next invoice.',
+            style: PavioText.bodySmall.copyWith(color: PavioColors.ink500),
           ),
         ],
       ),

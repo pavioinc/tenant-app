@@ -68,5 +68,7 @@
 		</array>
 		<key>UIStatusBarHidden</key>
 		<false/>
-	</dict>
+		<key>NSCameraUsageDescription</key>
+	<string>Pavio uses the camera to read the QR code on a machine you have booked.</string>
+</dict>
 </plist>

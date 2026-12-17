@@ -3,6 +3,10 @@
          to actually prompt the user — without this, push notifications silently never
          show, even once a device token is registered. See lib/core/push_notifications.dart. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+    <!-- Scanning the QR code on a machine to start a booked slot. A phone without a
+         camera can still install the app and use everything else. -->
+    <uses-permission android:name="android.permission.CAMERA"/>
+    <uses-feature android:name="android.hardware.camera" android:required="false"/>
     <application
         android:label="Pavio"
         android:name="${applicationName}"

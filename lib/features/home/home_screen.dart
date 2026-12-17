@@ -8,6 +8,8 @@ import '../../theme/pavio_spacing.dart';
 import '../../theme/pavio_text_styles.dart';
 import '../../widgets/pavio_logo.dart';
 import '../../widgets/pavio_menu_row.dart';
+import '../amenities/amenities_entry.dart';
+import '../amenities/amenities_repository.dart';
 import '../auth/auth_repository.dart';
 import '../profile/user_screen.dart';
 import '../lease/lease_screen.dart';
@@ -99,6 +101,7 @@ class HomeScreen extends StatefulWidget {
     this.complaintsRepository,
     this.rentalRepository,
     this.documentsRepository,
+    this.amenitiesRepository,
   });
 
   final AuthRepository? authRepository;
@@ -106,6 +109,7 @@ class HomeScreen extends StatefulWidget {
   final ComplaintsRepository? complaintsRepository;
   final RentalRepository? rentalRepository;
   final DocumentsRepository? documentsRepository;
+  final AmenitiesRepository? amenitiesRepository;
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -429,6 +433,10 @@ class _HomeScreenState extends State<HomeScreen> {
                       ),
                     ],
                   ),
+                ),
+                AmenitiesEntry(
+                  auth: _auth,
+                  repository: widget.amenitiesRepository,
                 ),
                 const SizedBox(height: PavioSpacing.s24),
                 Text('Everything else', style: PavioText.label),
