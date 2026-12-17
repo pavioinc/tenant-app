@@ -231,6 +231,43 @@ void main() {
     );
   });
 
+  testWidgets('a resident in credit is told so, not promised an invoice', (
+    tester,
+  ) async {
+    final auth = await _connectedAuth();
+    final client = MockClient(
+      (request) async => _json({
+        'charges': [
+          {
+            ..._ironing,
+            'description': 'Credit owed after check-out',
+            'quantity': 1,
+            'amount': -512129,
+          },
+        ],
+        'unbilled_total': -512129,
+      }, 200),
+    );
+    await tester.pumpWidget(
+      _wrap(
+        PaymentsScreen(
+          authRepository: auth,
+          paymentsRepository: PaymentsRepository(
+            apiClient: ApiClient(httpClient: _clientFor()),
+          ),
+          billingRepository: BillingRepository(
+            apiClient: ApiClient(httpClient: client),
+          ),
+          cacheStore: _InMemoryCacheStore(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('You are in credit by ₹5,121.29.'), findsOneWidget);
+    expect(find.textContaining('next invoice'), findsNothing);
+  });
+
   testWidgets('a paid invoice opens to its lines, each use, and the PDF', (
     tester,
   ) async {

@@ -672,7 +672,10 @@ class _UnbilledCard extends StatelessWidget {
               ),
             ),
           Text(
-            'Total ${formatPaise(unbilled.total)}. This goes on your next invoice.',
+            // A credit can outlive the stay, when there may be no next invoice.
+            unbilled.total < 0
+                ? 'You are in credit by ${formatPaise(-unbilled.total)}.'
+                : 'Total ${formatPaise(unbilled.total)}. This goes on your next invoice.',
             style: PavioText.bodySmall.copyWith(color: PavioColors.ink500),
           ),
         ],
