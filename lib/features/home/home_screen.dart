@@ -3,98 +3,51 @@ import 'package:flutter/services.dart';
 import '../../core/date_utils.dart';
 import '../../core/session_store.dart';
 import '../../theme/pavio_colors.dart';
-import '../../theme/pavio_elevation.dart';
 import '../../theme/pavio_spacing.dart';
 import '../../theme/pavio_text_styles.dart';
-import '../../widgets/pavio_logo.dart';
 import '../../widgets/pavio_menu_row.dart';
-import '../amenities/amenities_entry.dart';
 import '../amenities/amenities_repository.dart';
-import '../food/food_entry.dart';
-import '../food/food_repository.dart';
+import '../amenities/amenities_screen.dart';
+import '../amenities/slot_times.dart';
 import '../auth/auth_repository.dart';
-import '../profile/user_screen.dart';
-import '../lease/lease_screen.dart';
-import '../rental/rental_repository.dart';
-import '../complaints/complaints_screen.dart';
 import '../complaints/complaints_repository.dart';
+import '../complaints/complaints_screen.dart';
 import '../contacts/contacts_screen.dart';
-import '../vehicles/vehicles_screen.dart';
-import '../guests/guests_screen.dart';
-import '../documents/documents_screen.dart';
 import '../documents/documents_repository.dart';
-import '../payments/payments_screen.dart';
+import '../documents/documents_screen.dart';
+import '../food/food_repository.dart';
+import '../food/food_screen.dart';
+import '../guests/guests_screen.dart';
+import '../lease/lease_screen.dart';
 import '../payments/payments_repository.dart';
+import '../payments/payments_screen.dart';
+import '../profile/user_screen.dart';
+import '../rental/rental_repository.dart';
+import '../vehicles/vehicles_screen.dart';
+import 'almost_there_card.dart';
+import 'home_agenda.dart';
+import 'home_header.dart';
+import 'home_sections.dart';
 
-typedef _ScreenBuilder = Widget Function(AuthRepository auth);
-
-class _MenuItem {
-  const _MenuItem(this.icon, this.label, {this.screenBuilder});
-  final IconData icon;
-  final String label;
-  final _ScreenBuilder? screenBuilder;
-}
-
-/// Each tile in both the connected Resident Hub / "Everything else" list and the
-/// unconnected locked-pills row (`_AlmostThereCard`) dispatches through one of these
-/// shared `_MenuItem` instances, so navigation and coming-soon handling only live once
-/// (see `_onMenuTap`).
-final _paymentsMenuItem = _MenuItem(
-  Icons.receipt_long_outlined,
-  'Payments',
-  screenBuilder: (auth) => PaymentsScreen(authRepository: auth),
-);
-final _maintenanceMenuItem = _MenuItem(
-  Icons.build_outlined,
-  'Maintenance',
-  screenBuilder: (auth) => ComplaintsScreen(authRepository: auth),
-);
-final _leaseMenuItem = _MenuItem(
-  Icons.home_work_outlined,
-  'Lease',
-  screenBuilder: (auth) => LeaseScreen(authRepository: auth),
-);
-final _documentsMenuItem = _MenuItem(
-  Icons.description_outlined,
-  'Documents',
-  screenBuilder: (auth) => DocumentsScreen(authRepository: auth),
-);
-final _guestsMenuItem = _MenuItem(
-  Icons.person_add_alt_outlined,
-  'Guests',
-  screenBuilder: (auth) => GuestsScreen(authRepository: auth),
-);
-final _vehiclesMenuItem = _MenuItem(
-  Icons.directions_car_outlined,
-  'Vehicles',
-  screenBuilder: (auth) => VehiclesScreen(authRepository: auth),
-);
-final _contactsMenuItem = _MenuItem(
-  Icons.contacts_outlined,
-  'Contacts',
-  screenBuilder: (auth) => ContactsScreen(authRepository: auth),
-);
-
-/// All seven destinations, in the order the locked state's "Unlocks once you're
-/// connected" chip row lists them (see `_AlmostThereCard`) — independent of how the
-/// connected Resident Hub groups them into rich tiles vs. the "Everything else" list.
-final _menuItems = [
-  _contactsMenuItem,
-  _documentsMenuItem,
-  _guestsMenuItem,
-  _maintenanceMenuItem,
-  _leaseMenuItem,
-  _vehiclesMenuItem,
-  _paymentsMenuItem,
+/// The areas an unconnected renter sees listed as still locked.
+const _lockedAreas = <LockedArea>[
+  (icon: Icons.contacts_outlined, label: 'Contacts'),
+  (icon: Icons.description_outlined, label: 'Documents'),
+  (icon: Icons.person_add_alt_outlined, label: 'Guests'),
+  (icon: Icons.build_outlined, label: 'Maintenance'),
+  (icon: Icons.home_work_outlined, label: 'Lease'),
+  (icon: Icons.directions_car_outlined, label: 'Vehicles'),
+  (icon: Icons.receipt_long_outlined, label: 'Payments'),
 ];
 
-/// Renter's home. An unconnected renter (signed up but not yet added by a property
-/// manager, see auth_repository.dart) sees a single "Almost there" card instead of the
-/// menu — see `_AlmostThereCard` below; a silent connection check runs on load so a
-/// renter who was linked while the app was closed sees it reflected immediately, with a
-/// manual "Check again" action as a fallback. Tiles with no backend yet say so rather
-/// than pretending to work; once connected, account details/settings/logout move into
-/// the "Everything else" list (UserScreen), out of the header — see `build()`.
+/// Renter's home. For a connected renter it answers, in order: do I owe anything, is
+/// anything waiting on me, what is coming up, and where is everything else. An
+/// unconnected renter (signed up but not yet added by a property manager, see
+/// auth_repository.dart) sees a single "Almost there" card instead; a silent connection
+/// check runs on load so a renter who was linked while the app was closed sees it at once.
+///
+/// Each service loads on its own. One that is slow or down leaves its own part out, except
+/// rent, which says so rather than look paid.
 class HomeScreen extends StatefulWidget {
   const HomeScreen({
     super.key,
@@ -105,6 +58,7 @@ class HomeScreen extends StatefulWidget {
     this.documentsRepository,
     this.amenitiesRepository,
     this.foodRepository,
+    this.clock = DateTime.now,
   });
 
   final AuthRepository? authRepository;
@@ -114,6 +68,7 @@ class HomeScreen extends StatefulWidget {
   final DocumentsRepository? documentsRepository;
   final AmenitiesRepository? amenitiesRepository;
   final FoodRepository? foodRepository;
+  final DateTime Function() clock;
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -134,20 +89,26 @@ class _HomeScreenState extends State<HomeScreen> {
       widget.rentalRepository ?? RentalRepository();
   late final DocumentsRepository _documents =
       widget.documentsRepository ?? DocumentsRepository();
+  late final AmenitiesRepository _amenities =
+      widget.amenitiesRepository ?? AmenitiesRepository();
+  late final FoodRepository _food = widget.foodRepository ?? FoodRepository();
 
   TenantUser? _user;
+
+  /// Until the stored session has been read, Home does not know which of its two faces
+  /// to show, so it shows neither.
+  bool _sessionRead = false;
   bool _checkingConnection = false;
 
-  // Resident Hub tile summaries (doc option "1a") — each loads independently and
-  // fails silently, same fire-and-forget contract as UserScreen's KYC badge: one
-  // slow/failed service degrades its own tile to no subtitle rather than blocking
-  // the rest of Home.
-  int? _totalDue;
-  String? _nextDueDate;
+  PendingInvoices? _invoices;
+  bool _invoicesFailed = false;
   int? _openComplaints;
-  String? _leaseStatus;
-  String? _leaseEndDate;
+  RentalInfo? _rental;
   int? _documentCount;
+  FoodOverview? _foodOverview;
+  AmenityOverview? _amenityOverview;
+  List<Booking> _bookings = const [];
+  List<ServiceOrder> _orders = const [];
 
   @override
   void initState() {
@@ -156,7 +117,10 @@ class _HomeScreenState extends State<HomeScreen> {
         .currentSession()
         .then((session) {
           if (!mounted) return;
-          setState(() => _user = session?.user);
+          setState(() {
+            _user = session?.user;
+            _sessionRead = true;
+          });
           if (session == null) return;
           if (session.user.connected) {
             _loadSummary(session.accessToken);
@@ -170,7 +134,9 @@ class _HomeScreenState extends State<HomeScreen> {
         // Future rejection; _user just stays null, same degraded-but-safe state as
         // if this hadn't finished yet. Pull-to-refresh (_checkConnection) already has
         // its own error handling and gives the renter a way to recover.
-        .catchError((_) {});
+        .catchError((_) {
+          if (mounted) setState(() => _sessionRead = true);
+        });
   }
 
   Future<void> _checkConnection({bool silent = false}) async {
@@ -208,509 +174,331 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   void _loadSummary(String token) {
-    _loadPaymentsSummary(token);
-    _loadComplaintsSummary(token);
-    _loadLeaseSummary(token);
-    _loadDocumentsSummary(token);
+    _loadInvoices(token);
+    _load(() => _complaints.list(token), (complaints) {
+      _openComplaints = complaints.where((c) => c.status != 'resolved').length;
+    });
+    _load(() => _rentals.fetch(token), (rental) => _rental = rental);
+    _load(() => _documents.list(token), (docs) => _documentCount = docs.length);
+    _load(() => _food.overview(token), (food) => _foodOverview = food);
+    _load(() => _amenities.overview(token), (o) => _amenityOverview = o);
+    _load(() => _amenities.bookings(token), (b) => _bookings = b);
+    _load(() => _amenities.orders(token), (o) => _orders = o);
   }
 
-  Future<void> _loadPaymentsSummary(String token) async {
+  /// Non-fatal: what cannot be fetched keeps what it showed before, or stays blank.
+  Future<void> _load<T>(
+    Future<T> Function() fetch,
+    void Function(T) keep,
+  ) async {
+    try {
+      final value = await fetch();
+      if (mounted) setState(() => keep(value));
+    } catch (_) {}
+  }
+
+  Future<void> _loadInvoices(String token) async {
+    if (_invoicesFailed) setState(() => _invoicesFailed = false);
     try {
       final invoices = await _payments.pendingInvoices(token);
-      if (!mounted) return;
-      setState(() {
-        _totalDue = invoices.totalDue;
-        _nextDueDate = invoices.invoices.isEmpty
-            ? null
-            : invoices.invoices.first.dueDate;
-      });
+      if (mounted) setState(() => _invoices = invoices);
     } catch (_) {
-      // Non-fatal — tile just renders with no subtitle.
+      if (mounted) setState(() => _invoicesFailed = true);
     }
   }
 
-  Future<void> _loadComplaintsSummary(String token) async {
+  Future<void> _reload() async {
     try {
-      final complaints = await _complaints.list(token);
-      if (!mounted) return;
-      setState(
-        () => _openComplaints = complaints
-            .where((c) => c.status != 'resolved')
-            .length,
-      );
-    } catch (_) {
-      // Non-fatal — see above.
-    }
+      final session = await _auth.currentSession();
+      if (session != null && mounted) _loadSummary(session.accessToken);
+    } catch (_) {}
   }
 
-  Future<void> _loadLeaseSummary(String token) async {
-    try {
-      final rental = await _rentals.fetch(token);
-      if (!mounted) return;
-      setState(() {
-        _leaseStatus = rental.agreement?.status;
-        _leaseEndDate = rental.agreement?.endDate;
-      });
-    } catch (_) {
-      // Non-fatal — see above.
-    }
-  }
-
-  Future<void> _loadDocumentsSummary(String token) async {
-    try {
-      final docs = await _documents.list(token);
-      if (!mounted) return;
-      setState(() => _documentCount = docs.length);
-    } catch (_) {
-      // Non-fatal — see above.
-    }
-  }
-
-  void _openUserMenu() {
-    Navigator.of(context).push(
-      MaterialPageRoute(builder: (_) => UserScreen(authRepository: _auth)),
-    );
-  }
-
-  // Only ever called from a locked pill's would-be tap target — the connected Resident
-  // Hub tiles below now navigate directly, each to its own real destination.
-  void _onMenuTap(_MenuItem item) {
-    if (item.screenBuilder != null) {
-      Navigator.of(
-        context,
-      ).push(MaterialPageRoute(builder: (_) => item.screenBuilder!(_auth)));
-      return;
-    }
-    ScaffoldMessenger.of(
+  /// Opens a destination, then reloads: paying, booking or skipping there changes what
+  /// Home should say.
+  Future<void> _open(Widget screen) async {
+    await Navigator.of(
       context,
-    ).showSnackBar(SnackBar(content: Text('${item.label} is coming soon')));
+    ).push(MaterialPageRoute<void>(builder: (_) => screen));
+    if (mounted && (_user?.connected ?? false)) await _reload();
   }
 
-  String? get _paymentsSubtitle {
-    if (_totalDue == null) return null;
-    if (_totalDue == 0) return 'All paid up';
-    final due = '₹${(_totalDue! / 100).toStringAsFixed(0)} due';
-    return _nextDueDate == null
-        ? due
-        : '$due · ${formatDisplayDate(_nextDueDate!)}';
+  void _openPayments() => _open(PaymentsScreen(authRepository: _auth));
+  void _openLease() => _open(LeaseScreen(authRepository: _auth));
+  void _openUserMenu() => _open(UserScreen(authRepository: _auth));
+  void _openFood() =>
+      _open(FoodScreen(auth: _auth, repository: _food, clock: widget.clock));
+  void _openAmenities() =>
+      _open(AmenitiesScreen(auth: _auth, repository: _amenities));
+
+  /// True where there is something to book or ask for, or something still under way.
+  /// After a plan lapses nothing new can be booked, but a booking already made can still
+  /// be cancelled, and things already handed over still collected.
+  bool get _hasAmenities =>
+      (_amenityOverview?.amenities.isNotEmpty ?? false) ||
+      (_amenityOverview?.services.isNotEmpty ?? false) ||
+      _bookings.any((b) => b.isCurrent) ||
+      _orders.any((o) => o.needsAttention);
+
+  List<Widget> _notices(DateTime now) {
+    final today = indiaDay(now);
+    final agreement = _rental?.agreement;
+    final end = agreement?.endDate;
+    final daysLeft = end == null
+        ? null
+        : DateTime.parse(end).difference(DateTime.parse(today)).inDays;
+    return [
+      for (final order in _orders)
+        if (order.status == 'ready')
+          HomeNotice(
+            icon: Icons.local_laundry_service_outlined,
+            text: '${order.amenityName} is ready to collect',
+            onTap: _openAmenities,
+          )
+        else if (order.status == 'requested' && order.dropOffDate == today)
+          HomeNotice(
+            icon: Icons.local_laundry_service_outlined,
+            text: '${order.amenityName}: drop off today',
+            onTap: _openAmenities,
+          ),
+      if (agreement?.status == 'draft')
+        HomeNotice(
+          icon: Icons.draw_outlined,
+          text: 'Your lease is waiting for your signature',
+          onTap: _openLease,
+        )
+      else if (agreement?.status == 'signed' &&
+          daysLeft != null &&
+          daysLeft >= 0 &&
+          daysLeft <= 45)
+        HomeNotice(
+          icon: Icons.event_outlined,
+          text: daysLeft == 0
+              ? 'Your lease ends today'
+              : 'Your lease ends in $daysLeft day${daysLeft == 1 ? '' : 's'}',
+          onTap: _openLease,
+        ),
+    ];
   }
 
-  String? get _maintenanceSubtitle {
-    if (_openComplaints == null) return null;
-    return _openComplaints == 0
+  String? get _maintenanceStatus {
+    final open = _openComplaints;
+    if (open == null) return null;
+    return open == 0
         ? 'No open requests'
-        : '$_openComplaints open request${_openComplaints == 1 ? '' : 's'}';
+        : '$open open request${open == 1 ? '' : 's'}';
   }
 
-  String? get _leaseSubtitle {
-    if (_leaseStatus == null) return null;
-    final status = _leaseStatus![0].toUpperCase() + _leaseStatus!.substring(1);
-    return _leaseEndDate == null
-        ? status
-        : '$status · ends ${formatDisplayDate(_leaseEndDate!)}';
+  String? get _leaseStatus {
+    final agreement = _rental?.agreement;
+    if (agreement == null) return null;
+    final status =
+        agreement.status[0].toUpperCase() + agreement.status.substring(1);
+    final end = agreement.endDate;
+    return end == null ? status : '$status, ends ${formatDisplayDate(end)}';
   }
 
-  String? get _documentsSubtitle {
-    if (_documentCount == null) return null;
-    return _documentCount == 0
-        ? 'No files yet'
-        : '$_documentCount file${_documentCount == 1 ? '' : 's'}';
+  String? get _documentsStatus {
+    final count = _documentCount;
+    if (count == null) return null;
+    return count == 0 ? 'No files yet' : '$count file${count == 1 ? '' : 's'}';
+  }
+
+  String? get _amenitiesStatus {
+    final names = [
+      ...?_amenityOverview?.amenities.map((a) => a.name),
+      ...?_amenityOverview?.services.map((s) => s.name),
+    ];
+    return names.isEmpty ? null : names.join(', ');
+  }
+
+  List<Widget> _connectedBody(DateTime now) {
+    final food = _foodOverview;
+    final hasFood = food?.available ?? false;
+    final hasAmenities = _hasAmenities;
+    final notices = _notices(now);
+    final agenda = buildAgenda(
+      now: now,
+      food: food,
+      bookings: _bookings,
+      orders: _orders,
+    );
+    return [
+      if (notices.isNotEmpty) ...[
+        ...notices,
+        const SizedBox(height: PavioSpacing.s16),
+      ],
+      if (agenda.isNotEmpty) ...[
+        const _Heading('Coming up'),
+        DayLine(
+          items: agenda,
+          now: now,
+          onTap: (item) =>
+              item.kind == AgendaKind.meal ? _openFood() : _openAmenities(),
+        ),
+        const SizedBox(height: PavioSpacing.s24),
+      ],
+      const _Heading('Your stay'),
+      PavioMenuGroupCard(
+        children: [
+          StayRow(
+            icon: Icons.receipt_long_outlined,
+            label: 'Payments',
+            status: 'Bills and receipts',
+            onTap: _openPayments,
+          ),
+          if (hasFood)
+            StayRow(
+              icon: Icons.restaurant_outlined,
+              label: 'Food',
+              status: food?.plan?.name ?? 'Menu and meal plans',
+              onTap: _openFood,
+            ),
+          if (hasAmenities)
+            StayRow(
+              icon: Icons.local_laundry_service_outlined,
+              label: 'Amenities',
+              status: _amenitiesStatus,
+              onTap: _openAmenities,
+            ),
+          StayRow(
+            icon: Icons.build_outlined,
+            label: 'Maintenance',
+            status: _maintenanceStatus,
+            onTap: () => _open(ComplaintsScreen(authRepository: _auth)),
+          ),
+          StayRow(
+            icon: Icons.home_work_outlined,
+            label: 'Lease',
+            status: _leaseStatus,
+            onTap: _openLease,
+          ),
+          StayRow(
+            icon: Icons.description_outlined,
+            label: 'Documents',
+            status: _documentsStatus,
+            onTap: () => _open(DocumentsScreen(authRepository: _auth)),
+          ),
+        ],
+      ),
+      const SizedBox(height: PavioSpacing.s8),
+      ShortcutRow(
+        shortcuts: [
+          (
+            icon: Icons.person_add_alt_outlined,
+            label: 'Guests',
+            onTap: () => _open(GuestsScreen(authRepository: _auth)),
+          ),
+          (
+            icon: Icons.directions_car_outlined,
+            label: 'Vehicles',
+            onTap: () => _open(VehiclesScreen(authRepository: _auth)),
+          ),
+          (
+            icon: Icons.contacts_outlined,
+            label: 'Contacts',
+            onTap: () => _open(ContactsScreen(authRepository: _auth)),
+          ),
+          (
+            icon: Icons.person_outline,
+            label: 'Your account',
+            onTap: _openUserMenu,
+          ),
+        ],
+      ),
+    ];
   }
 
   @override
   Widget build(BuildContext context) {
     final connected = _user?.connected ?? false;
-    return Scaffold(
-      body: SafeArea(
-        child: RefreshIndicator(
-          onRefresh: () => _checkConnection(silent: true),
-          child: ListView(
-            padding: const EdgeInsets.all(PavioSpacing.s24),
-            children: [
-              Row(
-                children: [
-                  const PavioLogoMark(size: 36),
-                  const SizedBox(width: PavioSpacing.s12),
-                  Text(
-                    'Pavio',
-                    style: PavioText.h3.copyWith(
-                      color: PavioColors.primary800,
-                    ),
+    final now = widget.clock();
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.light,
+      child: Scaffold(
+        body: Column(
+          children: [
+            // Stays put, so scrolled content never runs under the status bar.
+            Container(
+              height: MediaQuery.paddingOf(context).top,
+              color: PavioColors.primary800,
+            ),
+            Expanded(
+              child: RefreshIndicator(
+                onRefresh: () => _checkConnection(silent: true),
+                child: ListView(
+                  // Clamped, so pulling down never opens a gap above the header.
+                  physics: const AlwaysScrollableScrollPhysics(
+                    parent: ClampingScrollPhysics(),
                   ),
-                  const Spacer(),
-                  // Account access lives in the "Everything else" list once connected
-                  // (doc option "1a" — pulls it out of the header's far corner, TT-4);
-                  // an unconnected renter still needs it here since _AlmostThereCard
-                  // below has no other way to reach Sign out.
-                  if (!connected)
-                    IconButton(
-                      key: const Key('user-menu-button'),
-                      icon: const Icon(Icons.person_outline),
-                      tooltip: 'Account',
-                      onPressed: _openUserMenu,
-                    ),
-                ],
-              ),
-              const SizedBox(height: PavioSpacing.s24),
-              Text(
-                'Namaskaram 🙏',
-                style: PavioText.body.copyWith(color: PavioColors.ink500),
-              ),
-              const SizedBox(height: PavioSpacing.s4),
-              // The locked state (1n) greets by first name only — "Amit", not
-              // "Amit Kumar" — since the mock's hero heading is meant to read as
-              // a single short word next to the emoji line above it.
-              Text(
-                connected ? (_user?.name ?? '…') : _firstName(_user?.name),
-                style: PavioText.h1,
-              ),
-              const SizedBox(height: PavioSpacing.s24),
-              if (!connected)
-                _AlmostThereCard(
-                  email: _user?.email,
-                  checking: _checkingConnection,
-                  onCheck: () => _checkConnection(),
-                )
-              else ...[
-                Text('Resident Hub', style: PavioText.label),
-                const SizedBox(height: PavioSpacing.s12),
-                // Two IntrinsicHeight rows instead of GridView's fixed aspect ratio —
-                // tile content (icon + two text lines) doesn't fit one aspect ratio
-                // cleanly across every device width, so each tile sizes to its own
-                // content and the row matches both tiles to the taller one.
-                IntrinsicHeight(
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Expanded(
-                        child: _SummaryTile(
-                          icon: Icons.receipt_long_outlined,
-                          iconBg: PavioColors.gold100,
-                          iconColor: PavioColors.gold800,
-                          title: 'Payments',
-                          subtitle: _paymentsSubtitle,
-                          subtitleColor: _totalDue != null && _totalDue! > 0
-                              ? PavioColors.gold800
-                              : null,
-                          onTap: () => _onMenuTap(_paymentsMenuItem),
-                        ),
-                      ),
-                      const SizedBox(width: PavioSpacing.s12),
-                      Expanded(
-                        child: _SummaryTile(
-                          icon: Icons.build_outlined,
-                          iconBg: PavioColors.primary50,
-                          iconColor: PavioColors.primary700,
-                          title: 'Maintenance',
-                          subtitle: _maintenanceSubtitle,
-                          onTap: () => _onMenuTap(_maintenanceMenuItem),
-                        ),
-                      ),
-                    ],
+                  padding: EdgeInsets.only(
+                    bottom:
+                        MediaQuery.paddingOf(context).bottom + PavioSpacing.s24,
                   ),
-                ),
-                const SizedBox(height: PavioSpacing.s12),
-                IntrinsicHeight(
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Expanded(
-                        child: _SummaryTile(
-                          icon: Icons.home_work_outlined,
-                          iconBg: PavioColors.primary50,
-                          iconColor: PavioColors.primary700,
-                          title: 'Lease',
-                          subtitle: _leaseSubtitle,
-                          onTap: () => _onMenuTap(_leaseMenuItem),
-                        ),
-                      ),
-                      const SizedBox(width: PavioSpacing.s12),
-                      Expanded(
-                        child: _SummaryTile(
-                          icon: Icons.description_outlined,
-                          iconBg: PavioColors.primary50,
-                          iconColor: PavioColors.primary700,
-                          title: 'Documents',
-                          subtitle: _documentsSubtitle,
-                          onTap: () => _onMenuTap(_documentsMenuItem),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                FoodEntry(auth: _auth, repository: widget.foodRepository),
-                AmenitiesEntry(
-                  auth: _auth,
-                  repository: widget.amenitiesRepository,
-                ),
-                const SizedBox(height: PavioSpacing.s24),
-                Text('Everything else', style: PavioText.label),
-                const SizedBox(height: PavioSpacing.s12),
-                PavioMenuGroupCard(
                   children: [
-                    PavioMenuRow(
-                      icon: Icons.person_add_alt_outlined,
-                      label: 'Guests',
-                      showCard: false,
-                      onTap: () => _onMenuTap(_guestsMenuItem),
+                    HomeHeader(
+                      // First name only until connected, when the full account
+                      // details are not yet the manager's.
+                      name: _firstName(_user?.name),
+                      bed: connected ? _rental?.bed : null,
+                      onAccount: connected || !_sessionRead
+                          ? null
+                          : _openUserMenu,
+                      child: connected
+                          ? RentStatement(
+                              invoices: _invoices,
+                              failed: _invoicesFailed,
+                              now: now,
+                              onPay: _openPayments,
+                              onRetry: _reload,
+                            )
+                          : null,
                     ),
-                    PavioMenuRow(
-                      icon: Icons.directions_car_outlined,
-                      label: 'Vehicles',
-                      showCard: false,
-                      onTap: () => _onMenuTap(_vehiclesMenuItem),
-                    ),
-                    PavioMenuRow(
-                      icon: Icons.contacts_outlined,
-                      label: 'Contacts',
-                      showCard: false,
-                      onTap: () => _onMenuTap(_contactsMenuItem),
-                    ),
-                    PavioMenuRow(
-                      icon: Icons.person_outline,
-                      label: 'Your account',
-                      showCard: false,
-                      onTap: _openUserMenu,
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(
+                        PavioSpacing.s16,
+                        PavioSpacing.s24,
+                        PavioSpacing.s16,
+                        0,
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          if (!_sessionRead)
+                            const SizedBox.shrink()
+                          else if (!connected)
+                            AlmostThereCard(
+                              email: _user?.email,
+                              checking: _checkingConnection,
+                              onCheck: () => _checkConnection(),
+                              locked: _lockedAreas,
+                            )
+                          else
+                            ..._connectedBody(now),
+                        ],
+                      ),
                     ),
                   ],
                 ),
-              ],
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// Redesigned locked state (2026-08-31, doc option "1n") — a fresh, unconnected account
-/// has exactly one thing to do, so the screen shows exactly one card instead of the old
-/// opacity-dimmed grid (which also failed contrast: 15px ink900 at 50% alpha on white is
-/// ~2.3:1, below WCAG AA). The locked areas render as quiet chips, legible at full
-/// opacity, instead of six disabled buttons each inviting its own SnackBar.
-class _AlmostThereCard extends StatelessWidget {
-  const _AlmostThereCard({
-    required this.email,
-    required this.checking,
-    required this.onCheck,
-  });
-
-  final String? email;
-  final bool checking;
-  final VoidCallback onCheck;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(PavioSpacing.s20),
-      decoration: BoxDecoration(
-        color: PavioColors.white,
-        border: Border.all(color: PavioColors.line),
-        borderRadius: BorderRadius.circular(PavioRadius.card),
-        boxShadow: PavioElevation.e1,
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Container(
-            width: 52,
-            height: 52,
-            decoration: const BoxDecoration(
-              color: PavioColors.infoTint,
-              shape: BoxShape.circle,
-            ),
-            child: Icon(
-              Icons.link,
-              size: 26,
-              color: PavioColors.infoTextOnTint,
-            ),
-          ),
-          const SizedBox(height: PavioSpacing.s16),
-          Text('Almost there', style: PavioText.h3),
-          const SizedBox(height: PavioSpacing.s8),
-          Text.rich(
-            TextSpan(
-              style: PavioText.body,
-              children: [
-                const TextSpan(
-                  text:
-                      'Your account is ready. Ask your property manager to add ',
-                ),
-                if (email != null)
-                  TextSpan(
-                    text: email,
-                    style: const TextStyle(fontWeight: FontWeight.w600),
-                  )
-                else
-                  const TextSpan(
-                    text: 'you using the email you signed up with',
-                    style: TextStyle(fontWeight: FontWeight.w600),
-                  ),
-                const TextSpan(
-                  text:
-                      " to your room — the moment they do, everything here unlocks on its own. There's no code to enter.",
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: PavioSpacing.s16),
-          SizedBox(
-            width: double.infinity,
-            child: OutlinedButton.icon(
-              onPressed: checking ? null : onCheck,
-              icon: checking
-                  ? const SizedBox(
-                      width: 16,
-                      height: 16,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    )
-                  : const Icon(Icons.refresh, size: 19),
-              label: const Text('Check again'),
-            ),
-          ),
-          if (email != null) ...[
-            const SizedBox(height: PavioSpacing.s8),
-            SizedBox(
-              width: double.infinity,
-              height: 44,
-              child: TextButton(
-                onPressed: () async {
-                  final messenger = ScaffoldMessenger.maybeOf(context);
-                  await Clipboard.setData(ClipboardData(text: email!));
-                  messenger?.showSnackBar(
-                    const SnackBar(content: Text('Email address copied')),
-                  );
-                },
-                child: Text(
-                  'Copy my email address',
-                  style: PavioText.body.copyWith(
-                    fontWeight: FontWeight.w600,
-                    color: PavioColors.ink500,
-                  ),
-                ),
               ),
             ),
           ],
-          const SizedBox(height: PavioSpacing.s20),
-          Text(
-            'UNLOCKS ONCE YOU\'RE CONNECTED',
-            style: PavioText.caption.copyWith(
-              color: PavioColors.ink500,
-              fontWeight: FontWeight.w600,
-              letterSpacing: 1.3,
-            ),
-          ),
-          const SizedBox(height: PavioSpacing.s12),
-          Wrap(
-            spacing: PavioSpacing.s8,
-            runSpacing: PavioSpacing.s8,
-            children: [for (final item in _menuItems) _LockedPill(item: item)],
-          ),
-        ],
+        ),
       ),
     );
   }
 }
 
-class _LockedPill extends StatelessWidget {
-  const _LockedPill({required this.item});
+class _Heading extends StatelessWidget {
+  const _Heading(this.text);
 
-  final _MenuItem item;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: PavioSpacing.s12,
-        vertical: PavioSpacing.s8,
-      ),
-      decoration: BoxDecoration(
-        color: PavioColors.offlineTint,
-        borderRadius: BorderRadius.circular(PavioRadius.pill),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(item.icon, size: 15, color: PavioColors.offlineTextOnTint),
-          const SizedBox(width: PavioSpacing.s4),
-          Text(
-            item.label,
-            style: PavioText.bodySmall.copyWith(
-              color: PavioColors.offlineTextOnTint,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// Resident Hub rich tile (2026-08-31, doc option "1a") — replaces both the old empty
-/// gradient "Pay Rent" banner (IA-2: had no due amount, since Home fetched nothing
-/// tenant-specific) and the plain icon+label `_HubTile` row. [subtitle] is null while
-/// its own summary fetch is in flight or failed — the tile still renders, just without
-/// a second line, rather than blocking on or hiding for one slow service.
-class _SummaryTile extends StatelessWidget {
-  const _SummaryTile({
-    required this.icon,
-    required this.iconBg,
-    required this.iconColor,
-    required this.title,
-    required this.subtitle,
-    this.subtitleColor,
-    required this.onTap,
-  });
-
-  final IconData icon;
-  final Color iconBg;
-  final Color iconColor;
-  final String title;
-  final String? subtitle;
-  final Color? subtitleColor;
-  final VoidCallback onTap;
+  final String text;
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(PavioRadius.card),
-      child: Container(
-        padding: const EdgeInsets.all(PavioSpacing.s12),
-        decoration: BoxDecoration(
-          color: PavioColors.white,
-          border: Border.all(color: PavioColors.line),
-          borderRadius: BorderRadius.circular(PavioRadius.card),
-          boxShadow: PavioElevation.e1,
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Container(
-              width: 36,
-              height: 36,
-              decoration: BoxDecoration(color: iconBg, shape: BoxShape.circle),
-              child: Icon(icon, size: 19, color: iconColor),
-            ),
-            const Spacer(),
-            Text(
-              title,
-              style: PavioText.body.copyWith(fontWeight: FontWeight.w600),
-            ),
-            const SizedBox(height: PavioSpacing.s4),
-            Text(
-              subtitle ?? '…',
-              style: PavioText.caption.copyWith(
-                color: subtitleColor ?? PavioColors.ink500,
-                fontWeight: subtitleColor != null
-                    ? FontWeight.w700
-                    : FontWeight.w500,
-              ),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
-          ],
-        ),
-      ),
+    return Padding(
+      padding: const EdgeInsets.only(bottom: PavioSpacing.s12),
+      child: Semantics(header: true, child: Text(text, style: PavioText.h3)),
     );
   }
 }

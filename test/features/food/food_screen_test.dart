@@ -6,7 +6,6 @@ import 'package:http/testing.dart';
 import 'package:pavio_tenant_app/core/api_client.dart';
 import 'package:pavio_tenant_app/core/session_store.dart';
 import 'package:pavio_tenant_app/features/auth/auth_repository.dart';
-import 'package:pavio_tenant_app/features/food/food_entry.dart';
 import 'package:pavio_tenant_app/features/food/food_repository.dart';
 import 'package:pavio_tenant_app/features/food/food_screen.dart';
 import 'package:pavio_tenant_app/theme/pavio_theme.dart';
@@ -416,35 +415,5 @@ void main() {
 
     expect(find.text('Ordering is paused for your account.'), findsOneWidget);
     expect(find.text('Order extra'), findsNothing);
-  });
-
-  testWidgets('Home says what is next to eat', (tester) async {
-    await _show(
-      tester,
-      Scaffold(
-        body: FoodEntry(
-          auth: await _auth(),
-          repository: _Server(_overview(plan: _plan())).repository,
-          clock: () => _now,
-        ),
-      ),
-    );
-
-    expect(find.text('Food'), findsOneWidget);
-    expect(find.text('Lunch today: Rice and dal'), findsOneWidget);
-  });
-
-  testWidgets('Home shows nothing where no meals are served', (tester) async {
-    await _show(
-      tester,
-      Scaffold(
-        body: FoodEntry(
-          auth: await _auth(),
-          repository: _Server(_overview(available: false)).repository,
-        ),
-      ),
-    );
-
-    expect(find.text('Food'), findsNothing);
   });
 }

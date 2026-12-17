@@ -5,7 +5,6 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:pavio_tenant_app/core/api_client.dart';
 import 'package:pavio_tenant_app/core/session_store.dart';
-import 'package:pavio_tenant_app/features/amenities/amenities_entry.dart';
 import 'package:pavio_tenant_app/features/amenities/amenities_repository.dart';
 import 'package:pavio_tenant_app/features/amenities/amenities_screen.dart';
 import 'package:pavio_tenant_app/features/amenities/slot_times.dart';
@@ -420,43 +419,5 @@ void main() {
     await tester.tap(find.widgetWithText(TextButton, 'Cancel booking').last);
     await tester.pumpAndSettle();
     expect(server.posts.single.url.path, endsWith('/bookings/b1/cancel'));
-  });
-
-  Future<void> pumpEntry(WidgetTester tester, _Server server) async {
-    final auth = await _auth();
-    await tester.pumpWidget(
-      MaterialApp(
-        theme: PavioTheme.light(),
-        home: Scaffold(
-          body: AmenitiesEntry(auth: auth, repository: server.repository),
-        ),
-      ),
-    );
-    await tester.pumpAndSettle();
-  }
-
-  testWidgets('Home offers amenities only where there is something to see', (
-    tester,
-  ) async {
-    await pumpEntry(tester, _Server());
-    expect(find.text('Amenities'), findsOneWidget);
-  });
-
-  testWidgets('Home hides amenities at a hostel that has none', (tester) async {
-    await pumpEntry(tester, _Server(overview: _overview(amenities: const [])));
-    expect(find.text('Amenities'), findsNothing);
-  });
-
-  testWidgets('Home keeps the way to a booking made before the plan lapsed', (
-    tester,
-  ) async {
-    await pumpEntry(
-      tester,
-      _Server(
-        overview: _overview(amenities: const [], message: 'Not offered.'),
-        bookings: [_booking()],
-      ),
-    );
-    expect(find.text('Amenities'), findsOneWidget);
   });
 }
