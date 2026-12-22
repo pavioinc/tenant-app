@@ -10,6 +10,7 @@ import 'package:pavio_tenant_app/core/push_notifications.dart';
 import 'package:pavio_tenant_app/core/session_store.dart';
 import 'package:pavio_tenant_app/features/auth/auth_repository.dart';
 import 'package:pavio_tenant_app/features/auth/login_screen.dart';
+import 'package:pavio_tenant_app/features/kyc/kyc_repository.dart';
 import 'package:pavio_tenant_app/features/profile/account_details_screen.dart';
 import 'package:pavio_tenant_app/features/profile/app_feedback_screen.dart';
 import 'package:pavio_tenant_app/features/profile/emergency_contacts_screen.dart';
@@ -146,11 +147,13 @@ Widget _userScreen({
   required AuthRepository auth,
   required http.Client client,
   CacheStore? cacheStore,
+  KycRepository? kycRepository,
 }) {
   final apiClient = ApiClient(httpClient: client);
   return UserScreen(
     authRepository: auth,
     profileRepository: ProfileRepository(apiClient: apiClient),
+    kycRepository: kycRepository,
     cacheStore: cacheStore ?? _InMemoryCacheStore(),
   );
 }
@@ -450,4 +453,49 @@ void main() {
     expect(find.text('Nijo George Payyappilly'), findsOneWidget);
     expect(find.textContaining('Showing saved data from'), findsOneWidget);
   });
+
+  for (final (name, kyc, pill) in [
+    ('no available flag', {'status': 'not_started'}, 'Not verified'),
+    ('unavailable', {'status': 'not_started', 'available': false}, null),
+    ('unavailable, failed', {'status': 'failed', 'available': false}, null),
+    (
+      'unavailable, verified',
+      {'status': 'verified', 'available': false},
+      'Verified',
+    ),
+  ]) {
+    testWidgets('Account Details verification pill: $name', (tester) async {
+      _useTallSurface(tester);
+      final auth = await _connectedAuth();
+      final client = MockClient((request) async {
+        if (request.url.path == '/api/tenants/v1/tenant/me') {
+          return _json(_profileJson(), 200);
+        }
+        if (request.url.path == '/api/tenants/v1/tenant/me/kyc/status') {
+          return _json(kyc, 200);
+        }
+        throw StateError(
+          'unexpected request: ${request.method} ${request.url.path}',
+        );
+      });
+
+      await tester.pumpWidget(
+        _wrap(
+          _userScreen(
+            auth: auth,
+            client: client,
+            kycRepository: KycRepository(
+              apiClient: ApiClient(httpClient: client),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Account Details'), findsOneWidget);
+      for (final label in ['Not verified', 'Verified', 'Action needed']) {
+        expect(find.text(label), label == pill ? findsOneWidget : findsNothing);
+      }
+    });
+  }
 }

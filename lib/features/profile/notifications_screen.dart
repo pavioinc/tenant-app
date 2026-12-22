@@ -32,8 +32,8 @@ class NotificationsScreen extends StatelessWidget {
             const SizedBox(height: PavioSpacing.s12),
             const _ChannelCard(
               icon: Icons.chat_outlined,
-              title: 'WhatsApp & SMS reminders',
-              description: 'Rent-due reminders go to your registered phone number automatically — this can’t be turned off from the app yet.',
+              title: 'WhatsApp & SMS messages',
+              description: 'Messages about your rent and stay, such as payment updates, may be sent to your registered phone number — this can’t be turned off from the app yet.',
             ),
           ],
         ),
