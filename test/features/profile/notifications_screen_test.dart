@@ -8,7 +8,9 @@ void main() {
     await tester.pumpWidget(MaterialApp(theme: PavioTheme.light(), home: const NotificationsScreen()));
 
     expect(find.text('Push notifications'), findsOneWidget);
-    expect(find.text('WhatsApp & SMS reminders'), findsOneWidget);
+    expect(find.text('WhatsApp & SMS messages'), findsOneWidget);
+    // Reminders are not sent for every property, so this screen must not promise them.
+    expect(find.textContaining('reminder'), findsNothing);
     expect(find.byType(Switch), findsNothing);
   });
 }

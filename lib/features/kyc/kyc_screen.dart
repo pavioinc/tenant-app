@@ -9,6 +9,10 @@ import 'kyc_repository.dart';
 
 enum _KycStep { enterAadhaar, enterOtp }
 
+/// For when the status says verification is unavailable. The status carries no message, so
+/// this repeats the one tenant-service sends with its 402.
+const _unavailableText = 'Your property does not offer Aadhaar verification in the app.';
+
 /// Two-step Aadhaar OTP verification, pushed from AccountDetailsScreen. Plain TextFields
 /// throughout — matches login_screen.dart's existing style; there's no reusable 6-box
 /// OTP-entry widget in this app to inherit (login moved to email+password only).
@@ -33,12 +37,43 @@ class _KycScreenState extends State<KycScreen> {
   String? _token;
   bool _submitting = false;
   String? _error;
+  String? _unavailableMessage;
+
+  @override
+  void initState() {
+    super.initState();
+    _checkAvailable();
+  }
 
   @override
   void dispose() {
     _aadhaarController.dispose();
     _codeController.dispose();
     super.dispose();
+  }
+
+  /// Non-fatal: if the status cannot be read the form stays, and a 402 from either OTP
+  /// call still replaces it.
+  Future<void> _checkAvailable() async {
+    try {
+      final session = await _auth.currentSession();
+      if (session == null) return;
+      final status = await _kyc.status(session.accessToken);
+      if (!mounted || status.available) return;
+      setState(() => _unavailableMessage ??= _unavailableText);
+    } catch (_) {
+      // See comment above.
+    }
+  }
+
+  void _showApiError(ApiException e) {
+    setState(() {
+      if (e.statusCode == 402) {
+        _unavailableMessage = e.message;
+      } else {
+        _error = e.message;
+      }
+    });
   }
 
   Future<void> _requestOtp() async {
@@ -59,7 +94,7 @@ class _KycScreenState extends State<KycScreen> {
       if (!mounted) return;
       setState(() => _step = _KycStep.enterOtp);
     } on ApiException catch (e) {
-      setState(() => _error = e.message);
+      _showApiError(e);
     } catch (_) {
       setState(() => _error = 'Could not send the OTP — check your connection and try again');
     } finally {
@@ -83,7 +118,7 @@ class _KycScreenState extends State<KycScreen> {
       if (!mounted) return;
       Navigator.of(context).pop(true);
     } on ApiException catch (e) {
-      setState(() => _error = e.message);
+      _showApiError(e);
     } catch (_) {
       setState(() => _error = 'Could not verify — check your connection and try again');
     } finally {
@@ -98,7 +133,14 @@ class _KycScreenState extends State<KycScreen> {
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(PavioSpacing.s24),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: _step == _KycStep.enterAadhaar ? _aadhaarStep() : _otpStep()),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: _unavailableMessage != null
+                ? [Text(_unavailableMessage!, style: PavioText.body.copyWith(color: PavioColors.ink500))]
+                : _step == _KycStep.enterAadhaar
+                ? _aadhaarStep()
+                : _otpStep(),
+          ),
         ),
       ),
     );

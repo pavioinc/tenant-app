@@ -598,6 +598,12 @@ class _KycBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // No pill where the property does not offer verification: there is nothing for the
+    // resident to go and do. A verified resident still sees "Verified".
+    final kyc = status;
+    if (kyc != null && !kyc.available && !kyc.isVerified) {
+      return const Icon(Icons.chevron_right, color: PavioColors.ink500);
+    }
     final (fg, tint) = switch (status?.status) {
       'verified' => (
         PavioColors.positiveTextOnTint,

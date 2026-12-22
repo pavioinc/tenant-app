@@ -119,12 +119,20 @@ class _AccountDetailsScreenState extends State<AccountDetailsScreen> {
   }
 
   Future<void> _openKyc() async {
-    final verified = await Navigator.of(context).push<bool>(
+    await Navigator.of(context).push<bool>(
       MaterialPageRoute(
         builder: (_) => KycScreen(authRepository: _auth, kycRepository: _kyc),
       ),
     );
-    if (verified == true) _loadKycStatus();
+    // Reload however it was left: the screen may have found verification unavailable.
+    _loadKycStatus();
+  }
+
+  /// Hidden where the property does not offer Aadhaar verification, unless this resident
+  /// is already verified.
+  bool get _showKycSection {
+    final kyc = _kycStatus;
+    return kyc == null || kyc.available || kyc.isVerified;
   }
 
   String? _nullIfEmpty(String text) => text.trim().isEmpty ? null : text.trim();
@@ -270,16 +278,18 @@ class _AccountDetailsScreenState extends State<AccountDetailsScreen> {
                               ),
                             ),
                           ),
-                          const SizedBox(height: PavioSpacing.s32),
-                          Text(
-                            'Identity verification',
-                            style: PavioText.label,
-                          ),
-                          const SizedBox(height: PavioSpacing.s8),
-                          _KycStatusCard(
-                            status: _kycStatus,
-                            onVerify: _openKyc,
-                          ),
+                          if (_showKycSection) ...[
+                            const SizedBox(height: PavioSpacing.s32),
+                            Text(
+                              'Identity verification',
+                              style: PavioText.label,
+                            ),
+                            const SizedBox(height: PavioSpacing.s8),
+                            _KycStatusCard(
+                              status: _kycStatus,
+                              onVerify: _openKyc,
+                            ),
+                          ],
                         ],
                       ),
                     ),

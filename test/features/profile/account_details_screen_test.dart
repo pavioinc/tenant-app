@@ -378,4 +378,112 @@ void main() {
 
     expect(find.text('Current password'), findsOneWidget);
   });
+
+  testWidgets('does not invite verification where it is unavailable', (
+    tester,
+  ) async {
+    _useTallSurface(tester);
+    final auth = await _connectedAuth();
+    final client = MockClient((request) async {
+      if (request.url.path == '/api/tenants/v1/tenant/me' &&
+          request.method == 'GET') {
+        return _json(_profileJson(), 200);
+      }
+      if (request.url.path == '/api/tenants/v1/tenant/me/kyc/status') {
+        return _json({..._kycStatusJson(), 'available': false}, 200);
+      }
+      throw StateError(
+        'unexpected request: ${request.method} ${request.url.path}',
+      );
+    });
+
+    await tester.pumpWidget(
+      _wrap(_accountDetailsScreen(auth: auth, client: client)),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Amit Kumar'), findsOneWidget);
+    expect(find.text('Identity verification'), findsNothing);
+    expect(find.text('Not verified'), findsNothing);
+    expect(find.text('Verify now'), findsNothing);
+  });
+
+  testWidgets(
+    'a verified resident still sees Verified where it is unavailable',
+    (tester) async {
+      _useTallSurface(tester);
+      final auth = await _connectedAuth();
+      final client = MockClient((request) async {
+        if (request.url.path == '/api/tenants/v1/tenant/me' &&
+            request.method == 'GET') {
+          return _json(_profileJson(), 200);
+        }
+        if (request.url.path == '/api/tenants/v1/tenant/me/kyc/status') {
+          return _json({
+            ..._kycStatusJson(status: 'verified', aadhaarLast4: '9012'),
+            'available': false,
+          }, 200);
+        }
+        throw StateError(
+          'unexpected request: ${request.method} ${request.url.path}',
+        );
+      });
+
+      await tester.pumpWidget(
+        _wrap(_accountDetailsScreen(auth: auth, client: client)),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Verified'), findsOneWidget);
+      expect(find.textContaining('Aadhaar •••• 9012'), findsOneWidget);
+      expect(find.text('Verify now'), findsNothing);
+    },
+  );
+
+  testWidgets('drops Verify now after the KYC screen is refused', (
+    tester,
+  ) async {
+    _useTallSurface(tester);
+    final auth = await _connectedAuth();
+    var available = true;
+    final client = MockClient((request) async {
+      if (request.url.path == '/api/tenants/v1/tenant/me' &&
+          request.method == 'GET') {
+        return _json(_profileJson(), 200);
+      }
+      if (request.url.path == '/api/tenants/v1/tenant/me/kyc/status') {
+        return _json({..._kycStatusJson(), 'available': available}, 200);
+      }
+      if (request.url.path == '/api/tenants/v1/tenant/me/kyc/request-otp') {
+        available = false;
+        return _json({
+          'error': 'not_in_plan',
+          'message':
+              'Your property does not offer Aadhaar verification in the app.',
+        }, 402);
+      }
+      throw StateError(
+        'unexpected request: ${request.method} ${request.url.path}',
+      );
+    });
+
+    await tester.pumpWidget(
+      _wrap(_accountDetailsScreen(auth: auth, client: client)),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Verify now'));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byKey(const Key('aadhaar-field')),
+      '234567890123',
+    );
+    await tester.tap(find.text('Send OTP'));
+    await tester.pumpAndSettle();
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+
+    expect(find.text('Amit Kumar'), findsOneWidget);
+    expect(find.text('Verify now'), findsNothing);
+  });
 }

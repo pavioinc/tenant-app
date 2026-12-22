@@ -13,7 +13,8 @@ import 'api_client.dart';
 /// tenant-app/README.md's "Push notifications" section for the one-time setup this
 /// needs). Every method here is best-effort: it must never throw into a caller on the
 /// login/signup/logout path, since push is a supplementary channel, not a requirement to
-/// use the app (WhatsApp/SMS rent-due reminders keep working regardless).
+/// use the app. It is not a promise of another channel: WhatsApp/SMS rent-due reminders
+/// depend on the property's plan.
 class PushNotifications {
   PushNotifications({ApiClient? apiClient}) : _api = apiClient ?? ApiClient();
 
