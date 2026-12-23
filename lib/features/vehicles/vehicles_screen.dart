@@ -1,7 +1,10 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import '../../core/api_client.dart';
 import '../../core/cache_store.dart';
 import '../../core/cached_fetch.dart';
+import '../../core/date_utils.dart';
 import '../../theme/pavio_colors.dart';
 import '../../theme/pavio_spacing.dart';
 import '../../theme/pavio_text_styles.dart';
@@ -9,6 +12,7 @@ import '../../widgets/pavio_button.dart';
 import '../../widgets/pavio_skeleton.dart';
 import '../../widgets/pavio_stale_banner.dart';
 import '../auth/auth_repository.dart';
+import '../payments/money.dart';
 import 'vehicles_repository.dart';
 
 const _vehicleTypeIcons = {
@@ -49,6 +53,14 @@ class _VehiclesScreenState extends State<VehiclesScreen> {
 
   String? _token;
   List<Vehicle> _items = [];
+
+  /// Null until it has loaded, and when it could not be: the vehicles show without it.
+  Parking? _parking;
+  bool _parkingFailed = false;
+  bool _parkingBusy = false;
+
+  /// Kept until the request goes through, so that trying again cannot make two.
+  final _requestKeys = <String, String>{};
   bool _loading = true;
   bool _stale = false;
   DateTime? _lastSyncedAt;
@@ -84,6 +96,7 @@ class _VehiclesScreenState extends State<VehiclesScreen> {
         _stale = result.stale;
         _lastSyncedAt = result.lastSyncedAt;
       });
+      if (!result.stale) unawaited(_loadParking());
     } on ApiException catch (e) {
       setState(() => _error = e.message);
     } catch (_) {
@@ -93,8 +106,123 @@ class _VehiclesScreenState extends State<VehiclesScreen> {
     }
   }
 
+  // Not cached: what is shown offers actions, which need the server anyway.
+  Future<void> _loadParking() async {
+    try {
+      final parking = await _vehicles.parking(_token!);
+      if (!mounted) return;
+      setState(() {
+        _parking = parking;
+        _parkingFailed = false;
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _parking = null;
+        _parkingFailed = true;
+      });
+    }
+  }
+
+  Future<bool> _confirm({
+    required String title,
+    required String body,
+    required String action,
+  }) async =>
+      await showDialog<bool>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: Text(title),
+          content: Text(body),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(false),
+              child: const Text('Cancel'),
+            ),
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(true),
+              child: Text(action),
+            ),
+          ],
+        ),
+      ) ==
+      true;
+
+  void _say(String message) => ScaffoldMessenger.of(
+    context,
+  ).showSnackBar(SnackBar(content: Text(message)));
+
+  Future<void> _changeParking(Future<Parking> Function() change) async {
+    setState(() => _parkingBusy = true);
+    try {
+      final parking = await change();
+      if (!mounted) return;
+      setState(() => _parking = parking);
+    } on ApiException catch (e) {
+      if (!mounted) return;
+      _say(e.message);
+      // What was on screen is out of date: a space was taken, or a request answered.
+      await _loadParking();
+    } catch (_) {
+      if (!mounted) return;
+      _say('Could not send — try again');
+    } finally {
+      if (mounted) setState(() => _parkingBusy = false);
+    }
+  }
+
+  Future<void> _requestParking(Vehicle vehicle, VehicleParking parking) async {
+    final cost = parking.price > 0
+        ? '${formatPaise(parking.price)} a month, added to your rent bill'
+        : 'Free';
+    final sure = await _confirm(
+      title: 'Request parking?',
+      body: '$cost. It starts once the hostel approves it.',
+      action: 'Send request',
+    );
+    if (!sure || !mounted) return;
+    final key = _requestKeys.putIfAbsent(
+      vehicle.vehicleId,
+      () =>
+          'parking-${vehicle.vehicleId}-${DateTime.now().microsecondsSinceEpoch}',
+    );
+    await _changeParking(() async {
+      final updated = await _vehicles.requestParking(
+        _token!,
+        vehicleId: vehicle.vehicleId,
+        idempotencyKey: key,
+      );
+      _requestKeys.remove(vehicle.vehicleId);
+      return updated;
+    });
+  }
+
+  Future<void> _stopParking(Vehicle vehicle, VehicleParking parking) async {
+    final requested = parking.state == 'requested';
+    final lastDay = parking.stopLastDay;
+    final notStarted =
+        lastDay != null &&
+        parking.startsOn != null &&
+        lastDay.compareTo(parking.startsOn!) < 0;
+    final sure = await _confirm(
+      title: requested ? 'Withdraw request?' : 'Stop parking?',
+      body: requested
+          ? 'The hostel will no longer see your request for ${vehicle.plateNumber}.'
+          : notStarted
+          ? 'Your parking has not started, so nothing is charged.'
+          : 'You keep the space until ${formatDisplayDate(lastDay ?? '')} and pay up to then. Days you do not use are not refunded.',
+      action: requested ? 'Withdraw' : 'Stop parking',
+    );
+    if (!sure || !mounted) return;
+    await _changeParking(() => _vehicles.stopParking(_token!, parking.passId!));
+  }
+
   Future<void> _delete(Vehicle vehicle) async {
     if (_token == null) return;
+    if (_parking?.byVehicle[vehicle.vehicleId]?.state == 'requested') {
+      _say('Withdraw the parking request first.');
+      return;
+    }
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
@@ -148,6 +276,41 @@ class _VehiclesScreenState extends State<VehiclesScreen> {
     if (added == true) _load();
   }
 
+  /// Why parking cannot be asked for, where there is parking to ask for.
+  String? get _parkingNote {
+    final parking = _parking;
+    if (parking == null || parking.canRequest || parking.full.isEmpty) {
+      return null;
+    }
+    return parking.message;
+  }
+
+  Widget _row(Vehicle vehicle) {
+    final parking = _parking?.byVehicle[vehicle.vehicleId];
+    final full = _parking?.full[vehicle.vehicleType];
+    final mayAsk =
+        parking != null &&
+        _parking!.canRequest &&
+        full != null &&
+        (parking.state == 'none' || parking.state == 'declined');
+    return _VehicleRow(
+      vehicle: vehicle,
+      parking: parking,
+      noSpace: mayAsk && full,
+      onRequest: mayAsk && !full && !_parkingBusy
+          ? () => _requestParking(vehicle, parking)
+          : null,
+      onStop:
+          parking != null &&
+              !_parkingBusy &&
+              parking.passId != null &&
+              (parking.state == 'requested' || parking.stopLastDay != null)
+          ? () => _stopParking(vehicle, parking)
+          : null,
+      onDelete: () => _delete(vehicle),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -186,6 +349,18 @@ class _VehiclesScreenState extends State<VehiclesScreen> {
                               ),
                             )
                           else ...[
+                            if (_parkingFailed || _parkingNote != null)
+                              Padding(
+                                padding: const EdgeInsets.only(
+                                  bottom: PavioSpacing.s12,
+                                ),
+                                child: Text(
+                                  _parkingFailed
+                                      ? 'Could not load parking. Pull down to try again.'
+                                      : _parkingNote!,
+                                  style: PavioText.caption,
+                                ),
+                              ),
                             Container(
                               decoration: BoxDecoration(
                                 color: PavioColors.white,
@@ -198,10 +373,7 @@ class _VehiclesScreenState extends State<VehiclesScreen> {
                               child: Column(
                                 children: [
                                   for (var i = 0; i < _items.length; i++) ...[
-                                    _VehicleRow(
-                                      vehicle: _items[i],
-                                      onDelete: () => _delete(_items[i]),
-                                    ),
+                                    _row(_items[i]),
                                     if (i != _items.length - 1)
                                       const Divider(
                                         height: 1,
@@ -226,10 +398,42 @@ class _VehiclesScreenState extends State<VehiclesScreen> {
   }
 }
 
+/// What a vehicle's parking reads as under its plate, or null when there is nothing to say.
+String? _parkingLine(VehicleParking? parking) {
+  if (parking == null) return null;
+  final price = parking.price > 0
+      ? '${formatPaise(parking.price)} a month'
+      : 'free';
+  final space = parking.spaceLabel == null
+      ? ''
+      : ' · space ${parking.spaceLabel}';
+  return switch (parking.state) {
+    'active' => 'Parking$space · $price',
+    'scheduled' =>
+      'Parking from ${formatDisplayDate(parking.startsOn ?? '')}$space · $price',
+    'ending' =>
+      'Parking until ${formatDisplayDate(parking.endsOn ?? '')}$space',
+    'requested' => 'Parking requested · waiting for the hostel',
+    'declined' => 'Parking declined: ${parking.rejectReason ?? ''}',
+    _ => null,
+  };
+}
+
 class _VehicleRow extends StatelessWidget {
-  const _VehicleRow({required this.vehicle, required this.onDelete});
+  const _VehicleRow({
+    required this.vehicle,
+    required this.onDelete,
+    this.parking,
+    this.noSpace = false,
+    this.onRequest,
+    this.onStop,
+  });
 
   final Vehicle vehicle;
+  final VehicleParking? parking;
+  final bool noSpace;
+  final VoidCallback? onRequest;
+  final VoidCallback? onStop;
   final VoidCallback onDelete;
 
   @override
@@ -273,6 +477,32 @@ class _VehicleRow extends StatelessWidget {
                   ].join(' · '),
                   style: PavioText.caption,
                 ),
+                if (_parkingLine(parking) case final line?) ...[
+                  const SizedBox(height: 3),
+                  Text(
+                    line,
+                    style: PavioText.caption.copyWith(
+                      color: PavioColors.primary700,
+                    ),
+                  ),
+                ],
+                if (noSpace) ...[
+                  const SizedBox(height: 3),
+                  Text('No parking space free', style: PavioText.caption),
+                ],
+                if (onRequest != null)
+                  TextButton(
+                    onPressed: onRequest,
+                    style: TextButton.styleFrom(
+                      padding: EdgeInsets.zero,
+                      alignment: Alignment.centerLeft,
+                    ),
+                    child: Text(
+                      parking!.price > 0
+                          ? 'Request parking · ${formatPaise(parking!.price)} a month'
+                          : 'Request parking · free',
+                    ),
+                  ),
               ],
             ),
           ),
@@ -282,8 +512,35 @@ class _VehicleRow extends StatelessWidget {
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(PavioRadius.lg),
             ),
-            onSelected: (_) => onDelete(),
+            onSelected: (value) =>
+                value == 'stop' ? onStop?.call() : onDelete(),
             itemBuilder: (context) => [
+              if (onStop != null)
+                PopupMenuItem<String>(
+                  value: 'stop',
+                  height: 46,
+                  child: Row(
+                    children: [
+                      const Icon(
+                        Icons.local_parking,
+                        size: 19,
+                        color: PavioColors.white,
+                      ),
+                      const SizedBox(width: PavioSpacing.s12),
+                      Flexible(
+                        child: Text(
+                          parking?.state == 'requested'
+                              ? 'Withdraw request…'
+                              : 'Stop parking…',
+                          style: PavioText.body.copyWith(
+                            color: PavioColors.white,
+                            fontSize: 15,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
               PopupMenuItem<String>(
                 value: 'delete',
                 height: 46,
