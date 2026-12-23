@@ -153,10 +153,12 @@ class ComplaintsRepository {
       _complaints(await _api.get(_listPath, token: token));
 
   /// What Home shows: the last answer kept on the phone, then the server's.
-  Stream<Remembered<List<Complaint>>> watchList(String token, Memory memory) =>
-      memory.watch(
+  Stream<Remembered<List<Complaint>>> watchList(
+    Future<String> token,
+    Memory memory,
+  ) => memory.watch(
         'complaints',
-        () => _api.get(_listPath, token: token),
+        () async => _api.get(_listPath, token: await token),
         _complaints,
       );
 

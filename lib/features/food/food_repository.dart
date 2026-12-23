@@ -15,10 +15,12 @@ class FoodRepository {
       FoodOverview.fromJson(await _api.get(_base, token: token));
 
   /// What Home shows: the last answer kept on the phone, then the server's.
-  Stream<Remembered<FoodOverview>> watchOverview(String token, Memory memory) =>
-      memory.watch(
+  Stream<Remembered<FoodOverview>> watchOverview(
+    Future<String> token,
+    Memory memory,
+  ) => memory.watch(
         'food',
-        () => _api.get(_base, token: token),
+        () async => _api.get(_base, token: await token),
         FoodOverview.fromJson,
       );
 

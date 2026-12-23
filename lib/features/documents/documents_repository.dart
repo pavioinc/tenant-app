@@ -70,11 +70,11 @@ class DocumentsRepository {
 
   /// What Home shows: the last answer kept on the phone, then the server's.
   Stream<Remembered<List<TenantDocument>>> watchList(
-    String token,
+    Future<String> token,
     Memory memory,
   ) => memory.watch(
     'documents',
-    () => _api.get(_listPath, token: token),
+    () async => _api.get(_listPath, token: await token),
     _documents,
   );
 

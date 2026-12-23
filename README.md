@@ -220,9 +220,25 @@ answers arrive.
 - `flutter logs` (or DevTools) shows `pavio.home` lines such as
   `food: saved copy after 9 ms` and `food: fresh after 412 ms`, to measure on a real phone.
 
-Not done here: showing Home from the stored session while the token refreshes at a cold
-start (`_SessionGate` still waits for it), and the other screens' offline cache keys, which
-are shared by every resident on the phone.
+## Opening the app without a working token (2026-12-23)
+
+Access tokens last 30 minutes, so most opens after a break need a refresh first. The
+session gate in `lib/main.dart` used to do that refresh before deciding anything, and read
+any failure as "not signed in": offline, a signed-in resident landed on the login screen.
+
+- The gate now decides from the saved session (`AuthRepository.storedSession`), with no
+  network. A signed-in resident always gets Home, whatever state the token is in.
+- Home gets its token itself, and draws what it kept while that happens. A refresh that
+  cannot finish (no signal, a service down) shows as "Could not update" like any other
+  request that fails.
+- The session ends only when auth-service refuses the refresh token (400, 401 or 403). A
+  429 or a 5xx, such as a 502/503 from the gateway during an outage, used to end it too,
+  signing everyone out whenever a service was down; it no longer does.
+- When a session ends, Home goes to sign-in, and what Home kept for that resident is
+  forgotten.
+
+Not done: the other screens' offline cache keys (`rental_info`, `payments_invoices`, …) are
+shared by every resident on the phone and are not cleared at logout.
 
 ## Real backends for Contacts, Vehicles, Guest Manager, Documents (2026-08-18)
 

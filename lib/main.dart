@@ -1,6 +1,7 @@
 import 'dart:async' show unawaited;
 import 'package:flutter/material.dart';
 import 'core/push_notifications.dart';
+import 'core/session_store.dart';
 import 'features/auth/auth_repository.dart';
 import 'features/auth/login_screen.dart';
 import 'features/home/home_screen.dart';
@@ -11,35 +12,74 @@ void main() {
 }
 
 class PavioTenantApp extends StatelessWidget {
-  const PavioTenantApp({super.key});
+  const PavioTenantApp({super.key, this.authRepository});
+
+  /// For tests; the app makes its own.
+  final AuthRepository? authRepository;
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(title: 'Pavio', theme: PavioTheme.light(), home: const _SessionGate());
+    return MaterialApp(
+      title: 'Pavio',
+      theme: PavioTheme.light(),
+      home: _SessionGate(authRepository),
+    );
   }
 }
 
-/// Checks for a stored session before deciding whether to land on login or home —
-/// avoids flashing the login screen for a renter who's already signed in.
-class _SessionGate extends StatelessWidget {
-  const _SessionGate();
+/// Decides between sign-in and Home from the session saved on the phone, without the
+/// network, so a renter who is already signed in never sees the login screen, whether
+/// their access token is good, has run out, or cannot be renewed right now (no signal,
+/// or a service down). Home gets a working token itself, and draws what it kept while it
+/// waits; if the session has truly ended it sends the renter to sign in.
+class _SessionGate extends StatefulWidget {
+  const _SessionGate(this.authRepository);
+
+  final AuthRepository? authRepository;
+
+  @override
+  State<_SessionGate> createState() => _SessionGateState();
+}
+
+class _SessionGateState extends State<_SessionGate> {
+  late final AuthRepository _auth = widget.authRepository ?? AuthRepository();
+  late final Future<Session?> _stored = _auth.storedSession();
+
+  @override
+  void initState() {
+    super.initState();
+    // Re-registers on every cold start with an existing session (not just right
+    // after login/signup) — the app's FCM token can rotate independently of the
+    // Pavio session, so this is how a rotated token gets picked back up.
+    _stored.then((session) {
+      if (session != null) unawaited(_registerPush());
+    }, onError: (_) {});
+  }
+
+  /// Best effort, like every push call: waits for a token that works, and gives up quietly
+  /// when there is none (offline, or the session has ended).
+  Future<void> _registerPush() async {
+    try {
+      final session = await _auth.currentSession();
+      if (session != null) {
+        await PushNotifications().register(session.accessToken);
+      }
+    } catch (_) {}
+  }
 
   @override
   Widget build(BuildContext context) {
-    final auth = AuthRepository();
     return FutureBuilder(
-      future: auth.currentSession(),
+      future: _stored,
       builder: (context, snapshot) {
         if (snapshot.connectionState != ConnectionState.done) {
-          return const Scaffold(body: Center(child: CircularProgressIndicator()));
+          return const Scaffold(
+            body: Center(child: CircularProgressIndicator()),
+          );
         }
         final session = snapshot.data;
-        if (session == null) return LoginScreen(authRepository: auth);
-        // Re-registers on every cold start with an existing session (not just right
-        // after login/signup) — the app's FCM token can rotate independently of the
-        // Pavio session, so this is how a rotated token gets picked back up.
-        unawaited(PushNotifications().register(session.accessToken));
-        return HomeScreen(authRepository: auth);
+        if (session == null) return LoginScreen(authRepository: _auth);
+        return HomeScreen(authRepository: _auth);
       },
     );
   }
