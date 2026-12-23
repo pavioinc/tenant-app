@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../core/api_client.dart';
+import '../../core/remembered.dart';
 import '../../core/date_utils.dart';
 import '../../theme/pavio_colors.dart';
 
@@ -141,16 +142,23 @@ class ComplaintsRepository {
 
   final ApiClient _api;
 
-  Future<List<Complaint>> list(String token) async {
-    final body = await _api.get(
-      '/api/tenants/v1/tenant/me/complaints',
-      token: token,
-    );
-    final complaints = body['complaints'] as List;
-    return complaints
-        .map((c) => Complaint.fromJson(c as Map<String, dynamic>))
-        .toList();
-  }
+  static const _listPath = '/api/tenants/v1/tenant/me/complaints';
+
+  static List<Complaint> _complaints(Map<String, dynamic> body) =>
+      (body['complaints'] as List)
+          .map((c) => Complaint.fromJson(c as Map<String, dynamic>))
+          .toList();
+
+  Future<List<Complaint>> list(String token) async =>
+      _complaints(await _api.get(_listPath, token: token));
+
+  /// What Home shows: the last answer kept on the phone, then the server's.
+  Stream<Remembered<List<Complaint>>> watchList(String token, Memory memory) =>
+      memory.watch(
+        'complaints',
+        () => _api.get(_listPath, token: token),
+        _complaints,
+      );
 
   Future<Complaint> submit(
     String token, {

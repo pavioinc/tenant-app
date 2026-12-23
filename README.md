@@ -194,8 +194,35 @@ Pay button when money is due, one line when paid up), anything waiting on the re
 meals, bookings and laundry returns in time order, then every destination.
 
 - Rent that cannot be loaded says so and offers "Try again". It never reads as paid.
-- Home reloads after returning from any screen it opened.
+- Home reloads after returning from a screen it opened, but only the parts that screen can
+  have changed (see "Home draws what the phone kept" below).
 - A service that does not answer leaves only its own part out.
+
+## Home draws what the phone kept (2026-12-23)
+
+Home used to wait for eight requests before it had anything to show. Now it keeps each
+service's last answer on the phone and draws that at once, then replaces it as the fresh
+answers arrive.
+
+- `lib/core/remembered.dart` — `Memory.watch` gives the kept copy first (if there is one,
+  it is under three days old, and the app can still read it), then the server's answer. The
+  server is asked straight away and never waits for the kept copy; a store that is slow or
+  broken costs nothing. Keys carry the user id, and logout forgets that resident's copies.
+  This is separate from `fetchWithCache`, which shows saved data only when the network fails.
+- Rent never passes a kept copy off as current. While the server is asked it reads
+  "Updating…", even over a kept "All paid up". If the server cannot be reached it says when
+  rent was last checked and offers "Try again".
+- After a screen closes Home asks again only for what that screen can change: Payments asks
+  for rent, Lease for the agreement and documents, Food and Amenities for their own parts
+  and for rent (both can charge), Guests, Vehicles and Contacts for nothing.
+- Coming back to the app asks again if the last request was over a minute ago. An
+  unconnected resident gets the connection check, which the backend never pushes.
+- `flutter logs` (or DevTools) shows `pavio.home` lines such as
+  `food: saved copy after 9 ms` and `food: fresh after 412 ms`, to measure on a real phone.
+
+Not done here: showing Home from the stored session while the token refreshes at a cold
+start (`_SessionGate` still waits for it), and the other screens' offline cache keys, which
+are shared by every resident on the phone.
 
 ## Real backends for Contacts, Vehicles, Guest Manager, Documents (2026-08-18)
 
@@ -346,6 +373,8 @@ authenticated a real API call that would otherwise have 401'd.
 - `lib/core/cache_store.dart` / `lib/core/cached_fetch.dart` — non-secret,
   `SharedPreferences`-backed response caching for the offline read-fallback described
   above.
+- `lib/core/remembered.dart` — `Memory`/`Remembered`, the kept-copy-first loading Home
+  uses (see "Home draws what the phone kept").
 - `lib/core/file_picker_service.dart` / `lib/core/url_opener.dart` — thin injectable
   seams over `file_picker`/`url_launcher`, same shape as `SecureStore`/`CacheStore`,
   used by Documents.

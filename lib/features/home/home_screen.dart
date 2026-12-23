@@ -1,6 +1,10 @@
+import 'dart:async';
+import 'dart:developer' as developer;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import '../../core/cache_store.dart';
 import '../../core/date_utils.dart';
+import '../../core/remembered.dart';
 import '../../core/session_store.dart';
 import '../../theme/pavio_colors.dart';
 import '../../theme/pavio_spacing.dart';
@@ -48,6 +52,11 @@ const _lockedAreas = <LockedArea>[
 ///
 /// Each service loads on its own. One that is slow or down leaves its own part out, except
 /// rent, which says so rather than look paid.
+///
+/// What each service last said is kept on the phone (see core/remembered.dart). Home
+/// draws that copy at once and replaces it as the fresh answers arrive. It asks again
+/// when the resident comes back to the app, and after leaving a screen asks only for what
+/// that screen can have changed.
 class HomeScreen extends StatefulWidget {
   const HomeScreen({
     super.key,
@@ -58,6 +67,8 @@ class HomeScreen extends StatefulWidget {
     this.documentsRepository,
     this.amenitiesRepository,
     this.foodRepository,
+    this.cacheStore,
+    this.refreshAfter = const Duration(minutes: 1),
     this.clock = DateTime.now,
   });
 
@@ -68,6 +79,10 @@ class HomeScreen extends StatefulWidget {
   final DocumentsRepository? documentsRepository;
   final AmenitiesRepository? amenitiesRepository;
   final FoodRepository? foodRepository;
+  final CacheStore? cacheStore;
+
+  /// Coming back to the app sooner than this after the last refresh does not ask again.
+  final Duration refreshAfter;
   final DateTime Function() clock;
 
   @override
@@ -79,7 +94,21 @@ String _firstName(String? fullName) {
   return fullName.trim().split(RegExp(r'\s+')).first;
 }
 
-class _HomeScreenState extends State<HomeScreen> {
+/// The parts of Home that are asked for separately.
+enum _Section {
+  invoices,
+  complaints,
+  rental,
+  documents,
+  food,
+  amenities,
+  bookings,
+  orders,
+}
+
+const _everything = {..._Section.values};
+
+class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   late final AuthRepository _auth = widget.authRepository ?? AuthRepository();
   late final PaymentsRepository _payments =
       widget.paymentsRepository ?? PaymentsRepository();
@@ -101,7 +130,12 @@ class _HomeScreenState extends State<HomeScreen> {
   bool _checkingConnection = false;
 
   PendingInvoices? _invoices;
+
+  /// The last request for rent failed. With no [_invoices] there has never been an answer.
   bool _invoicesFailed = false;
+
+  /// Set while [_invoices] is the copy kept on the phone, not today's answer.
+  DateTime? _invoicesSavedAt;
   int? _openComplaints;
   RentalInfo? _rental;
   int? _documentCount;
@@ -110,9 +144,15 @@ class _HomeScreenState extends State<HomeScreen> {
   List<Booking> _bookings = const [];
   List<ServiceOrder> _orders = const [];
 
+  final _following = <_Section, StreamSubscription<void>>{};
+
+  /// When Home last asked the server, to leave the app alone if it was only just asked.
+  DateTime? _askedAt;
+
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _auth
         .currentSession()
         .then((session) {
@@ -123,7 +163,7 @@ class _HomeScreenState extends State<HomeScreen> {
           });
           if (session == null) return;
           if (session.user.connected) {
-            _loadSummary(session.accessToken);
+            _refresh(session.accessToken, _everything);
           } else {
             _checkConnection(silent: true);
           }
@@ -139,14 +179,42 @@ class _HomeScreenState extends State<HomeScreen> {
         });
   }
 
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    for (final following in _following.values) {
+      following.cancel();
+    }
+    super.dispose();
+  }
+
+  /// The backend never pushes a change, so coming back to the app is when Home asks:
+  /// whether a manager has added this resident yet, or what rent and meals now say.
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state != AppLifecycleState.resumed) return;
+    final asked = _askedAt;
+    if (asked != null &&
+        DateTime.now().difference(asked) < widget.refreshAfter) {
+      return;
+    }
+    if (_user == null) return;
+    if (_user!.connected) {
+      _reload();
+    } else {
+      _checkConnection(silent: true);
+    }
+  }
+
   Future<void> _checkConnection({bool silent = false}) async {
     if (_checkingConnection) return;
+    _askedAt = DateTime.now();
     setState(() => _checkingConnection = true);
     try {
       final session = await _auth.refreshConnectionStatus();
       if (!mounted) return;
       setState(() => _user = session.user);
-      if (session.user.connected) _loadSummary(session.accessToken);
+      if (session.user.connected) _refresh(session.accessToken, _everything);
       if (!silent && session.user.connected) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text("You're connected to your property!")),
@@ -173,63 +241,156 @@ class _HomeScreenState extends State<HomeScreen> {
     }
   }
 
-  void _loadSummary(String token) {
-    _loadInvoices(token);
-    _load(() => _complaints.list(token), (complaints) {
-      _openComplaints = complaints.where((c) => c.status != 'resolved').length;
-    });
-    _load(() => _rentals.fetch(token), (rental) => _rental = rental);
-    _load(() => _documents.list(token), (docs) => _documentCount = docs.length);
-    _load(() => _food.overview(token), (food) => _foodOverview = food);
-    _load(() => _amenities.overview(token), (o) => _amenityOverview = o);
-    _load(() => _amenities.bookings(token), (b) => _bookings = b);
-    _load(() => _amenities.orders(token), (o) => _orders = o);
-  }
-
-  /// Non-fatal: what cannot be fetched keeps what it showed before, or stays blank.
-  Future<void> _load<T>(
-    Future<T> Function() fetch,
-    void Function(T) keep,
-  ) async {
-    try {
-      final value = await fetch();
-      if (mounted) setState(() => keep(value));
-    } catch (_) {}
-  }
-
-  Future<void> _loadInvoices(String token) async {
-    if (_invoicesFailed) setState(() => _invoicesFailed = false);
-    try {
-      final invoices = await _payments.pendingInvoices(token);
-      if (mounted) setState(() => _invoices = invoices);
-    } catch (_) {
-      if (mounted) setState(() => _invoicesFailed = true);
+  /// Asks for [sections], drawing the copy kept on the phone first if there is one.
+  void _refresh(String token, Set<_Section> sections) {
+    final user = _user;
+    if (user == null) return;
+    _askedAt = DateTime.now();
+    final memory = Memory(
+      widget.cacheStore ?? const SharedPreferencesCacheStore(),
+      user.userId,
+    );
+    for (final section in sections) {
+      switch (section) {
+        case _Section.invoices:
+          // Asking again clears an earlier failure, so "Try again" reads as trying.
+          if (_invoicesFailed) setState(() => _invoicesFailed = false);
+          _follow(
+            section,
+            _payments.watchInvoices(token, memory),
+            (invoices) => _invoices = invoices,
+          );
+        case _Section.complaints:
+          _follow(
+            section,
+            _complaints.watchList(token, memory),
+            (complaints) => _openComplaints = complaints
+                .where((c) => c.status != 'resolved')
+                .length,
+          );
+        case _Section.rental:
+          _follow(
+            section,
+            _rentals.watch(token, memory),
+            (rental) => _rental = rental,
+          );
+        case _Section.documents:
+          _follow(
+            section,
+            _documents.watchList(token, memory),
+            (docs) => _documentCount = docs.length,
+          );
+        case _Section.food:
+          _follow(
+            section,
+            _food.watchOverview(token, memory),
+            (food) => _foodOverview = food,
+          );
+        case _Section.amenities:
+          _follow(
+            section,
+            _amenities.watchOverview(token, memory),
+            (overview) => _amenityOverview = overview,
+          );
+        case _Section.bookings:
+          _follow(
+            section,
+            _amenities.watchBookings(token, memory),
+            (bookings) => _bookings = bookings,
+          );
+        case _Section.orders:
+          _follow(
+            section,
+            _amenities.watchOrders(token, memory),
+            (orders) => _orders = orders,
+          );
+      }
     }
   }
 
-  Future<void> _reload() async {
+  /// Keeps what [stream] says. A newer request for the same part replaces an older one, so
+  /// a slow answer can never overwrite a fresher one.
+  ///
+  /// Non-fatal: what cannot be fetched keeps what it showed before, or stays blank. Only
+  /// rent says so.
+  void _follow<T>(
+    _Section section,
+    Stream<Remembered<T>> stream,
+    void Function(T) keep,
+  ) {
+    _following[section]?.cancel();
+    final clock = Stopwatch()..start();
+    _following[section] = stream.listen(
+      (answer) {
+        _logTime(section, answer.fromSaved ? 'saved copy' : 'fresh', clock);
+        if (!mounted) return;
+        setState(() {
+          keep(answer.value);
+          if (section == _Section.invoices) {
+            _invoicesSavedAt = answer.fromSaved ? answer.savedAt : null;
+            _invoicesFailed = false;
+          }
+        });
+      },
+      onError: (Object _) {
+        _logTime(section, 'failed', clock);
+        if (mounted && section == _Section.invoices) {
+          setState(() => _invoicesFailed = true);
+        }
+      },
+    );
+  }
+
+  /// How long each part took, for `flutter logs` or DevTools while measuring on a phone.
+  void _logTime(_Section section, String what, Stopwatch clock) =>
+      developer.log(
+        '${section.name}: $what after ${clock.elapsedMilliseconds} ms',
+        name: 'pavio.home',
+      );
+
+  /// Asks again for [sections], or for everything.
+  Future<void> _reload([Set<_Section> sections = _everything]) async {
     try {
       final session = await _auth.currentSession();
-      if (session != null && mounted) _loadSummary(session.accessToken);
+      if (session != null && mounted) _refresh(session.accessToken, sections);
     } catch (_) {}
   }
 
-  /// Opens a destination, then reloads: paying, booking or skipping there changes what
-  /// Home should say.
-  Future<void> _open(Widget screen) async {
+  /// Opens a destination, then asks again for [refresh]: what that screen can have
+  /// changed. Paying, booking or skipping there changes what Home should say; looking at
+  /// Guests does not.
+  Future<void> _open(Widget screen, {Set<_Section> refresh = const {}}) async {
     await Navigator.of(
       context,
     ).push(MaterialPageRoute<void>(builder: (_) => screen));
-    if (mounted && (_user?.connected ?? false)) await _reload();
+    if (mounted && (_user?.connected ?? false) && refresh.isNotEmpty) {
+      await _reload(refresh);
+    }
   }
 
-  void _openPayments() => _open(PaymentsScreen(authRepository: _auth));
-  void _openLease() => _open(LeaseScreen(authRepository: _auth));
+  // Food and amenities can charge the resident, so rent is asked again after them too.
+  void _openPayments() => _open(
+    PaymentsScreen(authRepository: _auth),
+    refresh: {_Section.invoices},
+  );
+  void _openLease() => _open(
+    LeaseScreen(authRepository: _auth),
+    refresh: {_Section.rental, _Section.documents},
+  );
   void _openUserMenu() => _open(UserScreen(authRepository: _auth));
-  void _openFood() =>
-      _open(FoodScreen(auth: _auth, repository: _food, clock: widget.clock));
-  void _openAmenities() =>
-      _open(AmenitiesScreen(auth: _auth, repository: _amenities));
+  void _openFood() => _open(
+    FoodScreen(auth: _auth, repository: _food, clock: widget.clock),
+    refresh: {_Section.food, _Section.invoices},
+  );
+  void _openAmenities() => _open(
+    AmenitiesScreen(auth: _auth, repository: _amenities),
+    refresh: {
+      _Section.amenities,
+      _Section.bookings,
+      _Section.orders,
+      _Section.invoices,
+    },
+  );
 
   /// True where there is something to book or ask for, or something still under way.
   /// After a plan lapses nothing new can be booked, but a booking already made can still
@@ -365,7 +526,10 @@ class _HomeScreenState extends State<HomeScreen> {
             icon: Icons.build_outlined,
             label: 'Maintenance',
             status: _maintenanceStatus,
-            onTap: () => _open(ComplaintsScreen(authRepository: _auth)),
+            onTap: () => _open(
+              ComplaintsScreen(authRepository: _auth),
+              refresh: {_Section.complaints},
+            ),
           ),
           StayRow(
             icon: Icons.home_work_outlined,
@@ -377,7 +541,10 @@ class _HomeScreenState extends State<HomeScreen> {
             icon: Icons.description_outlined,
             label: 'Documents',
             status: _documentsStatus,
-            onTap: () => _open(DocumentsScreen(authRepository: _auth)),
+            onTap: () => _open(
+              DocumentsScreen(authRepository: _auth),
+              refresh: {_Section.documents},
+            ),
           ),
         ],
       ),
@@ -448,9 +615,10 @@ class _HomeScreenState extends State<HomeScreen> {
                           ? RentStatement(
                               invoices: _invoices,
                               failed: _invoicesFailed,
+                              savedAt: _invoicesSavedAt,
                               now: now,
                               onPay: _openPayments,
-                              onRetry: _reload,
+                              onRetry: () => _reload({_Section.invoices}),
                             )
                           : null,
                     ),

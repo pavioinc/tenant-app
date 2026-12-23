@@ -128,8 +128,13 @@ class _DoorPlate extends StatelessWidget {
   }
 }
 
-/// What the resident owes. [invoices] is null until the first answer; [failed] means
-/// there has never been one, which must not read as "paid up".
+/// What the resident owes. [invoices] is null until the first answer; [failed] with no
+/// [invoices] means there has never been one, which must not read as "paid up".
+///
+/// A non-null [savedAt] means [invoices] is the copy kept from [savedAt], not today's
+/// answer. It says so, and never lets a saved "All paid up" pass for current: it reads
+/// "Updating…" while the server is asked, and if the server cannot be reached ([failed]),
+/// when the figure was last checked.
 class RentStatement extends StatelessWidget {
   const RentStatement({
     super.key,
@@ -138,10 +143,12 @@ class RentStatement extends StatelessWidget {
     required this.now,
     required this.onPay,
     required this.onRetry,
+    this.savedAt,
   });
 
   final PendingInvoices? invoices;
   final bool failed;
+  final DateTime? savedAt;
   final DateTime now;
   final VoidCallback onPay;
   final VoidCallback onRetry;
@@ -166,6 +173,41 @@ class RentStatement extends StatelessWidget {
         ],
       );
     }
+    final statement = _statement(invoices);
+    final savedAt = this.savedAt;
+    if (savedAt == null) return statement;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        statement,
+        const SizedBox(height: PavioSpacing.s12),
+        if (failed)
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Last checked ${formatSyncedAt(savedAt)}. Could not update.',
+                style: _quiet,
+              ),
+              // Lined up with the text above; the tap area stays full size.
+              TextButton(
+                onPressed: onRetry,
+                style: TextButton.styleFrom(
+                  foregroundColor: PavioColors.white,
+                  padding: EdgeInsets.zero,
+                  alignment: Alignment.centerLeft,
+                ),
+                child: const Text('Try again'),
+              ),
+            ],
+          )
+        else
+          Text('Updating…', style: _quiet),
+      ],
+    );
+  }
+
+  Widget _statement(PendingInvoices invoices) {
     if (invoices.totalDue <= 0) {
       return Row(
         children: [

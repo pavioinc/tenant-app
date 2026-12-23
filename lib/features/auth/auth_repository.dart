@@ -1,6 +1,8 @@
 import 'dart:async' show unawaited;
 import '../../core/api_client.dart';
+import '../../core/cache_store.dart';
 import '../../core/push_notifications.dart';
+import '../../core/remembered.dart';
 import '../../core/session_store.dart';
 
 /// Renters sign up directly with full name/email/password — a general Pavio platform
@@ -11,14 +13,16 @@ import '../../core/session_store.dart';
 /// beyond what's in the current session — [refreshConnectionStatus] is how the app picks
 /// up a manager having linked the renter in the meantime.
 class AuthRepository {
-  AuthRepository({ApiClient? apiClient, SessionStore? sessionStore, PushNotifications? pushNotifications})
+  AuthRepository({ApiClient? apiClient, SessionStore? sessionStore, PushNotifications? pushNotifications, CacheStore? cacheStore})
     : _api = apiClient ?? ApiClient(),
       _sessions = sessionStore ?? SessionStore(),
-      _push = pushNotifications ?? PushNotifications();
+      _push = pushNotifications ?? PushNotifications(),
+      _cache = cacheStore ?? const SharedPreferencesCacheStore();
 
   final ApiClient _api;
   final SessionStore _sessions;
   final PushNotifications _push;
+  final CacheStore _cache;
 
   Future<Session> signup({
     required String firstName,
@@ -177,6 +181,10 @@ class AuthRepository {
         // owner-dashboard's AccountMenu.onLogout.
       }
       await _push.unregister(session.accessToken);
+      // What Home kept for this resident goes with the session, so it is not left on a
+      // phone that someone else may sign in on. Not waited for: signing out must never
+      // depend on it, and each resident's copies are kept apart anyway.
+      unawaited(Memory.forget(_cache, session.user.userId));
     }
     await _sessions.clear();
   }
