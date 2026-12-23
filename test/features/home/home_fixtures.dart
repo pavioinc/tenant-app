@@ -1,8 +1,10 @@
+import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:pavio_tenant_app/core/api_client.dart';
+import 'package:pavio_tenant_app/core/cache_store.dart';
 import 'package:pavio_tenant_app/core/session_store.dart';
 import 'package:pavio_tenant_app/features/amenities/amenities_repository.dart';
 import 'package:pavio_tenant_app/features/auth/auth_repository.dart';
@@ -16,6 +18,17 @@ import 'package:pavio_tenant_app/theme/pavio_theme.dart';
 
 /// 1:00 PM in India on 9 January 2027.
 final homeNow = DateTime.utc(2027, 1, 9, 7, 30);
+
+/// What the phone has kept, in memory.
+class HomeCache implements CacheStore {
+  final values = <String, String>{};
+  @override
+  Future<void> write(String key, String value) async => values[key] = value;
+  @override
+  Future<String?> read(String key) async => values[key];
+  @override
+  Future<void> delete(String key) async => values.remove(key);
+}
 
 class _Store implements SecureStore {
   final _values = <String, String>{};
@@ -62,7 +75,7 @@ class HomeServer {
     this.leaseEnds = '2027-12-31',
   }) : booked = booked ?? amenities;
 
-  final int totalDue;
+  int totalDue;
   final String dueDate;
   bool rentDown;
   final bool food;
@@ -70,6 +83,22 @@ class HomeServer {
   final bool booked;
   final String? orderStatus;
   final String leaseEnds;
+
+  /// What the phone has kept. Reused by every [app] built from this server, so a second
+  /// one is a second launch.
+  final cache = HomeCache();
+
+  /// Every path asked for, in order.
+  final requests = <String>[];
+
+  /// While true no request reaches the server.
+  bool offline = false;
+
+  /// While set, requests wait for it before being answered.
+  Completer<void>? hold;
+
+  /// How often [requests] mentions part of [path].
+  int asked(String path) => requests.where((r) => r.contains(path)).length;
 
   Object _body(String path) {
     if (path.endsWith('/payments/v1/tenant/me/invoices')) {
@@ -205,7 +234,10 @@ class HomeServer {
     return <String, Object>{};
   }
 
-  Future<Widget> app() async {
+  Future<Widget> app({
+    Duration refreshAfter = const Duration(minutes: 1),
+    String userId = 'account-1',
+  }) async {
     final store = _Store();
     await store.write('pavio.access_token', 'access-token');
     await store.write('pavio.refresh_token', 'refresh-token');
@@ -216,7 +248,7 @@ class HomeServer {
     await store.write(
       'pavio.user',
       jsonEncode({
-        'user_id': 'account-1',
+        'user_id': userId,
         'name': 'Amit Kumar',
         'role': 'tenant',
         'connected': true,
@@ -227,9 +259,17 @@ class HomeServer {
     );
     final api = ApiClient(
       httpClient: MockClient((request) async {
+        requests.add(request.url.path);
         final down = rentDown && request.url.path.contains('/payments/');
+        // What the server says is settled when the request arrives, as on a real one;
+        // a held request answers late with what was true then.
+        final payload = jsonEncode(
+          down ? {'error': 'down'} : _body(request.url.path),
+        );
+        await hold?.future;
+        if (offline) throw http.ClientException('offline');
         return http.Response(
-          jsonEncode(down ? {'error': 'down'} : _body(request.url.path)),
+          payload,
           down ? 503 : 200,
           headers: {'content-type': 'application/json'},
         );
@@ -248,6 +288,8 @@ class HomeServer {
         documentsRepository: DocumentsRepository(apiClient: api),
         amenitiesRepository: AmenitiesRepository(apiClient: api),
         foodRepository: FoodRepository(apiClient: api),
+        cacheStore: cache,
+        refreshAfter: refreshAfter,
         clock: () => homeNow,
       ),
     );

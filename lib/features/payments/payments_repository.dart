@@ -1,4 +1,5 @@
 import '../../core/api_client.dart';
+import '../../core/remembered.dart';
 import '../../core/date_utils.dart' show shortDate;
 
 class PendingInvoice {
@@ -117,10 +118,16 @@ class PaymentsRepository {
 
   final ApiClient _api;
 
+  static const _invoicesPath = '/api/payments/v1/tenant/me/invoices';
+
   Future<PendingInvoices> pendingInvoices(String token) async {
-    final body = await _api.get('/api/payments/v1/tenant/me/invoices', token: token);
+    final body = await _api.get(_invoicesPath, token: token);
     return PendingInvoices.fromJson(body);
   }
+
+  /// What Home shows: the last answer kept on the phone, then the server's.
+  Stream<Remembered<PendingInvoices>> watchInvoices(String token, Memory memory) =>
+      memory.watch('invoices', () => _api.get(_invoicesPath, token: token), PendingInvoices.fromJson);
 
   Future<TenantTransactions> recentTransactions(String token) async {
     final body = await _api.get('/api/payments/v1/tenant/me/transactions', token: token);

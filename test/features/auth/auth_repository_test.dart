@@ -1,8 +1,11 @@
+import 'dart:async';
 import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:pavio_tenant_app/core/api_client.dart';
+import 'package:pavio_tenant_app/core/cache_store.dart';
+import 'package:pavio_tenant_app/core/remembered.dart';
 import 'package:pavio_tenant_app/core/session_store.dart';
 import 'package:pavio_tenant_app/features/auth/auth_repository.dart';
 
@@ -188,5 +191,68 @@ void main() {
 
       expect(await repo.currentSession(), isNull);
     });
+
+    test('forgets what Home kept for that resident, and only that resident', () async {
+      final store = _InMemorySecureStore();
+      await store.write('pavio.access_token', 'a');
+      await store.write('pavio.refresh_token', 'r');
+      await store.write('pavio.user', jsonEncode({'user_id': 'account-1', 'name': 'Amit', 'role': 'tenant', 'connected': true}));
+      final cache = _InMemoryCacheStore();
+      for (final name in Memory.sections) {
+        cache.values['home.account-1.$name'] = '{}';
+        cache.values['home.account-2.$name'] = '{}';
+      }
+
+      final client = MockClient((request) async => http.Response('{}', 200));
+      final repo = AuthRepository(
+        apiClient: ApiClient(httpClient: client),
+        sessionStore: SessionStore(storage: store),
+        cacheStore: cache,
+      );
+
+      await repo.logout();
+      await pumpEventQueue();
+
+      expect(cache.values.keys.where((k) => k.startsWith('home.account-1.')), isEmpty);
+      expect(cache.values.keys.where((k) => k.startsWith('home.account-2.')), hasLength(Memory.sections.length));
+    });
+
+    test('signs out even when the saved copies cannot be cleared', () async {
+      final store = _InMemorySecureStore();
+      await store.write('pavio.access_token', 'a');
+      await store.write('pavio.refresh_token', 'r');
+      await store.write('pavio.user', jsonEncode({'user_id': 'account-1', 'name': 'Amit', 'role': 'tenant', 'connected': true}));
+
+      final client = MockClient((request) async => http.Response('{}', 200));
+      final repo = AuthRepository(
+        apiClient: ApiClient(httpClient: client),
+        sessionStore: SessionStore(storage: store),
+        cacheStore: _BrokenCacheStore(),
+      );
+
+      await repo.logout();
+
+      expect(await repo.currentSession(), isNull);
+    });
   });
+}
+
+class _InMemoryCacheStore implements CacheStore {
+  final values = <String, String>{};
+  @override
+  Future<void> write(String key, String value) async => values[key] = value;
+  @override
+  Future<String?> read(String key) async => values[key];
+  @override
+  Future<void> delete(String key) async => values.remove(key);
+}
+
+/// A store that fails, or never answers.
+class _BrokenCacheStore implements CacheStore {
+  @override
+  Future<void> write(String key, String value) async => throw StateError('broken');
+  @override
+  Future<String?> read(String key) async => throw StateError('broken');
+  @override
+  Future<void> delete(String key) => Completer<void>().future;
 }

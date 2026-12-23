@@ -1,4 +1,5 @@
 import '../../core/api_client.dart';
+import '../../core/remembered.dart';
 import 'food_models.dart';
 
 export 'food_models.dart';
@@ -12,6 +13,14 @@ class FoodRepository {
 
   Future<FoodOverview> overview(String token) async =>
       FoodOverview.fromJson(await _api.get(_base, token: token));
+
+  /// What Home shows: the last answer kept on the phone, then the server's.
+  Stream<Remembered<FoodOverview>> watchOverview(String token, Memory memory) =>
+      memory.watch(
+        'food',
+        () => _api.get(_base, token: token),
+        FoodOverview.fromJson,
+      );
 
   Future<FoodOverview> join(String token, String planId) async =>
       FoodOverview.fromJson(

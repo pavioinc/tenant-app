@@ -1,4 +1,5 @@
 import '../../core/api_client.dart';
+import '../../core/remembered.dart';
 import 'service_models.dart';
 
 export 'service_models.dart';
@@ -197,12 +198,13 @@ class AmenitiesRepository {
         ),
       );
 
-  Future<List<Booking>> bookings(String token) async {
-    final body = await _api.get('$_base/bookings', token: token);
-    return (body['bookings'] as List)
-        .map((b) => Booking.fromJson(b as Map<String, dynamic>))
-        .toList();
-  }
+  static List<Booking> _bookings(Map<String, dynamic> body) =>
+      (body['bookings'] as List)
+          .map((b) => Booking.fromJson(b as Map<String, dynamic>))
+          .toList();
+
+  Future<List<Booking>> bookings(String token) async =>
+      _bookings(await _api.get('$_base/bookings', token: token));
 
   /// Sending the same [idempotencyKey] again returns the first booking instead of a second.
   Future<Booking> book(
@@ -225,12 +227,42 @@ class AmenitiesRepository {
         await _api.post('$_base/bookings/$bookingId/cancel', {}, token: token),
       );
 
-  Future<List<ServiceOrder>> orders(String token) async {
-    final body = await _api.get('$_base/orders', token: token);
-    return (body['orders'] as List)
-        .map((o) => ServiceOrder.fromJson(o as Map<String, dynamic>))
-        .toList();
-  }
+  static List<ServiceOrder> _orders(Map<String, dynamic> body) =>
+      (body['orders'] as List)
+          .map((o) => ServiceOrder.fromJson(o as Map<String, dynamic>))
+          .toList();
+
+  Future<List<ServiceOrder>> orders(String token) async =>
+      _orders(await _api.get('$_base/orders', token: token));
+
+  // What Home shows: the last answer kept on the phone, then the server's.
+
+  Stream<Remembered<AmenityOverview>> watchOverview(
+    String token,
+    Memory memory,
+  ) => memory.watch(
+    'amenities',
+    () => _api.get('$_base/amenities', token: token),
+    AmenityOverview.fromJson,
+  );
+
+  Stream<Remembered<List<Booking>>> watchBookings(
+    String token,
+    Memory memory,
+  ) => memory.watch(
+    'bookings',
+    () => _api.get('$_base/bookings', token: token),
+    _bookings,
+  );
+
+  Stream<Remembered<List<ServiceOrder>>> watchOrders(
+    String token,
+    Memory memory,
+  ) => memory.watch(
+    'orders',
+    () => _api.get('$_base/orders', token: token),
+    _orders,
+  );
 
   /// Sending the same [idempotencyKey] again returns the first request instead of a second.
   Future<ServiceOrder> requestOrder(

@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:typed_data';
 import '../../core/api_client.dart';
+import '../../core/remembered.dart';
 import '../../core/date_utils.dart' show shortDate;
 
 class TenantDocument {
@@ -57,16 +58,25 @@ class DocumentsRepository {
 
   final ApiClient _api;
 
-  Future<List<TenantDocument>> list(String token) async {
-    final body = await _api.get(
-      '/api/tenants/v1/tenant/me/documents',
-      token: token,
-    );
-    final documents = body['documents'] as List;
-    return documents
-        .map((d) => TenantDocument.fromJson(d as Map<String, dynamic>))
-        .toList();
-  }
+  static const _listPath = '/api/tenants/v1/tenant/me/documents';
+
+  static List<TenantDocument> _documents(Map<String, dynamic> body) =>
+      (body['documents'] as List)
+          .map((d) => TenantDocument.fromJson(d as Map<String, dynamic>))
+          .toList();
+
+  Future<List<TenantDocument>> list(String token) async =>
+      _documents(await _api.get(_listPath, token: token));
+
+  /// What Home shows: the last answer kept on the phone, then the server's.
+  Stream<Remembered<List<TenantDocument>>> watchList(
+    String token,
+    Memory memory,
+  ) => memory.watch(
+    'documents',
+    () => _api.get(_listPath, token: token),
+    _documents,
+  );
 
   Future<TenantDocument> upload(
     String token, {

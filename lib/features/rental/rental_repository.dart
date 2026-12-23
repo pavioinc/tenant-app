@@ -1,4 +1,5 @@
 import '../../core/api_client.dart';
+import '../../core/remembered.dart';
 import '../../core/date_utils.dart';
 
 class BedInfo {
@@ -140,13 +141,25 @@ class RentalRepository {
 
   final ApiClient _api;
 
-  Future<RentalInfo> fetch(String token) async {
+  /// Both answers, side by side, so they can be kept and read back as one.
+  Future<Map<String, dynamic>> _fetchBoth(String token) async {
     final results = await Future.wait([
       _api.get('/api/tenants/v1/tenant/me/rental', token: token),
       _api.get('/api/billing/v1/tenant/me/billing-profile', token: token),
     ]);
-    final rental = results[0];
-    final billing = results[1];
+    return {'rental': results[0], 'billing': results[1]};
+  }
+
+  Future<RentalInfo> fetch(String token) async =>
+      _info(await _fetchBoth(token));
+
+  /// What Home shows: the last answer kept on the phone, then the server's.
+  Stream<Remembered<RentalInfo>> watch(String token, Memory memory) =>
+      memory.watch('rental', () => _fetchBoth(token), _info);
+
+  static RentalInfo _info(Map<String, dynamic> both) {
+    final rental = both['rental'] as Map<String, dynamic>;
+    final billing = both['billing'] as Map<String, dynamic>;
 
     final allocationJson = rental['allocation'] as Map<String, dynamic>?;
     final bedJson = rental['bed'] as Map<String, dynamic>?;
