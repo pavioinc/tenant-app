@@ -126,8 +126,8 @@ class PaymentsRepository {
   }
 
   /// What Home shows: the last answer kept on the phone, then the server's.
-  Stream<Remembered<PendingInvoices>> watchInvoices(String token, Memory memory) =>
-      memory.watch('invoices', () => _api.get(_invoicesPath, token: token), PendingInvoices.fromJson);
+  Stream<Remembered<PendingInvoices>> watchInvoices(Future<String> token, Memory memory) =>
+      memory.watch('invoices', () async => _api.get(_invoicesPath, token: await token), PendingInvoices.fromJson);
 
   Future<TenantTransactions> recentTransactions(String token) async {
     final body = await _api.get('/api/payments/v1/tenant/me/transactions', token: token);

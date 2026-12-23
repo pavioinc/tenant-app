@@ -238,29 +238,29 @@ class AmenitiesRepository {
   // What Home shows: the last answer kept on the phone, then the server's.
 
   Stream<Remembered<AmenityOverview>> watchOverview(
-    String token,
+    Future<String> token,
     Memory memory,
   ) => memory.watch(
     'amenities',
-    () => _api.get('$_base/amenities', token: token),
+    () async => _api.get('$_base/amenities', token: await token),
     AmenityOverview.fromJson,
   );
 
   Stream<Remembered<List<Booking>>> watchBookings(
-    String token,
+    Future<String> token,
     Memory memory,
   ) => memory.watch(
     'bookings',
-    () => _api.get('$_base/bookings', token: token),
+    () async => _api.get('$_base/bookings', token: await token),
     _bookings,
   );
 
   Stream<Remembered<List<ServiceOrder>>> watchOrders(
-    String token,
+    Future<String> token,
     Memory memory,
   ) => memory.watch(
     'orders',
-    () => _api.get('$_base/orders', token: token),
+    () async => _api.get('$_base/orders', token: await token),
     _orders,
   );
 

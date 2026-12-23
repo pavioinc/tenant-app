@@ -14,6 +14,7 @@ import '../amenities/amenities_repository.dart';
 import '../amenities/amenities_screen.dart';
 import '../amenities/slot_times.dart';
 import '../auth/auth_repository.dart';
+import '../auth/login_screen.dart';
 import '../complaints/complaints_repository.dart';
 import '../complaints/complaints_screen.dart';
 import '../contacts/contacts_screen.dart';
@@ -153,30 +154,61 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    // The saved session says who this is and whether they are connected, with no
+    // network, so Home has its own face to show at once whatever state the token is in.
+    // Getting a token that works is each part's own business (see [_token]).
     _auth
-        .currentSession()
+        .storedSession()
         .then((session) {
           if (!mounted) return;
           setState(() {
             _user = session?.user;
             _sessionRead = true;
           });
-          if (session == null) return;
+          if (session == null) {
+            // Home is only opened for a signed-in resident, so none now means the
+            // session ended in the meantime (something else asked for a token and was
+            // refused).
+            _signedOut();
+            return;
+          }
           if (session.user.connected) {
-            _refresh(session.accessToken, _everything);
+            _refresh(_token(), _everything);
           } else {
             _checkConnection(silent: true);
           }
         })
-        // currentSession() can now hit the network (proactively refreshing an
-        // expiring access token, see auth_repository.dart) and so can fail — e.g. a
-        // connectivity hiccup mid-refresh. Swallow it here rather than an unhandled
-        // Future rejection; _user just stays null, same degraded-but-safe state as
-        // if this hadn't finished yet. Pull-to-refresh (_checkConnection) already has
-        // its own error handling and gives the renter a way to recover.
+        // Storage that cannot be read: nothing to show but the unconnected face, same
+        // as before anyone has signed in. Pull-to-refresh gives a way to recover.
         .catchError((_) {
           if (mounted) setState(() => _sessionRead = true);
         });
+  }
+
+  bool _leaving = false;
+
+  /// A token that works. Renewing it needs the network, so this can fail for the same
+  /// reasons any request can; that is each part's failure to show, not a reason to leave.
+  /// It leaves for sign-in only when the session has ended: the server refused the
+  /// refresh token, which [AuthRepository.currentSession] reports as no session.
+  Future<String> _token() async {
+    final session = await _auth.currentSession();
+    if (session == null) {
+      _signedOut();
+      throw StateError('the session has ended');
+    }
+    return session.accessToken;
+  }
+
+  void _signedOut() {
+    if (_leaving || !mounted) return;
+    _leaving = true;
+    Navigator.of(context).pushAndRemoveUntil(
+      MaterialPageRoute<void>(
+        builder: (_) => LoginScreen(authRepository: _auth),
+      ),
+      (_) => false,
+    );
   }
 
   @override
@@ -214,7 +246,9 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       final session = await _auth.refreshConnectionStatus();
       if (!mounted) return;
       setState(() => _user = session.user);
-      if (session.user.connected) _refresh(session.accessToken, _everything);
+      if (session.user.connected) {
+        _refresh(Future.value(session.accessToken), _everything);
+      }
       if (!silent && session.user.connected) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text("You're connected to your property!")),
@@ -242,7 +276,10 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   }
 
   /// Asks for [sections], drawing the copy kept on the phone first if there is one.
-  void _refresh(String token, Set<_Section> sections) {
+  void _refresh(Future<String> token, Set<_Section> sections) {
+    // Each part awaits it and reports its own failure; this keeps one that nobody got to
+    // (every part was replaced meanwhile) from being reported as unhandled.
+    token.ignore();
     final user = _user;
     if (user == null) return;
     _askedAt = DateTime.now();
@@ -349,12 +386,8 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       );
 
   /// Asks again for [sections], or for everything.
-  Future<void> _reload([Set<_Section> sections = _everything]) async {
-    try {
-      final session = await _auth.currentSession();
-      if (session != null && mounted) _refresh(session.accessToken, sections);
-    } catch (_) {}
-  }
+  void _reload([Set<_Section> sections = _everything]) =>
+      _refresh(_token(), sections);
 
   /// Opens a destination, then asks again for [refresh]: what that screen can have
   /// changed. Paying, booking or skipping there changes what Home should say; looking at
@@ -364,7 +397,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       context,
     ).push(MaterialPageRoute<void>(builder: (_) => screen));
     if (mounted && (_user?.connected ?? false) && refresh.isNotEmpty) {
-      await _reload(refresh);
+      _reload(refresh);
     }
   }
 

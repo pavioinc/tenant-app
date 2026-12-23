@@ -154,8 +154,8 @@ class RentalRepository {
       _info(await _fetchBoth(token));
 
   /// What Home shows: the last answer kept on the phone, then the server's.
-  Stream<Remembered<RentalInfo>> watch(String token, Memory memory) =>
-      memory.watch('rental', () => _fetchBoth(token), _info);
+  Stream<Remembered<RentalInfo>> watch(Future<String> token, Memory memory) =>
+      memory.watch('rental', () async => _fetchBoth(await token), _info);
 
   static RentalInfo _info(Map<String, dynamic> both) {
     final rental = both['rental'] as Map<String, dynamic>;

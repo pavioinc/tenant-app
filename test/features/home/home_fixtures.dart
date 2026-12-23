@@ -94,6 +94,10 @@ class HomeServer {
   /// While true no request reaches the server.
   bool offline = false;
 
+  /// What the server says to a refresh token: 200 gives new tokens, 401 ends the session,
+  /// 503 is an outage.
+  int refreshStatus = 200;
+
   /// While set, requests wait for it before being answered.
   Completer<void>? hold;
 
@@ -101,6 +105,17 @@ class HomeServer {
   int asked(String path) => requests.where((r) => r.contains(path)).length;
 
   Object _body(String path) {
+    if (path.endsWith('/auth/v1/refresh')) {
+      return refreshStatus == 200
+          ? {
+              'access_token': 'new-access',
+              'refresh_token': 'new-refresh',
+              'expires_at': DateTime.now()
+                  .add(const Duration(minutes: 30))
+                  .toIso8601String(),
+            }
+          : {'error': 'invalid_refresh_token', 'message': 'refused'};
+    }
     if (path.endsWith('/payments/v1/tenant/me/invoices')) {
       return {
         'invoices': [
@@ -237,13 +252,17 @@ class HomeServer {
   Future<Widget> app({
     Duration refreshAfter = const Duration(minutes: 1),
     String userId = 'account-1',
+    bool tokenExpired = false,
   }) async {
     final store = _Store();
     await store.write('pavio.access_token', 'access-token');
     await store.write('pavio.refresh_token', 'refresh-token');
     await store.write(
       'pavio.access_token_expires_at',
-      DateTime.now().add(const Duration(minutes: 30)).toIso8601String(),
+      (tokenExpired
+              ? DateTime.now().subtract(const Duration(minutes: 10))
+              : DateTime.now().add(const Duration(minutes: 30)))
+          .toIso8601String(),
     );
     await store.write(
       'pavio.user',
@@ -260,7 +279,10 @@ class HomeServer {
     final api = ApiClient(
       httpClient: MockClient((request) async {
         requests.add(request.url.path);
-        final down = rentDown && request.url.path.contains('/payments/');
+        final refreshing = request.url.path.endsWith('/auth/v1/refresh');
+        final down = refreshing
+            ? refreshStatus != 200
+            : rentDown && request.url.path.contains('/payments/');
         // What the server says is settled when the request arrives, as on a real one;
         // a held request answers late with what was true then.
         final payload = jsonEncode(
@@ -270,7 +292,7 @@ class HomeServer {
         if (offline) throw http.ClientException('offline');
         return http.Response(
           payload,
-          down ? 503 : 200,
+          refreshing ? refreshStatus : (down ? 503 : 200),
           headers: {'content-type': 'application/json'},
         );
       }),

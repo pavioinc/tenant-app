@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:pavio_tenant_app/features/auth/login_screen.dart';
 import 'package:pavio_tenant_app/features/guests/guests_screen.dart';
 import 'package:pavio_tenant_app/features/payments/payments_screen.dart';
 import 'home_fixtures.dart';
@@ -17,11 +18,16 @@ Future<void> _launch(
   HomeServer server, {
   Duration refreshAfter = const Duration(minutes: 1),
   String userId = 'account-1',
+  bool tokenExpired = false,
 }) async {
   // Replaces the whole tree first, so this is a new launch and not the same screen again.
   await tester.pumpWidget(const SizedBox());
   await tester.pumpWidget(
-    await server.app(refreshAfter: refreshAfter, userId: userId),
+    await server.app(
+      refreshAfter: refreshAfter,
+      userId: userId,
+      tokenExpired: tokenExpired,
+    ),
   );
 }
 
@@ -244,5 +250,77 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('All paid up'), findsOneWidget);
     expect(find.text('₹7,500'), findsNothing);
+  });
+
+  group('with an access token that has run out', () {
+    testWidgets('draws what the phone kept while the token is being renewed', (
+      tester,
+    ) async {
+      _phone(tester);
+      final server = HomeServer();
+      await _launchOnceThenAgain(tester, server);
+
+      // The renewal, like every request, is waiting on the network.
+      server.hold = Completer<void>();
+      await _launch(tester, server, tokenExpired: true);
+      await tester.pump();
+      await tester.pump();
+
+      expect(find.text('₹7,500'), findsOneWidget);
+      expect(find.text('Lunch'), findsOneWidget);
+      expect(find.text('Updating…'), findsOneWidget);
+      expect(server.asked('/auth/v1/refresh'), 1);
+
+      server.hold!.complete();
+      await tester.pumpAndSettle();
+      expect(find.text('Updating…'), findsNothing);
+      expect(find.text('₹7,500'), findsOneWidget);
+    });
+
+    testWidgets('offline, still shows the resident\'s own Home', (tester) async {
+      _phone(tester);
+      final server = HomeServer();
+      await _launchOnceThenAgain(tester, server);
+
+      server.offline = true;
+      await _launch(tester, server, tokenExpired: true);
+      await tester.pumpAndSettle();
+
+      expect(find.text('Amit'), findsOneWidget);
+      expect(find.text('₹7,500'), findsOneWidget);
+      expect(find.textContaining('Could not update'), findsOneWidget);
+      expect(find.textContaining('Almost there'), findsNothing);
+      expect(find.byType(LoginScreen), findsNothing);
+
+      server.offline = false;
+      await tester.tap(find.text('Try again'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Could not update'), findsNothing);
+    });
+
+    testWidgets('an outage during the renewal does not sign the resident out', (
+      tester,
+    ) async {
+      _phone(tester);
+      final server = HomeServer()..refreshStatus = 503;
+      await _launch(tester, server, tokenExpired: true);
+      await tester.pumpAndSettle();
+
+      expect(find.byType(LoginScreen), findsNothing);
+      expect(find.text('Amit'), findsOneWidget);
+      expect(find.text('Could not load your rent.'), findsOneWidget);
+    });
+
+    testWidgets('goes to sign-in when the session has really ended', (
+      tester,
+    ) async {
+      _phone(tester);
+      final server = HomeServer()..refreshStatus = 401;
+      await _launch(tester, server, tokenExpired: true);
+      await tester.pumpAndSettle();
+
+      expect(find.byType(LoginScreen), findsOneWidget);
+      expect(find.text('Namaskaram'), findsNothing);
+    });
   });
 }

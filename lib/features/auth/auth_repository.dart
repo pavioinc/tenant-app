@@ -79,6 +79,11 @@ class AuthRepository {
   /// triggering their own — `/refresh` rotates the refresh token itself, so two
   /// simultaneous calls would make the second one fail with an "already used" refresh
   /// token if they weren't deduped.
+  /// The session as it was saved, with no network and no refresh, even if its access
+  /// token has run out. For deciding what to draw (sign-in or Home) the moment the app
+  /// opens; anything that calls the API must use [currentSession] for a token that works.
+  Future<Session?> storedSession() => _sessions.read();
+
   Future<Session?> currentSession() async {
     final session = await _sessions.read();
     if (session == null) return null;
@@ -95,12 +100,20 @@ class AuthRepository {
   Future<Session?> _refreshStaleSession() async {
     try {
       return await rotateTokens();
-    } on ApiException {
-      // auth-service rejected the refresh token outright (expired/revoked/reused,
-      // e.g. past its 7-day TTL) — the session is genuinely gone. Clear it so
-      // callers' existing "no active session" handling takes over, instead of
-      // retrying forever with tokens that will never work.
+    } on ApiException catch (e) {
+      // Only a verdict on the refresh token itself ends the session: auth-service
+      // answers 401 for one that is invalid, expired or already used, 403 for an account
+      // it will not refresh, 400 for a malformed request. Anything else (a 502/503 from
+      // the gateway while a service is down, a 429, a timeout) says nothing about the
+      // session, so it propagates like a lost connection and the resident stays signed in.
+      if (e.statusCode != 400 && e.statusCode != 401 && e.statusCode != 403) rethrow;
+      // The session is genuinely gone (past its 7-day TTL, revoked or reused). Clear it
+      // so callers' existing "no active session" handling takes over, instead of
+      // retrying forever with tokens that will never work, and forget what Home kept for
+      // that resident.
+      final gone = await _sessions.read();
       await _sessions.clear();
+      if (gone != null) unawaited(Memory.forget(_cache, gone.user.userId));
       return null;
     }
     // Any other exception (connectivity failure mid-refresh) intentionally
