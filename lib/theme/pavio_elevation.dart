@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Ported from owner-dashboard/app/tokens.css's Elevation section (2026-08-31) — this
 /// app had no elevation vocabulary at all until now (every surface was `elevation: 0`

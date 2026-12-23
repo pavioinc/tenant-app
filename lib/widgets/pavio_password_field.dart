@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../theme/pavio_text_styles.dart';
 
 /// Obscured by default with a show/hide toggle — was previously a plain permanent
