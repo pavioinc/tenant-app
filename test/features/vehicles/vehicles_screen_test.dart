@@ -306,4 +306,156 @@ void main() {
     expect(find.text('KA01AB1234'), findsOneWidget);
     expect(find.textContaining('Showing saved data from'), findsOneWidget);
   });
+
+  Map<String, dynamic> parkingOf(
+    Map<String, dynamic> row, {
+    bool canRequest = true,
+    bool full = false,
+    String? message,
+  }) => {
+    'can_request': canRequest,
+    'message': message,
+    'types': [
+      {'vehicle_type': 'bike', 'price': 30000, 'full': full},
+    ],
+    'vehicles': [
+      {'vehicle_id': 'vehicle-1', 'price': 30000, ...row},
+    ],
+  };
+
+  /// One bike, and whatever parking it has. Posts are recorded and answered with [after].
+  Future<List<http.Request>> showBike(
+    WidgetTester tester,
+    Map<String, dynamic> parking, {
+    Map<String, dynamic>? after,
+  }) async {
+    final posts = <http.Request>[];
+    final client = MockClient((request) async {
+      if (request.method == 'POST') {
+        posts.add(request);
+        return _json(after ?? parking, 201);
+      }
+      if (request.url.path.endsWith('/parking')) return _json(parking, 200);
+      return _json({
+        'vehicles': [
+          {
+            'vehicle_id': 'vehicle-1',
+            'plate_number': 'KL07CE4412',
+            'vehicle_type': 'bike',
+          },
+        ],
+      }, 200);
+    });
+    await tester.pumpWidget(
+      _wrap(
+        VehiclesScreen(
+          authRepository: await _connectedAuth(),
+          vehiclesRepository: VehiclesRepository(
+            apiClient: ApiClient(httpClient: client),
+          ),
+          cacheStore: _InMemoryCacheStore(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    return posts;
+  }
+
+  testWidgets('asks for parking after confirming the price', (tester) async {
+    final posts = await showBike(
+      tester,
+      parkingOf({'state': 'none'}),
+      after: parkingOf({'state': 'requested', 'pass_id': 'pass-1'}),
+    );
+
+    await tester.tap(find.text('Request parking · ₹300 a month'));
+    await tester.pumpAndSettle();
+    expect(posts, isEmpty);
+    await tester.tap(find.text('Send request'));
+    await tester.pumpAndSettle();
+
+    expect(posts.single.url.path, '/api/amenities/v1/tenant/me/parking');
+    expect(jsonDecode(posts.single.body)['vehicle_id'], 'vehicle-1');
+    expect(
+      find.text('Parking requested · waiting for the hostel'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('names the last day before stopping', (tester) async {
+    final posts = await showBike(
+      tester,
+      parkingOf({
+        'state': 'active',
+        'pass_id': 'pass-1',
+        'space_label': 'B4',
+        'starts_on': '2027-01-10',
+        'stop_last_day': '2027-01-31',
+      }),
+    );
+    expect(find.text('Parking · space B4 · ₹300 a month'), findsOneWidget);
+
+    await tester.tap(find.byIcon(Icons.more_vert));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Stop parking…'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('until 31 Jan 2027'), findsOneWidget);
+    await tester.tap(find.widgetWithText(TextButton, 'Stop parking'));
+    await tester.pumpAndSettle();
+
+    expect(
+      posts.single.url.path,
+      '/api/amenities/v1/tenant/me/parking/pass-1/stop',
+    );
+  });
+
+  testWidgets('asks to withdraw a request before removing the vehicle', (
+    tester,
+  ) async {
+    await showBike(
+      tester,
+      parkingOf({'state': 'requested', 'pass_id': 'pass-1'}),
+    );
+    await tester.tap(find.byIcon(Icons.more_vert));
+    await tester.pumpAndSettle();
+    expect(find.text('Withdraw request…'), findsOneWidget);
+    await tester.tap(find.text('Delete…'));
+    await tester.pumpAndSettle();
+    expect(find.text('Withdraw the parking request first.'), findsOneWidget);
+    expect(find.text('Remove vehicle?'), findsNothing);
+  });
+
+  testWidgets('shows why a request was declined and lets them ask again', (
+    tester,
+  ) async {
+    await showBike(
+      tester,
+      parkingOf({'state': 'declined', 'reject_reason': 'No room'}),
+    );
+    expect(find.text('Parking declined: No room'), findsOneWidget);
+    expect(find.text('Request parking · ₹300 a month'), findsOneWidget);
+  });
+
+  testWidgets('offers nothing when full, and says why when they cannot ask', (
+    tester,
+  ) async {
+    await showBike(tester, parkingOf({'state': 'none'}, full: true));
+    expect(find.text('No parking space free'), findsOneWidget);
+    expect(find.textContaining('Request parking'), findsNothing);
+
+    await tester.pumpWidget(const SizedBox());
+    await showBike(
+      tester,
+      parkingOf(
+        {'state': 'none'},
+        canRequest: false,
+        message: 'Ask the hostel to set up your rent billing first.',
+      ),
+    );
+    expect(
+      find.text('Ask the hostel to set up your rent billing first.'),
+      findsOneWidget,
+    );
+    expect(find.textContaining('Request parking'), findsNothing);
+  });
 }
