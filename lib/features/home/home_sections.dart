@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import '../../l10n/l10n.dart';
 import '../../theme/pavio_colors.dart';
 import '../../theme/pavio_spacing.dart';
 import '../../theme/pavio_text_styles.dart';
@@ -113,7 +114,7 @@ class _DayRow extends StatelessWidget {
               child: Padding(
                 padding: const EdgeInsets.only(top: PavioSpacing.s12),
                 child: Text(
-                  item.now ? 'Now' : clockTime(item.at),
+                  item.now ? context.l10n.homeNow : clockTime(item.at),
                   textAlign: TextAlign.right,
                   style: PavioText.mono.copyWith(
                     color: item.now
@@ -269,7 +270,8 @@ class StayRow extends StatelessWidget {
 
 typedef Shortcut = ({IconData icon, String label, VoidCallback onTap});
 
-/// Destinations with nothing to report, side by side. Two rows when text is large, so
+/// Destinations with nothing to report, side by side. Two rows when text is large, or in
+/// a language other than English, whose words are too long for a quarter of a phone, so
 /// that a word is never squeezed into a sliver.
 class ShortcutRow extends StatelessWidget {
   const ShortcutRow({super.key, required this.shortcuts});
@@ -278,7 +280,9 @@ class ShortcutRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final perRow = MediaQuery.textScalerOf(context).scale(13) > 17
+    final perRow =
+        context.l10n.localeName != 'en' ||
+            MediaQuery.textScalerOf(context).scale(13) > 17
         ? 2
         : shortcuts.length;
     return Column(

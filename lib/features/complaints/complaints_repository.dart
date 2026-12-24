@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/api_client.dart';
 import '../../core/remembered.dart';
 import '../../core/date_utils.dart';
+import '../../l10n/l10n.dart';
 import '../../theme/pavio_colors.dart';
 
 const complaintCategories = [
@@ -14,11 +15,27 @@ const complaintCategories = [
   'Other',
 ];
 
-const complaintStatusLabels = {
-  'open': 'Open',
-  'in_progress': 'In progress',
-  'resolved': 'Resolved',
-};
+/// The words for a category. The category itself stays as above: it is what is sent to the
+/// server and stored.
+String complaintCategoryLabel(AppLocalizations l10n, String category) =>
+    switch (category) {
+      'Electrical' => l10n.complaintsCategoryElectrical,
+      'Plumbing' => l10n.complaintsCategoryPlumbing,
+      'Cleaning' => l10n.complaintsCategoryCleaning,
+      'Internet' => l10n.complaintsCategoryInternet,
+      'Furniture' => l10n.complaintsCategoryFurniture,
+      'Noise' => l10n.complaintsCategoryNoise,
+      'Other' => l10n.complaintsCategoryOther,
+      _ => category,
+    };
+
+String complaintStatusLabel(AppLocalizations l10n, String status) =>
+    switch (status) {
+      'open' => l10n.complaintsStatusOpen,
+      'in_progress' => l10n.complaintsStatusInProgress,
+      'resolved' => l10n.complaintsStatusResolved,
+      _ => status,
+    };
 
 /// Shared between ComplaintsScreen's list rows and ComplaintDetailScreen's header, so
 /// the two can't drift on what each status looks like.
@@ -157,10 +174,10 @@ class ComplaintsRepository {
     Future<String> token,
     Memory memory,
   ) => memory.watch(
-        'complaints',
-        () async => _api.get(_listPath, token: await token),
-        _complaints,
-      );
+    'complaints',
+    () async => _api.get(_listPath, token: await token),
+    _complaints,
+  );
 
   Future<Complaint> submit(
     String token, {

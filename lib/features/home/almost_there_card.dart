@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
+import '../../l10n/l10n.dart';
 import '../../theme/pavio_colors.dart';
 import '../../theme/pavio_elevation.dart';
 import '../../theme/pavio_spacing.dart';
@@ -30,6 +31,10 @@ class AlmostThereCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    // One sentence per language, split where the address goes so that it can be bold.
+    const mark = '\u0000';
+    final body = l10n.homeAlmostThereBody(mark).split(mark);
     return Container(
       padding: const EdgeInsets.all(PavioSpacing.s20),
       decoration: BoxDecoration(
@@ -55,30 +60,18 @@ class AlmostThereCard extends StatelessWidget {
             ),
           ),
           const SizedBox(height: PavioSpacing.s16),
-          Text('Almost there', style: PavioText.h3),
+          Text(l10n.homeAlmostThere, style: PavioText.h3),
           const SizedBox(height: PavioSpacing.s8),
           Text.rich(
             TextSpan(
               style: PavioText.body,
               children: [
-                const TextSpan(
-                  text:
-                      'Your account is ready. Ask your property manager to add ',
+                TextSpan(text: body.first),
+                TextSpan(
+                  text: email ?? l10n.homeAlmostThereYou,
+                  style: const TextStyle(fontWeight: FontWeight.w600),
                 ),
-                if (email != null)
-                  TextSpan(
-                    text: email,
-                    style: const TextStyle(fontWeight: FontWeight.w600),
-                  )
-                else
-                  const TextSpan(
-                    text: 'you using the email you signed up with',
-                    style: TextStyle(fontWeight: FontWeight.w600),
-                  ),
-                const TextSpan(
-                  text:
-                      " to your room — the moment they do, everything here unlocks on its own. There's no code to enter.",
-                ),
+                TextSpan(text: body.last),
               ],
             ),
           ),
@@ -94,24 +87,28 @@ class AlmostThereCard extends StatelessWidget {
                       child: CircularProgressIndicator(strokeWidth: 2),
                     )
                   : const Icon(Icons.refresh, size: 19),
-              label: const Text('Check again'),
+              label: Text(l10n.homeCheckAgain),
             ),
           ),
           if (email != null) ...[
             const SizedBox(height: PavioSpacing.s8),
-            SizedBox(
-              width: double.infinity,
-              height: 44,
+            // Grows when a longer language needs a second line.
+            ConstrainedBox(
+              constraints: const BoxConstraints(
+                minWidth: double.infinity,
+                minHeight: 44,
+              ),
               child: TextButton(
                 onPressed: () async {
                   final messenger = ScaffoldMessenger.maybeOf(context);
                   await Clipboard.setData(ClipboardData(text: email!));
                   messenger?.showSnackBar(
-                    const SnackBar(content: Text('Email address copied')),
+                    SnackBar(content: Text(l10n.homeEmailCopied)),
                   );
                 },
                 child: Text(
-                  'Copy my email address',
+                  l10n.homeCopyEmail,
+                  textAlign: TextAlign.center,
                   style: PavioText.body.copyWith(
                     fontWeight: FontWeight.w600,
                     color: PavioColors.ink500,
@@ -122,7 +119,7 @@ class AlmostThereCard extends StatelessWidget {
           ],
           const SizedBox(height: PavioSpacing.s20),
           Text(
-            'Unlocks once you\'re connected',
+            l10n.homeUnlocksWhenConnected,
             style: PavioText.label.copyWith(color: PavioColors.ink500),
           ),
           const SizedBox(height: PavioSpacing.s12),
