@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/api_client.dart';
 import '../../core/cache_store.dart';
 import '../../core/cached_fetch.dart';
+import '../../l10n/l10n.dart';
 import '../../theme/pavio_colors.dart';
 import '../../theme/pavio_spacing.dart';
 import '../../theme/pavio_text_styles.dart';
@@ -45,7 +46,7 @@ class _EmergencyContactsScreenState extends State<EmergencyContactsScreen> {
   bool _loading = true;
   bool _stale = false;
   DateTime? _lastSyncedAt;
-  String? _error;
+  String Function(AppLocalizations l10n)? _error;
 
   @override
   void initState() {
@@ -78,11 +79,9 @@ class _EmergencyContactsScreenState extends State<EmergencyContactsScreen> {
         _lastSyncedAt = result.lastSyncedAt;
       });
     } on ApiException catch (e) {
-      setState(() => _error = e.message);
+      setState(() => _error = (_) => e.message);
     } catch (_) {
-      setState(
-        () => _error = 'Could not load your emergency contacts — try again',
-      );
+      setState(() => _error = (l10n) => l10n.profileContactsLoadFailed);
     } finally {
       if (mounted) setState(() => _loading = false);
     }
@@ -106,7 +105,7 @@ class _EmergencyContactsScreenState extends State<EmergencyContactsScreen> {
     } catch (_) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Could not remove — try again')),
+        SnackBar(content: Text(context.l10n.profileRemoveFailed)),
       );
     }
   }
@@ -128,7 +127,7 @@ class _EmergencyContactsScreenState extends State<EmergencyContactsScreen> {
     } catch (_) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Could not update — try again')),
+        SnackBar(content: Text(context.l10n.profileUpdateFailed)),
       );
     }
   }
@@ -161,18 +160,19 @@ class _EmergencyContactsScreenState extends State<EmergencyContactsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return Scaffold(
-      appBar: AppBar(title: const Text('Emergency Contacts')),
+      appBar: AppBar(title: Text(l10n.profileEmergencyContacts)),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _openAddSheet,
-        label: const Text('Add contact'),
+        label: Text(l10n.profileAddContact),
         icon: const Icon(Icons.add),
       ),
       body: SafeArea(
         child: _loading
             ? const PavioSkeletonList()
             : _error != null
-            ? _ErrorState(message: _error!, onRetry: _load)
+            ? _ErrorState(message: _error!(l10n), onRetry: _load)
             : Column(
                 children: [
                   if (_stale)
@@ -199,7 +199,7 @@ class _EmergencyContactsScreenState extends State<EmergencyContactsScreen> {
                                     PavioSpacing.s24,
                                   ),
                                   child: Text(
-                                    'No emergency contacts yet — tap "Add contact" to add one.',
+                                    l10n.profileNoEmergencyContacts,
                                     style: PavioText.body.copyWith(
                                       color: PavioColors.ink500,
                                     ),
@@ -268,7 +268,7 @@ class _EmergencyContactsScreenState extends State<EmergencyContactsScreen> {
                                                             ),
                                                       ),
                                                       child: Text(
-                                                        'Primary',
+                                                        l10n.profilePrimary,
                                                         style: PavioText.badge
                                                             .copyWith(
                                                               color: PavioColors
@@ -314,8 +314,8 @@ class _EmergencyContactsScreenState extends State<EmergencyContactsScreen> {
                                                     ),
                                                     onPressed: () =>
                                                         _setPrimary(item),
-                                                    child: const Text(
-                                                      'Set as primary',
+                                                    child: Text(
+                                                      l10n.profileSetPrimary,
                                                     ),
                                                   ),
                                                 ),
@@ -328,7 +328,7 @@ class _EmergencyContactsScreenState extends State<EmergencyContactsScreen> {
                                             Icons.delete_outline,
                                             color: PavioColors.negativeFg,
                                           ),
-                                          tooltip: 'Delete',
+                                          tooltip: l10n.profileDelete,
                                           onPressed: () => _delete(item),
                                         ),
                                       ],
@@ -372,7 +372,7 @@ class _ContactSheetState extends State<_ContactSheet> {
     text: widget.existing?.relationship ?? '',
   );
   bool _submitting = false;
-  String? _error;
+  String Function(AppLocalizations l10n)? _error;
 
   bool get _isEditing => widget.existing != null;
 
@@ -388,7 +388,7 @@ class _ContactSheetState extends State<_ContactSheet> {
     final name = _nameController.text.trim();
     final phone = _phoneController.text.trim();
     if (name.isEmpty || phone.isEmpty) {
-      setState(() => _error = 'Name and phone are required');
+      setState(() => _error = (l10n) => l10n.profileNamePhoneRequired);
       return;
     }
     setState(() {
@@ -418,9 +418,9 @@ class _ContactSheetState extends State<_ContactSheet> {
       if (!mounted) return;
       Navigator.of(context).pop(true);
     } on ApiException catch (e) {
-      setState(() => _error = e.message);
+      setState(() => _error = (_) => e.message);
     } catch (_) {
-      setState(() => _error = 'Could not save — try again');
+      setState(() => _error = (l10n) => l10n.profileContactSaveFailed);
     } finally {
       if (mounted) setState(() => _submitting = false);
     }
@@ -428,6 +428,7 @@ class _ContactSheetState extends State<_ContactSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return Padding(
       padding: EdgeInsets.only(
         bottom: MediaQuery.of(context).viewInsets.bottom,
@@ -453,15 +454,15 @@ class _ContactSheetState extends State<_ContactSheet> {
               ),
             ),
             Text(
-              _isEditing ? 'Edit contact' : 'Add contact',
+              _isEditing ? l10n.profileEditContact : l10n.profileAddContact,
               style: PavioText.h2,
             ),
             const SizedBox(height: PavioSpacing.s16),
-            Text('Name', style: PavioText.label),
+            Text(l10n.profileName, style: PavioText.label),
             const SizedBox(height: PavioSpacing.s8),
             TextField(controller: _nameController, style: PavioText.body),
             const SizedBox(height: PavioSpacing.s16),
-            Text('Phone', style: PavioText.label),
+            Text(l10n.profilePhone, style: PavioText.label),
             const SizedBox(height: PavioSpacing.s8),
             TextField(
               controller: _phoneController,
@@ -469,21 +470,21 @@ class _ContactSheetState extends State<_ContactSheet> {
               style: PavioText.body,
             ),
             const SizedBox(height: PavioSpacing.s16),
-            Text('Relationship (optional)', style: PavioText.label),
+            Text(l10n.profileRelationship, style: PavioText.label),
             const SizedBox(height: PavioSpacing.s8),
             TextField(
               controller: _relationshipController,
               style: PavioText.body,
               decoration: InputDecoration(
-                hintText: 'e.g. Parent, Spouse, Sibling',
-                errorText: _error,
+                hintText: l10n.profileRelationshipHint,
+                errorText: _error?.call(l10n),
               ),
             ),
             const SizedBox(height: PavioSpacing.s24),
             PavioPrimaryButton(
-              label: _isEditing ? 'Save' : 'Add',
+              label: _isEditing ? l10n.commonSave : l10n.profileAdd,
               loading: _submitting,
-              loadingLabel: _isEditing ? 'Saving…' : 'Adding…',
+              loadingLabel: _isEditing ? l10n.profileSaving : l10n.profileAdding,
               onPressed: _submit,
             ),
             const SizedBox(height: PavioSpacing.s8),
@@ -514,7 +515,10 @@ class _ErrorState extends StatelessWidget {
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: PavioSpacing.s16),
-            TextButton(onPressed: onRetry, child: const Text('Try again')),
+            TextButton(
+              onPressed: onRetry,
+              child: Text(context.l10n.profileTryAgain),
+            ),
           ],
         ),
       ),

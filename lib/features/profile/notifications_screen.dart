@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import '../../l10n/l10n.dart';
 import '../../theme/pavio_colors.dart';
 import '../../theme/pavio_spacing.dart';
 import '../../theme/pavio_text_styles.dart';
@@ -13,27 +14,28 @@ class NotificationsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return Scaffold(
-      appBar: AppBar(title: const Text('Notifications')),
+      appBar: AppBar(title: Text(l10n.profileNotifications)),
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.all(PavioSpacing.s24),
           children: [
             Text(
-              "Per-notification controls aren't available yet — here's what's on today.",
+              l10n.profileNotificationsIntro,
               style: PavioText.body.copyWith(color: PavioColors.ink500),
             ),
             const SizedBox(height: PavioSpacing.s24),
-            const _ChannelCard(
+            _ChannelCard(
               icon: Icons.notifications_active_outlined,
-              title: 'Push notifications',
-              description: 'Sent to this device when your property manager or the app has an update for you, if you granted permission on install.',
+              title: l10n.profilePushTitle,
+              description: l10n.profilePushBody,
             ),
             const SizedBox(height: PavioSpacing.s12),
-            const _ChannelCard(
+            _ChannelCard(
               icon: Icons.chat_outlined,
-              title: 'WhatsApp & SMS messages',
-              description: 'Messages about your rent and stay, such as payment updates, may be sent to your registered phone number — this can’t be turned off from the app yet.',
+              title: l10n.profileMessagesTitle,
+              description: l10n.profileMessagesBody,
             ),
           ],
         ),

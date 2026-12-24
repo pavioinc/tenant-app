@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/api_client.dart';
 import '../../core/cache_store.dart';
 import '../../core/cached_fetch.dart';
+import '../../l10n/l10n.dart';
 import '../../theme/pavio_colors.dart';
 import '../../theme/pavio_spacing.dart';
 import '../../theme/pavio_text_styles.dart';
@@ -53,7 +54,7 @@ class _AccountDetailsScreenState extends State<AccountDetailsScreen> {
   bool _saving = false;
   bool _stale = false;
   DateTime? _lastSyncedAt;
-  String? _error;
+  String Function(AppLocalizations l10n)? _error;
   KycStatus? _kycStatus;
 
   @override
@@ -96,9 +97,9 @@ class _AccountDetailsScreenState extends State<AccountDetailsScreen> {
       });
       _loadKycStatus();
     } on ApiException catch (e) {
-      setState(() => _error = e.message);
+      setState(() => _error = (_) => e.message);
     } catch (_) {
-      setState(() => _error = 'Could not load your profile — try again');
+      setState(() => _error = (l10n) => l10n.profileLoadFailedRetry);
     } finally {
       if (mounted) setState(() => _loading = false);
     }
@@ -153,13 +154,11 @@ class _AccountDetailsScreenState extends State<AccountDetailsScreen> {
       setState(() => _profile = updated);
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(const SnackBar(content: Text('Account details updated')));
+      ).showSnackBar(SnackBar(content: Text(context.l10n.profileDetailsSaved)));
     } on ApiException catch (e) {
-      setState(() => _error = e.message);
+      setState(() => _error = (_) => e.message);
     } catch (_) {
-      setState(
-        () => _error = 'Could not save — check your connection and try again',
-      );
+      setState(() => _error = (l10n) => l10n.profileSaveFailed);
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -167,14 +166,15 @@ class _AccountDetailsScreenState extends State<AccountDetailsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return Scaffold(
-      appBar: AppBar(title: const Text('Account Details')),
+      appBar: AppBar(title: Text(l10n.profileAccountDetails)),
       body: SafeArea(
         child: _loading
             ? const _AccountDetailsLoadingSkeleton()
             : _profile == null
             ? _ErrorState(
-                message: _error ?? 'Could not load your profile',
+                message: _error?.call(l10n) ?? l10n.profileLoadFailed,
                 onRetry: _load,
               )
             : Column(
@@ -198,21 +198,21 @@ class _AccountDetailsScreenState extends State<AccountDetailsScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text('Name', style: PavioText.label),
+                          Text(l10n.profileName, style: PavioText.label),
                           const SizedBox(height: PavioSpacing.s8),
                           Text(_profile!.name, style: PavioText.body),
                           const SizedBox(height: PavioSpacing.s24),
-                          Text('Email', style: PavioText.label),
+                          Text(l10n.authEmail, style: PavioText.label),
                           const SizedBox(height: PavioSpacing.s8),
                           Text(
-                            _profile!.email ?? 'No email on file',
+                            _profile!.email ?? l10n.profileNoEmail,
                             style: PavioText.body.copyWith(
                               color: PavioColors.ink500,
                             ),
                           ),
                           if (_profile!.propertyName != null) ...[
                             const SizedBox(height: PavioSpacing.s24),
-                            Text('Property', style: PavioText.label),
+                            Text(l10n.profileProperty, style: PavioText.label),
                             const SizedBox(height: PavioSpacing.s8),
                             Text(
                               [
@@ -232,7 +232,7 @@ class _AccountDetailsScreenState extends State<AccountDetailsScreen> {
                               ),
                           ],
                           const SizedBox(height: PavioSpacing.s24),
-                          Text('Phone', style: PavioText.label),
+                          Text(l10n.profilePhone, style: PavioText.label),
                           const SizedBox(height: PavioSpacing.s8),
                           TextField(
                             controller: _phoneController,
@@ -240,21 +240,24 @@ class _AccountDetailsScreenState extends State<AccountDetailsScreen> {
                             style: PavioText.body,
                           ),
                           const SizedBox(height: PavioSpacing.s24),
-                          Text('Permanent address', style: PavioText.label),
+                          Text(
+                            l10n.profilePermanentAddress,
+                            style: PavioText.label,
+                          ),
                           const SizedBox(height: PavioSpacing.s8),
                           TextField(
                             controller: _permanentAddressController,
                             style: PavioText.body,
                             minLines: 2,
                             maxLines: 4,
-                            decoration: const InputDecoration(
-                              hintText: 'Optional',
+                            decoration: InputDecoration(
+                              hintText: l10n.profileOptional,
                             ),
                           ),
                           if (_error != null) ...[
                             const SizedBox(height: PavioSpacing.s16),
                             Text(
-                              _error!,
+                              _error!(l10n),
                               style: PavioText.body.copyWith(
                                 color: PavioColors.negativeFg,
                               ),
@@ -262,15 +265,15 @@ class _AccountDetailsScreenState extends State<AccountDetailsScreen> {
                           ],
                           const SizedBox(height: PavioSpacing.s24),
                           PavioPrimaryButton(
-                            label: 'Save',
+                            label: l10n.commonSave,
                             loading: _saving,
-                            loadingLabel: 'Saving…',
+                            loadingLabel: l10n.profileSaving,
                             onPressed: _save,
                           ),
                           const SizedBox(height: PavioSpacing.s32),
                           PavioMenuRow(
                             icon: Icons.lock_outline,
-                            label: 'Change password',
+                            label: l10n.profileChangePassword,
                             onTap: () => Navigator.of(context).push(
                               MaterialPageRoute(
                                 builder: (_) =>
@@ -281,7 +284,7 @@ class _AccountDetailsScreenState extends State<AccountDetailsScreen> {
                           if (_showKycSection) ...[
                             const SizedBox(height: PavioSpacing.s32),
                             Text(
-                              'Identity verification',
+                              l10n.profileIdentityVerification,
                               style: PavioText.label,
                             ),
                             const SizedBox(height: PavioSpacing.s8),
@@ -360,34 +363,35 @@ class _KycStatusCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final verified = status?.isVerified ?? false;
     final (label, fg, tint, border) = switch (status?.status) {
       'verified' => (
-        'Verified',
+        l10n.profileVerified,
         PavioColors.positiveTextOnTint,
         PavioColors.positiveTint,
         PavioColors.positiveTintBorder,
       ),
       'pending' => (
-        'Verification in progress',
+        l10n.profileVerificationInProgress,
         PavioColors.warningTextOnTint,
         PavioColors.warningTint,
         PavioColors.warningTintBorder,
       ),
       'failed' => (
-        'Verification failed — try again',
+        l10n.profileVerificationFailed,
         PavioColors.negativeTextOnTint,
         PavioColors.negativeTint,
         PavioColors.negativeTintBorder,
       ),
       'expired' => (
-        'OTP expired — try again',
+        l10n.profileOtpExpired,
         PavioColors.negativeTextOnTint,
         PavioColors.negativeTint,
         PavioColors.negativeTintBorder,
       ),
       _ => (
-        'Not verified',
+        l10n.profileNotVerified,
         PavioColors.offlineTextOnTint,
         PavioColors.offlineTint,
         PavioColors.offlineTintBorder,
@@ -416,7 +420,7 @@ class _KycStatusCard extends StatelessWidget {
                 if (verified && status?.aadhaarLast4 != null) ...[
                   const SizedBox(height: PavioSpacing.s4),
                   Text(
-                    'Aadhaar •••• ${status!.aadhaarLast4}',
+                    'Aadhaar •••• ${status!.aadhaarLast4}', // l10n-ok
                     style: PavioText.bodySmall.copyWith(color: fg),
                   ),
                 ],
@@ -424,7 +428,14 @@ class _KycStatusCard extends StatelessWidget {
             ),
           ),
           if (!verified)
-            TextButton(onPressed: onVerify, child: const Text('Verify now')),
+            // A long label wraps here instead of pushing past the card.
+            ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 130),
+              child: TextButton(
+                onPressed: onVerify,
+                child: Text(l10n.profileVerifyNow, textAlign: TextAlign.center),
+              ),
+            ),
         ],
       ),
     );
@@ -451,7 +462,10 @@ class _ErrorState extends StatelessWidget {
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: PavioSpacing.s16),
-            TextButton(onPressed: onRetry, child: const Text('Try again')),
+            TextButton(
+              onPressed: onRetry,
+              child: Text(context.l10n.profileTryAgain),
+            ),
           ],
         ),
       ),
