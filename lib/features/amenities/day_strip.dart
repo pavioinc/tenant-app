@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import '../../l10n/l10n.dart';
 import '../../theme/pavio_colors.dart';
 import '../../theme/pavio_spacing.dart';
 import '../../theme/pavio_text_styles.dart';
@@ -21,7 +22,7 @@ class DayStrip extends StatelessWidget {
   Widget build(BuildContext context) {
     final free = slots.where((s) => !s.mine && s.freeUnits.isNotEmpty).length;
     return Semantics(
-      label: '$free of ${slots.length} times free today',
+      label: context.l10n.amenitiesStripSemantics(free, slots.length),
       excludeSemantics: true,
       child: Column(
         children: [

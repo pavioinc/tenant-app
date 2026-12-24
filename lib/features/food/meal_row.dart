@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import '../../l10n/l10n.dart';
 import '../../theme/pavio_colors.dart';
 import '../../theme/pavio_spacing.dart';
 import '../../theme/pavio_text_styles.dart';
@@ -33,18 +34,19 @@ class MealRow extends StatelessWidget {
   bool get _eating =>
       meal.orders.isNotEmpty || (meal.covered && !meal.skipped && !meal.paused);
 
-  String? get _standing {
-    if (meal.collected) return 'Collected';
+  String? _standing(AppLocalizations l10n) {
+    if (meal.collected) return l10n.foodStandingCollected;
     if (!meal.covered) return null;
-    if (meal.paused) return 'Paused';
-    if (meal.skipped) return 'Skipped';
-    return 'On your plan';
+    if (meal.paused) return l10n.foodStandingPaused;
+    if (meal.skipped) return l10n.foodStandingSkipped;
+    return l10n.foodStandingOnPlan;
   }
 
   @override
   Widget build(BuildContext context) {
     final muted = PavioText.bodySmall.copyWith(color: PavioColors.ink500);
-    final standing = _standing;
+    final l10n = context.l10n;
+    final standing = _standing(l10n);
     final canChange = meal.open && !meal.collected;
     return IntrinsicHeight(
       child: Row(
@@ -76,7 +78,7 @@ class MealRow extends StatelessWidget {
                       ],
                       Expanded(
                         child: Text(
-                          meal.dishes ?? 'Menu not set yet',
+                          meal.dishes ?? l10n.foodMenuNotSet,
                           style: meal.dishes == null ? muted : PavioText.body,
                         ),
                       ),
@@ -91,11 +93,11 @@ class MealRow extends StatelessWidget {
                             : PavioColors.ink500,
                       ),
                     ),
-                  for (final order in meal.orders) _order(order),
+                  for (final order in meal.orders) _order(l10n, order),
                   Text(
                     meal.open
-                        ? 'Change until ${cutoffWords(meal.cutoffAt, now)}'
-                        : 'Closed for changes',
+                        ? l10n.foodChangeUntil(cutoffWords(meal.cutoffAt, now))
+                        : l10n.foodClosedForChanges,
                     style: PavioText.caption,
                   ),
                   Wrap(
@@ -108,14 +110,16 @@ class MealRow extends StatelessWidget {
                               ? null
                               : () => onSkip!(!meal.skipped),
                           child: Text(
-                            meal.skipped ? 'Eat after all' : 'Skip this meal',
+                            meal.skipped
+                                ? l10n.foodEatAfterAll
+                                : l10n.foodSkipThisMeal,
                           ),
                         ),
                       if (canChange && meal.extras.isNotEmpty)
                         TextButton(
                           style: flushButton,
                           onPressed: onAddExtra,
-                          child: const Text('Order extra'),
+                          child: Text(l10n.foodOrderExtra),
                         ),
                     ],
                   ),
@@ -128,7 +132,7 @@ class MealRow extends StatelessWidget {
     );
   }
 
-  Widget _order(Preorder order) => Row(
+  Widget _order(AppLocalizations l10n, Preorder order) => Row(
     children: [
       Expanded(
         child: Text.rich(
@@ -149,7 +153,7 @@ class MealRow extends StatelessWidget {
       if (order.canCancel)
         TextButton(
           onPressed: onCancelOrder == null ? null : () => onCancelOrder!(order),
-          child: const Text('Cancel'),
+          child: Text(l10n.commonCancel),
         ),
     ],
   );

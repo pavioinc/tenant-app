@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import '../../l10n/l10n.dart';
 import '../../theme/pavio_colors.dart';
 import '../../theme/pavio_spacing.dart';
 import '../../theme/pavio_text_styles.dart';
@@ -33,23 +34,26 @@ class BookingPass extends StatelessWidget {
     return startBy.difference(now);
   }
 
-  String get _state {
+  String _state(AppLocalizations l10n) {
     if (booking.status == 'in_use') {
-      return 'In use until ${clockTime(booking.endsAt)}';
+      return l10n.amenitiesInUseUntil(clockTime(booking.endsAt));
     }
     final left = _left;
     if (left != null) {
       final minutes = (left.inSeconds / 60).ceil();
-      return '$minutes min left to scan';
+      return l10n.amenitiesMinutesLeftToScan(minutes);
     }
     if (booking.startsAt.isAfter(now)) {
-      return 'Starts in ${durationWords(booking.startsAt.difference(now))}';
+      return l10n.amenitiesStartsIn(
+        durationWords(booking.startsAt.difference(now)),
+      );
     }
-    return 'The time to scan has passed';
+    return l10n.amenitiesScanTimePassed;
   }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final left = _left;
     final window = booking.startBy?.difference(booking.startsAt);
     final soft = PavioText.body.copyWith(color: PavioColors.primary100);
@@ -70,7 +74,10 @@ class BookingPass extends StatelessWidget {
             style: PavioText.display.copyWith(color: PavioColors.white),
           ),
           Text(
-            '${dayLabel(indiaDay(booking.startsAt), now)}, until ${clockTime(booking.endsAt)}',
+            l10n.amenitiesDayUntil(
+              dayLabel(indiaDay(booking.startsAt), now),
+              clockTime(booking.endsAt),
+            ),
             style: soft,
           ),
           const SizedBox(height: PavioSpacing.s16),
@@ -84,19 +91,19 @@ class BookingPass extends StatelessWidget {
                 minHeight: PavioSpacing.s8,
                 color: PavioColors.white,
                 backgroundColor: PavioColors.primary600,
-                semanticsLabel: 'Time left to scan',
+                semanticsLabel: l10n.amenitiesTimeLeftToScan,
               ),
             ),
             const SizedBox(height: PavioSpacing.s8),
           ],
           Text(
-            _state,
+            _state(l10n),
             style: PavioText.sectionTitle.copyWith(color: PavioColors.white),
           ),
           if (booking.status == 'booked') ...[
             if (booking.price > 0)
               Text(
-                '${formatPaise(booking.price)} goes on your next invoice when you start.',
+                l10n.amenitiesPriceOnStart(formatPaise(booking.price)),
                 style: PavioText.bodySmall.copyWith(
                   color: PavioColors.primary100,
                 ),
@@ -116,7 +123,7 @@ class BookingPass extends StatelessWidget {
                   ),
                 ),
                 icon: const Icon(Icons.qr_code_scanner),
-                label: const Text('Scan to start'),
+                label: Text(l10n.amenitiesScanToStart),
               ),
             Wrap(
               // On its own, cancelling sits centred under the scan button.
@@ -131,13 +138,13 @@ class BookingPass extends StatelessWidget {
                     onPressed: onScan,
                     style: light,
                     icon: const Icon(Icons.qr_code_scanner),
-                    label: const Text('Scan a machine'),
+                    label: Text(l10n.amenitiesScanAMachine),
                   ),
                 if (booking.canCancel)
                   TextButton(
                     onPressed: onCancel,
                     style: light,
-                    child: const Text('Cancel booking'),
+                    child: Text(l10n.amenitiesCancelBooking),
                   ),
               ],
             ),

@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import '../../l10n/l10n.dart';
 
 /// Asks what is missing or damaged. Returns the words, or null if the resident backed out.
 Future<String?> askWhatIsWrong(BuildContext context) =>
@@ -22,7 +23,7 @@ class _ReportDialogState extends State<_ReportDialog> {
 
   @override
   Widget build(BuildContext context) => AlertDialog(
-    title: const Text('What is wrong?'),
+    title: Text(context.l10n.amenitiesWhatIsWrong),
     content: TextField(
       controller: _message,
       autofocus: true,
@@ -30,20 +31,20 @@ class _ReportDialogState extends State<_ReportDialog> {
       minLines: 2,
       maxLines: 4,
       onChanged: (_) => setState(() {}),
-      decoration: const InputDecoration(
-        hintText: 'For example, one shirt is missing',
+      decoration: InputDecoration(
+        hintText: context.l10n.amenitiesReportExample,
       ),
     ),
     actions: [
       TextButton(
         onPressed: () => Navigator.of(context).pop(),
-        child: const Text('Not now'),
+        child: Text(context.l10n.amenitiesNotNow),
       ),
       TextButton(
         onPressed: _message.text.trim().isEmpty
             ? null
             : () => Navigator.of(context).pop(_message.text.trim()),
-        child: const Text('Send'),
+        child: Text(context.l10n.amenitiesSend),
       ),
     ],
   );
