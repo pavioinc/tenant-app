@@ -4,9 +4,11 @@ import '../../core/api_client.dart';
 import '../../core/cache_store.dart';
 import '../../core/cached_fetch.dart';
 import '../../core/session_store.dart';
+import '../../l10n/l10n.dart';
 import '../../theme/pavio_colors.dart';
 import '../../theme/pavio_spacing.dart';
 import '../../theme/pavio_text_styles.dart';
+import '../../widgets/pavio_language_picker.dart';
 import '../../widgets/pavio_menu_row.dart';
 import '../../widgets/pavio_skeleton.dart';
 import '../../widgets/pavio_stale_banner.dart';
@@ -60,9 +62,9 @@ class _UserScreenState extends State<UserScreen> {
   bool _loading = true;
   bool _stale = false;
   DateTime? _lastSyncedAt;
-  String? _error;
+  String Function(AppLocalizations l10n)? _error;
   bool _propertyExpanded = false;
-  String? _appVersion;
+  PackageInfo? _packageInfo;
   KycStatus? _kycStatus;
 
   @override
@@ -76,12 +78,16 @@ class _UserScreenState extends State<UserScreen> {
     try {
       final info = await PackageInfo.fromPlatform();
       if (!mounted) return;
-      setState(
-        () => _appVersion = 'Version ${info.version} (${info.buildNumber})',
-      );
+      setState(() => _packageInfo = info);
     } catch (_) {
       // Non-fatal — the footer just stays blank.
     }
+  }
+
+  String? _versionLabel(AppLocalizations l10n) {
+    final info = _packageInfo;
+    if (info == null) return null;
+    return l10n.profileVersion(info.version, info.buildNumber);
   }
 
   Future<void> _load() async {
@@ -118,9 +124,9 @@ class _UserScreenState extends State<UserScreen> {
       });
       _loadKycStatus();
     } on ApiException catch (e) {
-      setState(() => _error = e.message);
+      setState(() => _error = (_) => e.message);
     } catch (_) {
-      setState(() => _error = 'Could not load your profile — try again');
+      setState(() => _error = (l10n) => l10n.profileLoadFailedRetry);
     } finally {
       if (mounted) setState(() => _loading = false);
     }
@@ -151,11 +157,14 @@ class _UserScreenState extends State<UserScreen> {
           children: [
             Padding(
               padding: const EdgeInsets.all(PavioSpacing.s16),
-              child: Text('Preferred language', style: PavioText.h3),
+              child: Text(
+                context.l10n.profilePreferredLanguage,
+                style: PavioText.h3,
+              ),
             ),
             for (final code in supportedLanguages)
               ListTile(
-                title: Text(languageLabels[code] ?? code),
+                title: Text(languageName(code, context.l10n)),
                 trailing: code == profile.language
                     ? const Icon(Icons.check, color: PavioColors.primary700)
                     : null,
@@ -178,7 +187,7 @@ class _UserScreenState extends State<UserScreen> {
     } catch (_) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Could not update language — try again')),
+        SnackBar(content: Text(context.l10n.profileLanguageUpdateFailed)),
       );
     }
   }
@@ -187,16 +196,16 @@ class _UserScreenState extends State<UserScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Sign out?'),
-        content: const Text("You'll need to sign in again to use the app."),
+        title: Text(context.l10n.profileSignOutTitle),
+        content: Text(context.l10n.profileSignOutBody),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('Cancel'),
+            child: Text(context.l10n.commonCancel),
           ),
           TextButton(
             onPressed: () => Navigator.of(context).pop(true),
-            child: const Text('Sign out'),
+            child: Text(context.l10n.profileSignOut),
           ),
         ],
       ),
@@ -212,20 +221,21 @@ class _UserScreenState extends State<UserScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return Scaffold(
-      appBar: AppBar(title: const Text('Account')),
+      appBar: AppBar(title: Text(l10n.profileAccountTitle)),
       body: SafeArea(
         child: _loading
             ? const _UserScreenLoadingSkeleton()
             : (_user != null && !_user!.connected)
             ? _UnconnectedAccountView(
                 user: _user!,
-                appVersion: _appVersion,
+                appVersion: _versionLabel(l10n),
                 onSignOut: _confirmSignOut,
               )
             : _profile == null
             ? _ErrorState(
-                message: _error ?? 'Could not load your profile',
+                message: _error?.call(l10n) ?? l10n.profileLoadFailed,
                 onRetry: _load,
               )
             : Column(
@@ -299,11 +309,11 @@ class _UserScreenState extends State<UserScreen> {
                           // Legal structure that only showed up as a single extra gap before
                           // "Privacy Policy"; every other boundary looked the same.
                           PavioMenuGroupCard(
-                            title: 'Profile',
+                            title: l10n.profileSectionProfile,
                             children: [
                               PavioMenuRow(
                                 icon: Icons.badge_outlined,
-                                label: 'Account Details',
+                                label: l10n.profileAccountDetails,
                                 showCard: false,
                                 trailing: _KycBadge(status: _kycStatus),
                                 onTap: () => Navigator.of(context).push(
@@ -316,7 +326,7 @@ class _UserScreenState extends State<UserScreen> {
                               ),
                               PavioMenuRow(
                                 icon: Icons.emergency_outlined,
-                                label: 'Emergency Contacts',
+                                label: l10n.profileEmergencyContacts,
                                 showCard: false,
                                 onTap: () => Navigator.of(context).push(
                                   MaterialPageRoute(
@@ -330,11 +340,12 @@ class _UserScreenState extends State<UserScreen> {
                           ),
                           const SizedBox(height: PavioSpacing.s16),
                           PavioMenuGroupCard(
-                            title: 'Preferences',
+                            title: l10n.profileSectionPreferences,
                             children: [
+                              const _AppLanguageRow(showCard: false),
                               PavioMenuRow(
                                 icon: Icons.notifications_outlined,
-                                label: 'Notifications',
+                                label: l10n.profileNotifications,
                                 showCard: false,
                                 onTap: () => Navigator.of(context).push(
                                   MaterialPageRoute(
@@ -344,8 +355,9 @@ class _UserScreenState extends State<UserScreen> {
                               ),
                               PavioMenuRow(
                                 icon: Icons.language_outlined,
-                                label:
-                                    'Language: ${languageLabels[_profile!.language] ?? _profile!.language}',
+                                label: l10n.profileLanguageRow(
+                                  languageName(_profile!.language, l10n),
+                                ),
                                 trailing: const Icon(
                                   Icons.keyboard_arrow_down,
                                   color: PavioColors.ink500,
@@ -355,7 +367,7 @@ class _UserScreenState extends State<UserScreen> {
                               ),
                               PavioMenuRow(
                                 icon: Icons.feedback_outlined,
-                                label: 'App Feedback',
+                                label: l10n.profileAppFeedback,
                                 showCard: false,
                                 onTap: () => Navigator.of(context).push(
                                   MaterialPageRoute(
@@ -367,11 +379,11 @@ class _UserScreenState extends State<UserScreen> {
                           ),
                           const SizedBox(height: PavioSpacing.s16),
                           PavioMenuGroupCard(
-                            title: 'Legal',
+                            title: l10n.profileSectionLegal,
                             children: [
                               PavioMenuRow(
                                 icon: Icons.privacy_tip_outlined,
-                                label: 'Privacy Policy',
+                                label: l10n.profilePrivacyPolicy,
                                 showCard: false,
                                 onTap: () => Navigator.of(context).push(
                                   MaterialPageRoute(
@@ -381,7 +393,7 @@ class _UserScreenState extends State<UserScreen> {
                               ),
                               PavioMenuRow(
                                 icon: Icons.description_outlined,
-                                label: 'Terms & Conditions',
+                                label: l10n.profileTerms,
                                 showCard: false,
                                 onTap: () => Navigator.of(context).push(
                                   MaterialPageRoute(
@@ -394,17 +406,17 @@ class _UserScreenState extends State<UserScreen> {
                           const SizedBox(height: PavioSpacing.s16),
                           PavioMenuRow(
                             icon: Icons.logout,
-                            label: 'Sign Out',
+                            label: l10n.profileSignOutRow,
                             iconColor: PavioColors.negativeFg,
                             labelColor: PavioColors.negativeFg,
                             trailing: const SizedBox.shrink(),
                             onTap: _confirmSignOut,
                           ),
-                          if (_appVersion != null) ...[
+                          if (_packageInfo != null) ...[
                             const SizedBox(height: PavioSpacing.s24),
                             Center(
                               child: Text(
-                                _appVersion!,
+                                _versionLabel(l10n)!,
                                 style: PavioText.caption,
                               ),
                             ),
@@ -492,7 +504,7 @@ class _UnconnectedAccountView extends StatelessWidget {
               const SizedBox(width: PavioSpacing.s12),
               Expanded(
                 child: Text(
-                  "Account Details, Emergency Contacts, and your property will show up here once your property manager adds you.",
+                  context.l10n.profileUnconnected,
                   style: PavioText.body.copyWith(
                     color: PavioColors.infoTextOnTint,
                   ),
@@ -502,9 +514,11 @@ class _UnconnectedAccountView extends StatelessWidget {
           ),
         ),
         const SizedBox(height: PavioSpacing.s24),
+        const _AppLanguageRow(),
+        const SizedBox(height: PavioSpacing.s16),
         PavioMenuRow(
           icon: Icons.logout,
-          label: 'Sign Out',
+          label: context.l10n.profileSignOutRow,
           iconColor: PavioColors.negativeFg,
           labelColor: PavioColors.negativeFg,
           trailing: const SizedBox.shrink(),
@@ -572,7 +586,7 @@ class _UserScreenLoadingSkeleton extends StatelessWidget {
         const SizedBox(height: PavioSpacing.s24),
         _groupCard(2),
         const SizedBox(height: PavioSpacing.s16),
-        _groupCard(3),
+        _groupCard(4),
         const SizedBox(height: PavioSpacing.s16),
         _groupCard(2),
       ],
@@ -580,12 +594,38 @@ class _UserScreenLoadingSkeleton extends StatelessWidget {
   }
 }
 
-const _kycBadgeLabels = {
-  'verified': 'Verified',
-  'pending': 'Pending',
-  'failed': 'Action needed',
-  'expired': 'Action needed',
-};
+/// The language the app is shown in on this phone. Not the preferred language above it, which the
+/// server keeps for the messages it sends.
+class _AppLanguageRow extends StatelessWidget {
+  const _AppLanguageRow({this.showCard = true});
+
+  final bool showCard;
+
+  @override
+  Widget build(BuildContext context) {
+    return ValueListenableBuilder<Locale>(
+      valueListenable: AppLanguage.instance,
+      builder: (context, _, _) => PavioMenuRow(
+        icon: Icons.translate,
+        label: context.l10n.languageLabel,
+        showCard: showCard,
+        trailing: Text(
+          AppLanguage.instance.option.name,
+          style: PavioText.bodySmall.copyWith(color: PavioColors.ink500),
+        ),
+        onTap: () => showLanguagePicker(context),
+      ),
+    );
+  }
+}
+
+String _kycBadgeLabel(String? status, AppLocalizations l10n) =>
+    switch (status) {
+      'verified' => l10n.profileVerified,
+      'pending' => l10n.profilePending,
+      'failed' || 'expired' => l10n.profileActionNeeded,
+      _ => l10n.profileNotVerified,
+    };
 
 /// Compact status pill on the "Account Details" row (doc option "1i": "surface KYC
 /// status on the row") — the full explanation/"Verify now" action still lives on
@@ -618,13 +658,15 @@ class _KycBadge extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         Container(
+          // A long word in another language wraps instead of squeezing the row's label.
+          constraints: const BoxConstraints(maxWidth: 160),
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
           decoration: BoxDecoration(
             color: tint,
             borderRadius: BorderRadius.circular(PavioRadius.pill),
           ),
           child: Text(
-            _kycBadgeLabels[status?.status] ?? 'Not verified',
+            _kycBadgeLabel(status?.status, context.l10n),
             style: PavioText.caption.copyWith(
               color: fg,
               fontWeight: FontWeight.w600,
@@ -677,7 +719,7 @@ class _PropertyRow extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        profile.propertyName ?? 'No property on file',
+                        profile.propertyName ?? context.l10n.profileNoProperty,
                         style: PavioText.h3,
                       ),
                       if (profile.propertyCity != null) ...[
@@ -737,7 +779,10 @@ class _ErrorState extends StatelessWidget {
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: PavioSpacing.s16),
-            TextButton(onPressed: onRetry, child: const Text('Try again')),
+            TextButton(
+              onPressed: onRetry,
+              child: Text(context.l10n.profileTryAgain),
+            ),
           ],
         ),
       ),

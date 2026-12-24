@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import '../../core/url_opener.dart';
+import '../../l10n/l10n.dart';
 import '../../theme/pavio_colors.dart';
 import '../../theme/pavio_spacing.dart';
 import '../../theme/pavio_text_styles.dart';
@@ -24,7 +25,7 @@ class AppFeedbackScreen extends StatefulWidget {
 class _AppFeedbackScreenState extends State<AppFeedbackScreen> {
   late final UrlOpener _urlOpener = widget.urlOpener ?? const RealUrlOpener();
   final _messageController = TextEditingController();
-  String? _error;
+  String Function(AppLocalizations l10n)? _error;
   bool _sending = false;
 
   @override
@@ -36,7 +37,7 @@ class _AppFeedbackScreenState extends State<AppFeedbackScreen> {
   Future<void> _send() async {
     final message = _messageController.text.trim();
     if (message.isEmpty) {
-      setState(() => _error = 'Write a message before sending');
+      setState(() => _error = (l10n) => l10n.profileWriteMessage);
       return;
     }
     setState(() {
@@ -48,13 +49,13 @@ class _AppFeedbackScreenState extends State<AppFeedbackScreen> {
       final opened = await _urlOpener.open(mailto.toString());
       if (!mounted) return;
       if (opened) {
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Opening your email app…')));
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.l10n.profileOpeningEmail)));
         Navigator.of(context).pop();
       } else {
-        setState(() => _error = 'No email app found — write to $supportEmail directly');
+        setState(() => _error = (l10n) => l10n.contactsNoEmailApp(supportEmail));
       }
     } catch (_) {
-      setState(() => _error = 'No email app found — write to $supportEmail directly');
+      setState(() => _error = (l10n) => l10n.contactsNoEmailApp(supportEmail));
     } finally {
       if (mounted) setState(() => _sending = false);
     }
@@ -62,27 +63,28 @@ class _AppFeedbackScreenState extends State<AppFeedbackScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return Scaffold(
-      appBar: AppBar(title: const Text('App Feedback')),
+      appBar: AppBar(title: Text(l10n.profileAppFeedback)),
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(PavioSpacing.s24),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('Tell us what’s working, what’s not, or what you wish the app did.', style: PavioText.body.copyWith(color: PavioColors.ink500)),
+              Text(l10n.profileFeedbackIntro, style: PavioText.body.copyWith(color: PavioColors.ink500)),
               const SizedBox(height: PavioSpacing.s24),
-              Text('Your feedback', style: PavioText.label),
+              Text(l10n.profileYourFeedback, style: PavioText.label),
               const SizedBox(height: PavioSpacing.s8),
               TextField(controller: _messageController, style: PavioText.body, minLines: 5, maxLines: 10),
               const SizedBox(height: PavioSpacing.s8),
-              Text('Sent as an email to $supportEmail', style: PavioText.caption),
+              Text(l10n.profileFeedbackSentAs(supportEmail), style: PavioText.caption),
               if (_error != null) ...[
                 const SizedBox(height: PavioSpacing.s16),
-                Text(_error!, style: PavioText.body.copyWith(color: PavioColors.negativeFg)),
+                Text(_error!(l10n), style: PavioText.body.copyWith(color: PavioColors.negativeFg)),
               ],
               const SizedBox(height: PavioSpacing.s24),
-              PavioPrimaryButton(label: 'Send', loading: _sending, loadingLabel: 'Sending…', onPressed: _send),
+              PavioPrimaryButton(label: l10n.profileSend, loading: _sending, loadingLabel: l10n.authSending, onPressed: _send),
             ],
           ),
         ),

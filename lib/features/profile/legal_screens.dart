@@ -1,4 +1,6 @@
 import 'package:material_ui/material_ui.dart';
+import '../../core/date_utils.dart';
+import '../../l10n/l10n.dart';
 import '../../theme/pavio_colors.dart';
 import '../../theme/pavio_spacing.dart';
 import '../../theme/pavio_text_styles.dart';
@@ -6,6 +8,9 @@ import '../../theme/pavio_text_styles.dart';
 /// Bundled placeholder legal copy, not fetched from a backend — no CMS/static-content
 /// endpoint exists anywhere in the platform (checked 2026-08-27). This text has not been
 /// legally reviewed; replace it with counsel-approved copy before a production release.
+///
+/// The texts stay in English in every language, on purpose: an unreviewed translation could
+/// mislead someone about their rights. The titles and the date line are translated.
 class _LegalScreen extends StatelessWidget {
   const _LegalScreen({required this.title, required this.sections});
 
@@ -22,7 +27,7 @@ class _LegalScreen extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('Last updated 27 August 2026', style: PavioText.caption),
+              Text(context.l10n.profileLegalUpdated('27 ${fullMonthName(8)} 2026'), style: PavioText.caption),
               const SizedBox(height: PavioSpacing.s24),
               for (final (heading, body) in sections) ...[
                 Text(heading, style: PavioText.h3),
@@ -43,9 +48,9 @@ class PrivacyPolicyScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const _LegalScreen(
-      title: 'Privacy Policy',
-      sections: [
+    return _LegalScreen(
+      title: context.l10n.profilePrivacyPolicy,
+      sections: const [
         (
           'Information we collect',
           'We collect the information you give us when you sign up and use the app — your name, contact details, property and lease information, payment records, '
@@ -73,9 +78,9 @@ class TermsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const _LegalScreen(
-      title: 'Terms & Conditions',
-      sections: [
+    return _LegalScreen(
+      title: context.l10n.profileTerms,
+      sections: const [
         (
           'Using the app',
           'This app is provided to residents connected to a property managed on Pavio. You\'re responsible for keeping your account credentials '
