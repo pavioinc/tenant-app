@@ -2,17 +2,19 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/api_client.dart';
 import '../../core/date_utils.dart';
 import '../../core/url_opener.dart';
+import '../../l10n/l10n.dart';
 import '../../theme/pavio_colors.dart';
 import '../../theme/pavio_spacing.dart';
 import '../../theme/pavio_text_styles.dart';
 import 'billing_repository.dart';
 import 'money.dart';
 
-const _statusLabels = {
-  'pending': 'To pay',
-  'paid': 'Paid',
-  'failed': 'Payment failed',
-  'cancelled': 'Cancelled',
+String _statusLabel(AppLocalizations l10n, String status) => switch (status) {
+  'pending' => l10n.paymentsStatusToPay,
+  'paid' => l10n.paymentsStatusPaid,
+  'failed' => l10n.paymentsFailed,
+  'cancelled' => l10n.paymentsStatusCancelled,
+  _ => status,
 };
 
 /// Loads once and offers a retry; both screens here need nothing more.
@@ -46,14 +48,14 @@ class _LoadedState<T> extends State<_Loaded<T>> {
                 Text(
                   error is ApiException
                       ? error.message
-                      : 'Could not load — try again',
+                      : context.l10n.paymentsLoadError,
                   style: PavioText.body,
                 ),
                 TextButton(
                   onPressed: () => setState(() {
                     _future = widget.load();
                   }),
-                  child: const Text('Try again'),
+                  child: Text(context.l10n.paymentsTryAgain),
                 ),
               ],
             ),
@@ -81,11 +83,16 @@ class InvoiceListScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Invoices')),
+      appBar: AppBar(title: Text(context.l10n.paymentsInvoices)),
       body: _Loaded<List<InvoiceSummary>>(
         load: () => billing.invoices(token),
         builder: (invoices) => invoices.isEmpty
-            ? Center(child: Text('No invoices yet', style: PavioText.body))
+            ? Center(
+                child: Text(
+                  context.l10n.paymentsNoInvoices,
+                  style: PavioText.body,
+                ),
+              )
             : ListView(
                 children: [
                   for (final invoice in invoices)
@@ -97,7 +104,10 @@ class InvoiceListScreen extends StatelessWidget {
                         ),
                       ),
                       subtitle: Text(
-                        'Due ${formatDisplayDate(invoice.dueDate)} · ${_statusLabels[invoice.status] ?? invoice.status}',
+                        context.l10n.paymentsDueDateStatus(
+                          formatDisplayDate(invoice.dueDate),
+                          _statusLabel(context.l10n, invoice.status),
+                        ),
                       ),
                       trailing: const Icon(Icons.chevron_right),
                       onTap: () => Navigator.of(context).push(
@@ -135,18 +145,19 @@ class InvoiceDetailScreen extends StatelessWidget {
 
   Future<void> _openPdf(BuildContext context) async {
     final messenger = ScaffoldMessenger.of(context);
+    final l10n = context.l10n;
     try {
       final opened = await urlOpener.open(
         await billing.invoicePdfUrl(token, invoiceId),
       );
       if (!opened) {
         messenger.showSnackBar(
-          const SnackBar(content: Text('Could not open the PDF')),
+          SnackBar(content: Text(l10n.paymentsPdfOpenFailed)),
         );
       }
     } catch (_) {
       messenger.showSnackBar(
-        const SnackBar(content: Text('Could not get the PDF — try again')),
+        SnackBar(content: Text(l10n.paymentsPdfGetFailed)),
       );
     }
   }
@@ -177,14 +188,17 @@ class InvoiceDetailScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Invoice')),
+      appBar: AppBar(title: Text(context.l10n.paymentsInvoice)),
       body: _Loaded<InvoiceDetail>(
         load: () => billing.invoice(token, invoiceId),
         builder: (invoice) => ListView(
           padding: const EdgeInsets.all(PavioSpacing.s24),
           children: [
             Text(
-              'Due ${formatDisplayDate(invoice.summary.dueDate)} · ${_statusLabels[invoice.summary.status] ?? invoice.summary.status}',
+              context.l10n.paymentsDueDateStatus(
+                formatDisplayDate(invoice.summary.dueDate),
+                _statusLabel(context.l10n, invoice.summary.status),
+              ),
               style: PavioText.body.copyWith(color: PavioColors.ink500),
             ),
             const SizedBox(height: PavioSpacing.s12),
@@ -204,7 +218,7 @@ class InvoiceDetailScreen extends StatelessWidget {
             ],
             const Divider(height: PavioSpacing.s24, color: PavioColors.line),
             _row(
-              'Total',
+              context.l10n.paymentsTotal,
               invoice.summary.amount,
               style: PavioText.h3,
               padding: EdgeInsets.zero,
@@ -213,7 +227,7 @@ class InvoiceDetailScreen extends StatelessWidget {
             OutlinedButton.icon(
               onPressed: () => _openPdf(context),
               icon: const Icon(Icons.picture_as_pdf_outlined),
-              label: const Text('Download PDF'),
+              label: Text(context.l10n.paymentsDownloadPdf),
             ),
           ],
         ),

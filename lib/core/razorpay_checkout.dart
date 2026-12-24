@@ -1,5 +1,7 @@
 import 'package:razorpay_flutter/razorpay_flutter.dart' as sdk;
 
+import '../l10n/l10n.dart';
+
 class CheckoutOrder {
   const CheckoutOrder({required this.keyId, required this.razorpayOrderId, required this.amountMinorUnits, required this.currency});
 
@@ -35,7 +37,7 @@ class RealRazorpayCheckout implements RazorpayCheckout {
     required void Function(String message) onError,
   }) {
     _razorpay.on(sdk.Razorpay.EVENT_PAYMENT_SUCCESS, (_) => onSuccess());
-    _razorpay.on(sdk.Razorpay.EVENT_PAYMENT_ERROR, (sdk.PaymentFailureResponse response) => onError(response.message ?? 'Payment failed'));
+    _razorpay.on(sdk.Razorpay.EVENT_PAYMENT_ERROR, (sdk.PaymentFailureResponse response) => onError(response.message ?? activeStrings.paymentsFailed));
     _razorpay.open({
       'key': order.keyId,
       'order_id': order.razorpayOrderId,
