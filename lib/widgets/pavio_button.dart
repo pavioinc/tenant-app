@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../theme/pavio_colors.dart';
 
 /// Primary button with a loading state — "button keeps its width; label swaps or is

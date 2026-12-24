@@ -468,6 +468,13 @@ for a single-Firebase-project, no-multi-flavor setup like this one.
 
 ## Local development
 
+Needs **Flutter 3.47 or newer**. Material moved out of the framework into the
+`material_ui` package at 3.47, and `package:flutter/material.dart` is deprecated; the app
+imports `package:material_ui/material_ui.dart` instead. CI uses the latest stable Flutter,
+so a deprecation that lands in a new release fails `flutter analyze` there before it does
+on a machine that has not upgraded. Run `flutter upgrade` if `flutter pub get` says the
+current SDK is too old.
+
 ```bash
 flutter pub get
 flutter run -d web-server --web-port=8765 --dart-define=API_BASE_URL=http://localhost:4000

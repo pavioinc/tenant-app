@@ -1,5 +1,5 @@
 import 'dart:async' show unawaited;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'core/push_notifications.dart';
 import 'core/session_store.dart';
 import 'features/auth/auth_repository.dart';

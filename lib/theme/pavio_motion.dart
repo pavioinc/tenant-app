@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Ported from owner-dashboard/app/tokens.css's Motion section (2026-08-31) — same
 /// four named durations, plus [reduceMotion] standing in for the web file's

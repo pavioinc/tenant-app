@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'pavio_colors.dart';
 import 'pavio_spacing.dart';
 import 'pavio_text_styles.dart';
