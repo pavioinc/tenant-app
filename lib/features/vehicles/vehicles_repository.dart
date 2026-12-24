@@ -1,10 +1,15 @@
 import '../../core/api_client.dart';
+import '../../l10n/l10n.dart';
 
 const vehicleTypes = ['car', 'bike', 'other'];
 
-const _vehicleTypeLabels = {'car': 'Car', 'bike': 'Bike', 'other': 'Other'};
-
-String vehicleTypeLabel(String type) => _vehicleTypeLabels[type] ?? type;
+/// The words for a type; the type itself is what the server knows.
+String vehicleTypeLabel(AppLocalizations l10n, String type) => switch (type) {
+  'car' => l10n.vehiclesTypeCar,
+  'bike' => l10n.vehiclesTypeBike,
+  'other' => l10n.vehiclesTypeOther,
+  _ => type,
+};
 
 class Vehicle {
   const Vehicle({

@@ -6,6 +6,7 @@ import '../../core/cache_store.dart';
 import '../../core/date_utils.dart';
 import '../../core/remembered.dart';
 import '../../core/session_store.dart';
+import '../../l10n/l10n.dart';
 import '../../theme/pavio_colors.dart';
 import '../../theme/pavio_spacing.dart';
 import '../../theme/pavio_text_styles.dart';
@@ -35,14 +36,14 @@ import 'home_header.dart';
 import 'home_sections.dart';
 
 /// The areas an unconnected renter sees listed as still locked.
-const _lockedAreas = <LockedArea>[
-  (icon: Icons.contacts_outlined, label: 'Contacts'),
-  (icon: Icons.description_outlined, label: 'Documents'),
-  (icon: Icons.person_add_alt_outlined, label: 'Guests'),
-  (icon: Icons.build_outlined, label: 'Maintenance'),
-  (icon: Icons.home_work_outlined, label: 'Lease'),
-  (icon: Icons.directions_car_outlined, label: 'Vehicles'),
-  (icon: Icons.receipt_long_outlined, label: 'Payments'),
+List<LockedArea> _lockedAreas(AppLocalizations l10n) => [
+  (icon: Icons.contacts_outlined, label: l10n.homeContacts),
+  (icon: Icons.description_outlined, label: l10n.homeDocuments),
+  (icon: Icons.person_add_alt_outlined, label: l10n.homeGuests),
+  (icon: Icons.build_outlined, label: l10n.complaintsTitle),
+  (icon: Icons.home_work_outlined, label: l10n.homeLease),
+  (icon: Icons.directions_car_outlined, label: l10n.vehiclesTitle),
+  (icon: Icons.receipt_long_outlined, label: l10n.homePayments),
 ];
 
 /// Renter's home. For a connected renter it answers, in order: do I owe anything, is
@@ -250,24 +251,18 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         _refresh(Future.value(session.accessToken), _everything);
       }
       if (!silent && session.user.connected) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text("You're connected to your property!")),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(context.l10n.homeConnected)));
       } else if (!silent) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text(
-              'Not connected yet — check back after your manager adds you.',
-            ),
-          ),
+          SnackBar(content: Text(context.l10n.homeNotConnectedYet)),
         );
       }
     } catch (_) {
       if (!silent && mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Could not check connection — try again'),
-          ),
+          SnackBar(content: Text(context.l10n.homeConnectionCheckFailed)),
         );
       }
     } finally {
@@ -435,6 +430,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       _orders.any((o) => o.needsAttention);
 
   List<Widget> _notices(DateTime now) {
+    final l10n = context.l10n;
     final today = indiaDay(now);
     final agreement = _rental?.agreement;
     final end = agreement?.endDate;
@@ -446,19 +442,19 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         if (order.status == 'ready')
           HomeNotice(
             icon: Icons.local_laundry_service_outlined,
-            text: '${order.amenityName} is ready to collect',
+            text: l10n.homeReadyToCollect(order.amenityName),
             onTap: _openAmenities,
           )
         else if (order.status == 'requested' && order.dropOffDate == today)
           HomeNotice(
             icon: Icons.local_laundry_service_outlined,
-            text: '${order.amenityName}: drop off today',
+            text: l10n.homeDropOffToday(order.amenityName),
             onTap: _openAmenities,
           ),
       if (agreement?.status == 'draft')
         HomeNotice(
           icon: Icons.draw_outlined,
-          text: 'Your lease is waiting for your signature',
+          text: l10n.homeLeaseAwaitingSignature,
           onTap: _openLease,
         )
       else if (agreement?.status == 'signed' &&
@@ -468,8 +464,8 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         HomeNotice(
           icon: Icons.event_outlined,
           text: daysLeft == 0
-              ? 'Your lease ends today'
-              : 'Your lease ends in $daysLeft day${daysLeft == 1 ? '' : 's'}',
+              ? l10n.homeLeaseEndsToday
+              : l10n.homeLeaseEndsInDays(daysLeft),
           onTap: _openLease,
         ),
     ];
@@ -479,23 +475,32 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     final open = _openComplaints;
     if (open == null) return null;
     return open == 0
-        ? 'No open requests'
-        : '$open open request${open == 1 ? '' : 's'}';
+        ? context.l10n.homeNoOpenRequests
+        : context.l10n.homeOpenRequests(open);
   }
 
   String? get _leaseStatus {
     final agreement = _rental?.agreement;
     if (agreement == null) return null;
-    final status =
-        agreement.status[0].toUpperCase() + agreement.status.substring(1);
+    final l10n = context.l10n;
+    final status = switch (agreement.status) {
+      'draft' => l10n.homeLeaseDraft,
+      'signed' => l10n.homeLeaseSigned,
+      'terminated' => l10n.homeLeaseTerminated,
+      final other => other[0].toUpperCase() + other.substring(1),
+    };
     final end = agreement.endDate;
-    return end == null ? status : '$status, ends ${formatDisplayDate(end)}';
+    return end == null
+        ? status
+        : l10n.homeLeaseStatusEnds(status, formatDisplayDate(end));
   }
 
   String? get _documentsStatus {
     final count = _documentCount;
     if (count == null) return null;
-    return count == 0 ? 'No files yet' : '$count file${count == 1 ? '' : 's'}';
+    return count == 0
+        ? context.l10n.homeNoFiles
+        : context.l10n.homeFileCount(count);
   }
 
   String? get _amenitiesStatus {
@@ -507,6 +512,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   }
 
   List<Widget> _connectedBody(DateTime now) {
+    final l10n = context.l10n;
     final food = _foodOverview;
     final hasFood = food?.available ?? false;
     final hasAmenities = _hasAmenities;
@@ -516,6 +522,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       food: food,
       bookings: _bookings,
       orders: _orders,
+      l10n: l10n,
     );
     return [
       if (notices.isNotEmpty) ...[
@@ -523,7 +530,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         const SizedBox(height: PavioSpacing.s16),
       ],
       if (agenda.isNotEmpty) ...[
-        const _Heading('Coming up'),
+        _Heading(l10n.homeComingUp),
         DayLine(
           items: agenda,
           now: now,
@@ -532,32 +539,32 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         ),
         const SizedBox(height: PavioSpacing.s24),
       ],
-      const _Heading('Your stay'),
+      _Heading(l10n.homeYourStay),
       PavioMenuGroupCard(
         children: [
           StayRow(
             icon: Icons.receipt_long_outlined,
-            label: 'Payments',
-            status: 'Bills and receipts',
+            label: l10n.homePayments,
+            status: l10n.homeBillsAndReceipts,
             onTap: _openPayments,
           ),
           if (hasFood)
             StayRow(
               icon: Icons.restaurant_outlined,
-              label: 'Food',
-              status: food?.plan?.name ?? 'Menu and meal plans',
+              label: l10n.homeFood,
+              status: food?.plan?.name ?? l10n.homeMenuAndPlans,
               onTap: _openFood,
             ),
           if (hasAmenities)
             StayRow(
               icon: Icons.local_laundry_service_outlined,
-              label: 'Amenities',
+              label: l10n.homeAmenities,
               status: _amenitiesStatus,
               onTap: _openAmenities,
             ),
           StayRow(
             icon: Icons.build_outlined,
-            label: 'Maintenance',
+            label: l10n.complaintsTitle,
             status: _maintenanceStatus,
             onTap: () => _open(
               ComplaintsScreen(authRepository: _auth),
@@ -566,13 +573,13 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
           ),
           StayRow(
             icon: Icons.home_work_outlined,
-            label: 'Lease',
+            label: l10n.homeLease,
             status: _leaseStatus,
             onTap: _openLease,
           ),
           StayRow(
             icon: Icons.description_outlined,
-            label: 'Documents',
+            label: l10n.homeDocuments,
             status: _documentsStatus,
             onTap: () => _open(
               DocumentsScreen(authRepository: _auth),
@@ -586,22 +593,22 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         shortcuts: [
           (
             icon: Icons.person_add_alt_outlined,
-            label: 'Guests',
+            label: l10n.homeGuests,
             onTap: () => _open(GuestsScreen(authRepository: _auth)),
           ),
           (
             icon: Icons.directions_car_outlined,
-            label: 'Vehicles',
+            label: l10n.vehiclesTitle,
             onTap: () => _open(VehiclesScreen(authRepository: _auth)),
           ),
           (
             icon: Icons.contacts_outlined,
-            label: 'Contacts',
+            label: l10n.homeContacts,
             onTap: () => _open(ContactsScreen(authRepository: _auth)),
           ),
           (
             icon: Icons.person_outline,
-            label: 'Your account',
+            label: l10n.homeYourAccount,
             onTap: _openUserMenu,
           ),
         ],
@@ -672,7 +679,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                               email: _user?.email,
                               checking: _checkingConnection,
                               onCheck: () => _checkConnection(),
-                              locked: _lockedAreas,
+                              locked: _lockedAreas(context.l10n),
                             )
                           else
                             ..._connectedBody(now),

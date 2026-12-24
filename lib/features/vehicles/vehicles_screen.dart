@@ -5,6 +5,7 @@ import '../../core/api_client.dart';
 import '../../core/cache_store.dart';
 import '../../core/cached_fetch.dart';
 import '../../core/date_utils.dart';
+import '../../l10n/l10n.dart';
 import '../../theme/pavio_colors.dart';
 import '../../theme/pavio_spacing.dart';
 import '../../theme/pavio_text_styles.dart';
@@ -64,7 +65,9 @@ class _VehiclesScreenState extends State<VehiclesScreen> {
   bool _loading = true;
   bool _stale = false;
   DateTime? _lastSyncedAt;
-  String? _error;
+
+  /// Put into words when drawn, so that it follows the language.
+  String Function(AppLocalizations)? _error;
 
   @override
   void initState() {
@@ -98,9 +101,9 @@ class _VehiclesScreenState extends State<VehiclesScreen> {
       });
       if (!result.stale) unawaited(_loadParking());
     } on ApiException catch (e) {
-      setState(() => _error = e.message);
+      setState(() => _error = (_) => e.message);
     } catch (_) {
-      setState(() => _error = 'Could not load your vehicles — try again');
+      setState(() => _error = (l10n) => l10n.vehiclesLoadFailed);
     } finally {
       if (mounted) setState(() => _loading = false);
     }
@@ -137,7 +140,7 @@ class _VehiclesScreenState extends State<VehiclesScreen> {
           actions: [
             TextButton(
               onPressed: () => Navigator.of(context).pop(false),
-              child: const Text('Cancel'),
+              child: Text(context.l10n.commonCancel),
             ),
             TextButton(
               onPressed: () => Navigator.of(context).pop(true),
@@ -165,20 +168,20 @@ class _VehiclesScreenState extends State<VehiclesScreen> {
       await _loadParking();
     } catch (_) {
       if (!mounted) return;
-      _say('Could not send — try again');
+      _say(context.l10n.vehiclesSendFailed);
     } finally {
       if (mounted) setState(() => _parkingBusy = false);
     }
   }
 
   Future<void> _requestParking(Vehicle vehicle, VehicleParking parking) async {
-    final cost = parking.price > 0
-        ? '${formatPaise(parking.price)} a month, added to your rent bill'
-        : 'Free';
+    final l10n = context.l10n;
     final sure = await _confirm(
-      title: 'Request parking?',
-      body: '$cost. It starts once the hostel approves it.',
-      action: 'Send request',
+      title: l10n.vehiclesRequestTitle,
+      body: parking.price > 0
+          ? l10n.vehiclesRequestBodyPaid(formatPaise(parking.price))
+          : l10n.vehiclesRequestBodyFree,
+      action: l10n.vehiclesSendRequest,
     );
     if (!sure || !mounted) return;
     final key = _requestKeys.putIfAbsent(
@@ -204,14 +207,15 @@ class _VehiclesScreenState extends State<VehiclesScreen> {
         lastDay != null &&
         parking.startsOn != null &&
         lastDay.compareTo(parking.startsOn!) < 0;
+    final l10n = context.l10n;
     final sure = await _confirm(
-      title: requested ? 'Withdraw request?' : 'Stop parking?',
+      title: requested ? l10n.vehiclesWithdrawTitle : l10n.vehiclesStopTitle,
       body: requested
-          ? 'The hostel will no longer see your request for ${vehicle.plateNumber}.'
+          ? l10n.vehiclesWithdrawBody(vehicle.plateNumber)
           : notStarted
-          ? 'Your parking has not started, so nothing is charged.'
-          : 'You keep the space until ${formatDisplayDate(lastDay ?? '')} and pay up to then. Days you do not use are not refunded.',
-      action: requested ? 'Withdraw' : 'Stop parking',
+          ? l10n.vehiclesStopNotStarted
+          : l10n.vehiclesStopBody(formatDisplayDate(lastDay ?? '')),
+      action: requested ? l10n.vehiclesWithdraw : l10n.vehiclesStopParking,
     );
     if (!sure || !mounted) return;
     await _changeParking(() => _vehicles.stopParking(_token!, parking.passId!));
@@ -220,24 +224,22 @@ class _VehiclesScreenState extends State<VehiclesScreen> {
   Future<void> _delete(Vehicle vehicle) async {
     if (_token == null) return;
     if (_parking?.byVehicle[vehicle.vehicleId]?.state == 'requested') {
-      _say('Withdraw the parking request first.');
+      _say(context.l10n.vehiclesWithdrawFirst);
       return;
     }
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Remove vehicle?'),
-        content: Text(
-          '"${vehicle.plateNumber}" will be permanently removed. This can\'t be undone.',
-        ),
+        title: Text(context.l10n.vehiclesRemoveTitle),
+        content: Text(context.l10n.vehiclesRemoveBody(vehicle.plateNumber)),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('Cancel'),
+            child: Text(context.l10n.commonCancel),
           ),
           TextButton(
             onPressed: () => Navigator.of(context).pop(true),
-            child: const Text('Remove'),
+            child: Text(context.l10n.vehiclesRemove),
           ),
         ],
       ),
@@ -259,7 +261,7 @@ class _VehiclesScreenState extends State<VehiclesScreen> {
     } catch (_) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Could not remove — try again')),
+        SnackBar(content: Text(context.l10n.vehiclesRemoveFailed)),
       );
     }
   }
@@ -313,13 +315,14 @@ class _VehiclesScreenState extends State<VehiclesScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return Scaffold(
-      appBar: AppBar(title: const Text('Vehicles')),
+      appBar: AppBar(title: Text(l10n.vehiclesTitle)),
       body: SafeArea(
         child: _loading
             ? const PavioSkeletonList()
             : _error != null
-            ? _ErrorState(message: _error!, onRetry: _load)
+            ? _ErrorState(message: _error!(l10n), onRetry: _load)
             : Column(
                 children: [
                   if (_stale)
@@ -343,7 +346,7 @@ class _VehiclesScreenState extends State<VehiclesScreen> {
                         children: [
                           if (_items.isEmpty)
                             Text(
-                              'No vehicles yet — tap "Add a vehicle" below to add one.',
+                              l10n.vehiclesEmpty,
                               style: PavioText.body.copyWith(
                                 color: PavioColors.ink500,
                               ),
@@ -356,7 +359,7 @@ class _VehiclesScreenState extends State<VehiclesScreen> {
                                 ),
                                 child: Text(
                                   _parkingFailed
-                                      ? 'Could not load parking. Pull down to try again.'
+                                      ? l10n.vehiclesParkingLoadFailed
                                       : _parkingNote!,
                                   style: PavioText.caption,
                                 ),
@@ -399,22 +402,27 @@ class _VehiclesScreenState extends State<VehiclesScreen> {
 }
 
 /// What a vehicle's parking reads as under its plate, or null when there is nothing to say.
-String? _parkingLine(VehicleParking? parking) {
+String? _parkingLine(VehicleParking? parking, AppLocalizations l10n) {
   if (parking == null) return null;
   final price = parking.price > 0
-      ? '${formatPaise(parking.price)} a month'
-      : 'free';
+      ? l10n.vehiclesPriceMonthly(formatPaise(parking.price))
+      : l10n.vehiclesPriceFree;
   final space = parking.spaceLabel == null
-      ? ''
-      : ' · space ${parking.spaceLabel}';
+      ? null
+      : l10n.vehiclesSpace(parking.spaceLabel!);
   return switch (parking.state) {
-    'active' => 'Parking$space · $price',
-    'scheduled' =>
-      'Parking from ${formatDisplayDate(parking.startsOn ?? '')}$space · $price',
-    'ending' =>
-      'Parking until ${formatDisplayDate(parking.endsOn ?? '')}$space',
-    'requested' => 'Parking requested · waiting for the hostel',
-    'declined' => 'Parking declined: ${parking.rejectReason ?? ''}',
+    'active' => [l10n.vehiclesParking, ?space, price].join(' · '),
+    'scheduled' => [
+      l10n.vehiclesParkingFrom(formatDisplayDate(parking.startsOn ?? '')),
+      ?space,
+      price,
+    ].join(' · '),
+    'ending' => [
+      l10n.vehiclesParkingUntil(formatDisplayDate(parking.endsOn ?? '')),
+      ?space,
+    ].join(' · '),
+    'requested' => l10n.vehiclesParkingRequested,
+    'declined' => l10n.vehiclesParkingDeclined(parking.rejectReason ?? ''),
     _ => null,
   };
 }
@@ -438,6 +446,7 @@ class _VehicleRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 14, 4, 14),
       child: Row(
@@ -472,12 +481,12 @@ class _VehicleRow extends StatelessWidget {
                 const SizedBox(height: 3),
                 Text(
                   [
-                    vehicleTypeLabel(vehicle.vehicleType),
+                    vehicleTypeLabel(l10n, vehicle.vehicleType),
                     if (vehicle.color != null) vehicle.color!,
                   ].join(' · '),
                   style: PavioText.caption,
                 ),
-                if (_parkingLine(parking) case final line?) ...[
+                if (_parkingLine(parking, l10n) case final line?) ...[
                   const SizedBox(height: 3),
                   Text(
                     line,
@@ -488,7 +497,7 @@ class _VehicleRow extends StatelessWidget {
                 ],
                 if (noSpace) ...[
                   const SizedBox(height: 3),
-                  Text('No parking space free', style: PavioText.caption),
+                  Text(l10n.vehiclesNoSpace, style: PavioText.caption),
                 ],
                 if (onRequest != null)
                   TextButton(
@@ -499,8 +508,10 @@ class _VehicleRow extends StatelessWidget {
                     ),
                     child: Text(
                       parking!.price > 0
-                          ? 'Request parking · ${formatPaise(parking!.price)} a month'
-                          : 'Request parking · free',
+                          ? l10n.vehiclesRequestParkingPaid(
+                              formatPaise(parking!.price),
+                            )
+                          : l10n.vehiclesRequestParkingFree,
                     ),
                   ),
               ],
@@ -530,8 +541,8 @@ class _VehicleRow extends StatelessWidget {
                       Flexible(
                         child: Text(
                           parking?.state == 'requested'
-                              ? 'Withdraw request…'
-                              : 'Stop parking…',
+                              ? l10n.vehiclesMenuWithdraw
+                              : l10n.vehiclesMenuStop,
                           style: PavioText.body.copyWith(
                             color: PavioColors.white,
                             fontSize: 15,
@@ -552,11 +563,13 @@ class _VehicleRow extends StatelessWidget {
                       color: PavioColors.negativeTintBorder,
                     ),
                     const SizedBox(width: PavioSpacing.s12),
-                    Text(
-                      'Delete…',
-                      style: PavioText.body.copyWith(
-                        color: PavioColors.negativeTintBorder,
-                        fontSize: 15,
+                    Flexible(
+                      child: Text(
+                        l10n.vehiclesMenuDelete,
+                        style: PavioText.body.copyWith(
+                          color: PavioColors.negativeTintBorder,
+                          fontSize: 15,
+                        ),
                       ),
                     ),
                   ],
@@ -635,11 +648,13 @@ class _AddVehicleDashedRow extends StatelessWidget {
               children: [
                 const Icon(Icons.add, size: 19, color: PavioColors.primary700),
                 const SizedBox(width: PavioSpacing.s8),
-                Text(
-                  'Add a vehicle',
-                  style: PavioText.body.copyWith(
-                    color: PavioColors.primary700,
-                    fontWeight: FontWeight.w600,
+                Flexible(
+                  child: Text(
+                    context.l10n.vehiclesAddRow,
+                    style: PavioText.body.copyWith(
+                      color: PavioColors.primary700,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ),
               ],
@@ -669,7 +684,9 @@ class _AddVehicleSheetState extends State<_AddVehicleSheet> {
   final _plateController = TextEditingController();
   final _colorController = TextEditingController();
   bool _submitting = false;
-  String? _error;
+
+  /// Put into words when drawn, so that it follows the language.
+  String Function(AppLocalizations)? _error;
 
   @override
   void dispose() {
@@ -680,7 +697,7 @@ class _AddVehicleSheetState extends State<_AddVehicleSheet> {
 
   Future<void> _submit() async {
     if (_plateController.text.trim().isEmpty) {
-      setState(() => _error = 'Enter a plate number');
+      setState(() => _error = (l10n) => l10n.vehiclesEnterPlate);
       return;
     }
     setState(() {
@@ -699,9 +716,9 @@ class _AddVehicleSheetState extends State<_AddVehicleSheet> {
       if (!mounted) return;
       Navigator.of(context).pop(true);
     } on ApiException catch (e) {
-      setState(() => _error = e.message);
+      setState(() => _error = (_) => e.message);
     } catch (_) {
-      setState(() => _error = 'Could not add — try again');
+      setState(() => _error = (l10n) => l10n.vehiclesAddFailed);
     } finally {
       if (mounted) setState(() => _submitting = false);
     }
@@ -709,6 +726,7 @@ class _AddVehicleSheetState extends State<_AddVehicleSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return Padding(
       padding: EdgeInsets.only(
         bottom: MediaQuery.of(context).viewInsets.bottom,
@@ -733,9 +751,9 @@ class _AddVehicleSheetState extends State<_AddVehicleSheet> {
                 color: PavioColors.line,
               ),
             ),
-            Text('Add vehicle', style: PavioText.h2),
+            Text(l10n.vehiclesAddTitle, style: PavioText.h2),
             const SizedBox(height: PavioSpacing.s16),
-            Text('Plate number', style: PavioText.label),
+            Text(l10n.vehiclesPlateNumber, style: PavioText.label),
             const SizedBox(height: PavioSpacing.s8),
             TextField(
               controller: _plateController,
@@ -743,30 +761,33 @@ class _AddVehicleSheetState extends State<_AddVehicleSheet> {
               textCapitalization: TextCapitalization.characters,
             ),
             const SizedBox(height: PavioSpacing.s16),
-            Text('Type', style: PavioText.label),
+            Text(l10n.vehiclesType, style: PavioText.label),
             const SizedBox(height: PavioSpacing.s8),
             DropdownButtonFormField<String>(
               initialValue: _vehicleType,
               items: [
                 for (final t in vehicleTypes)
-                  DropdownMenuItem(value: t, child: Text(vehicleTypeLabel(t))),
+                  DropdownMenuItem(
+                    value: t,
+                    child: Text(vehicleTypeLabel(l10n, t)),
+                  ),
               ],
               onChanged: (value) =>
                   setState(() => _vehicleType = value ?? _vehicleType),
             ),
             const SizedBox(height: PavioSpacing.s16),
-            Text('Color (optional)', style: PavioText.label),
+            Text(l10n.vehiclesColorOptional, style: PavioText.label),
             const SizedBox(height: PavioSpacing.s8),
             TextField(
               controller: _colorController,
               style: PavioText.body,
-              decoration: InputDecoration(errorText: _error),
+              decoration: InputDecoration(errorText: _error?.call(l10n)),
             ),
             const SizedBox(height: PavioSpacing.s24),
             PavioPrimaryButton(
-              label: 'Add',
+              label: l10n.vehiclesAdd,
               loading: _submitting,
-              loadingLabel: 'Adding…',
+              loadingLabel: l10n.vehiclesAdding,
               onPressed: _submit,
             ),
             const SizedBox(height: PavioSpacing.s8),
@@ -797,7 +818,10 @@ class _ErrorState extends StatelessWidget {
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: PavioSpacing.s16),
-            TextButton(onPressed: onRetry, child: const Text('Try again')),
+            TextButton(
+              onPressed: onRetry,
+              child: Text(context.l10n.homeTryAgain),
+            ),
           ],
         ),
       ),
