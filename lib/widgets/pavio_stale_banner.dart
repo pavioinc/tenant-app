@@ -17,8 +17,30 @@ class PavioStaleBanner extends StatelessWidget {
   final DateTime? lastSyncedAt;
   final VoidCallback onRetry;
 
+  static const _retryStyle = TextStyle(
+    fontFamily: 'Noto Sans',
+    fontFamilyFallback: pavioFontFallback,
+    fontSize: 13,
+    fontWeight: FontWeight.w700,
+  );
+
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final message = Text(
+      lastSyncedAt != null ? l10n.staleSince(formatSyncedAt(lastSyncedAt!)) : l10n.staleEarlier,
+      style: PavioText.bodySmall.copyWith(color: PavioColors.offlineTextOnTint),
+    );
+    final retry = TextButton(
+      onPressed: onRetry,
+      style: TextButton.styleFrom(
+        foregroundColor: PavioColors.offlineTextOnTint,
+        minimumSize: const Size(48, 32),
+        padding: const EdgeInsets.symmetric(horizontal: PavioSpacing.s8),
+        textStyle: _retryStyle,
+      ),
+      child: Text(l10n.commonRetry),
+    );
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(PavioSpacing.s12),
@@ -27,28 +49,34 @@ class PavioStaleBanner extends StatelessWidget {
         border: Border.all(color: PavioColors.offlineTintBorder),
         borderRadius: BorderRadius.circular(PavioRadius.card),
       ),
-      child: Row(
-        children: [
-          Expanded(
-            child: Text(
-              lastSyncedAt != null
-                  ? context.l10n.staleSince(formatSyncedAt(lastSyncedAt!))
-                  : context.l10n.staleEarlier,
-              style: PavioText.bodySmall.copyWith(color: PavioColors.offlineTextOnTint),
-            ),
-          ),
-          const SizedBox(width: PavioSpacing.s8),
-          TextButton(
-            onPressed: onRetry,
-            style: TextButton.styleFrom(
-              foregroundColor: PavioColors.offlineTextOnTint,
-              minimumSize: const Size(48, 32),
-              padding: const EdgeInsets.symmetric(horizontal: PavioSpacing.s8),
-              textStyle: const TextStyle(fontFamily: 'Noto Sans', fontFamilyFallback: pavioFontFallback, fontSize: 13, fontWeight: FontWeight.w700),
-            ),
-            child: Text(context.l10n.commonRetry),
-          ),
-        ],
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          // A short "Retry" sits beside the message. In a language where the word is long it goes
+          // underneath, or it would squeeze the message into a tall narrow column.
+          final word = TextPainter(
+            text: TextSpan(text: l10n.commonRetry, style: _retryStyle),
+            textDirection: TextDirection.ltr,
+            textScaler: MediaQuery.textScalerOf(context),
+          )..layout();
+          final beside = word.width <= constraints.maxWidth / 4;
+          word.dispose();
+          if (beside) {
+            return Row(
+              children: [
+                Expanded(child: message),
+                const SizedBox(width: PavioSpacing.s8),
+                retry,
+              ],
+            );
+          }
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              message,
+              Align(alignment: AlignmentDirectional.centerEnd, child: retry),
+            ],
+          );
+        },
       ),
     );
   }

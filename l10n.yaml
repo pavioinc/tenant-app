@@ -5,4 +5,3 @@ template-arb-file: app_en.arb
 output-localization-file: app_localizations.dart
 output-class: AppLocalizations
 output-dir: lib/l10n/gen
-untranslated-messages-file: build/untranslated_messages.json
