@@ -5,6 +5,7 @@ import '../../core/cached_fetch.dart';
 import '../../core/date_utils.dart';
 import '../../core/razorpay_checkout.dart';
 import '../../core/url_opener.dart';
+import '../../l10n/l10n.dart';
 import '../../theme/pavio_colors.dart';
 import '../../theme/pavio_spacing.dart';
 import '../../theme/pavio_text_styles.dart';
@@ -36,18 +37,50 @@ String _formatInr(int amountMinor) {
   return '₹$grouped,$lastThree';
 }
 
-String _invoiceCountLabel(int count) =>
-    '$count invoice${count == 1 ? '' : 's'}';
+/// The month names payment-service writes into a rent payment's title.
+const _serverMonths = [
+  'January',
+  'February',
+  'March',
+  'April',
+  'May',
+  'June',
+  'July',
+  'August',
+  'September',
+  'October',
+  'November',
+  'December',
+];
+
+/// payment-service words these titles itself; anything it words differently shows as sent.
+String _paymentTitle(AppLocalizations l10n, String title) {
+  if (title == 'Payment') return l10n.paymentsEntryPayment;
+  if (title == 'Deposit') return l10n.paymentsEntryDeposit;
+  const rentPrefix = 'Rent · ';
+  if (title.startsWith(rentPrefix)) {
+    final month = _serverMonths.indexOf(title.substring(rentPrefix.length));
+    if (month >= 0) return l10n.paymentsEntryRent(fullMonthName(month + 1));
+  }
+  return title;
+}
+
+/// How it was paid, as payment-service names it.
+String _methodLabel(AppLocalizations l10n, String method) => switch (method) {
+  'Online' => l10n.paymentsMethodOnline,
+  'Cash' => l10n.paymentsMethodCash,
+  'Bank transfer' => l10n.paymentsMethodBankTransfer,
+  _ => method,
+};
 
 /// "Paid 5 Aug 2026 · UPI" — the mock's own copy drops the year ("Paid 5 Aug"), but
 /// formatDisplayDate's with-year shape is what every other screen in the app already
 /// shows a renter, and forking a year-less date formatter for one subtitle would cost
 /// more in app-wide consistency than it'd gain in mock fidelity.
-String _paymentSubtitle(TenantTransaction transaction) {
-  final paidOn = 'Paid ${formatDisplayDate(transaction.date)}';
-  return transaction.subtitle != null
-      ? '$paidOn · ${transaction.subtitle}'
-      : paidOn;
+String _paymentSubtitle(AppLocalizations l10n, TenantTransaction transaction) {
+  final paidOn = l10n.paymentsPaidOn(formatDisplayDate(transaction.date));
+  final method = transaction.subtitle;
+  return method != null ? '$paidOn · ${_methodLabel(l10n, method)}' : paidOn;
 }
 
 /// Redesigned (doc option "1c") from a single bordered box stacking a summary, a CTA and
@@ -95,14 +128,15 @@ class _PaymentsScreenState extends State<PaymentsScreen> {
   List<PendingInvoice> _invoices = [];
   int _totalDue = 0;
   List<TenantTransaction> _transactions = [];
-  String? _transactionsError;
+  // The three errors are worded at build time, so they follow a change of language.
+  String Function(AppLocalizations)? _transactionsError;
   UnbilledCharges? _unbilled;
-  String? _unbilledError;
+  String Function(AppLocalizations)? _unbilledError;
   String? _payingInvoiceId;
   bool _loading = true;
   bool _stale = false;
   DateTime? _lastSyncedAt;
-  String? _error;
+  String Function(AppLocalizations)? _error;
 
   @override
   void initState() {
@@ -142,9 +176,9 @@ class _PaymentsScreenState extends State<PaymentsScreen> {
       });
       await Future.wait([_loadTransactions(), _loadUnbilled()]);
     } on ApiException catch (e) {
-      setState(() => _error = e.message);
+      setState(() => _error = (_) => e.message);
     } catch (_) {
-      setState(() => _error = 'Could not load your dues — try again');
+      setState(() => _error = (l10n) => l10n.paymentsLoadFailed);
     } finally {
       if (mounted) setState(() => _loading = false);
     }
@@ -170,7 +204,9 @@ class _PaymentsScreenState extends State<PaymentsScreen> {
       });
     } catch (_) {
       if (!mounted) return;
-      setState(() => _transactionsError = 'Could not load recent transactions');
+      setState(
+        () => _transactionsError = (l10n) => l10n.paymentsTransactionsFailed,
+      );
     }
   }
 
@@ -187,7 +223,7 @@ class _PaymentsScreenState extends State<PaymentsScreen> {
       if (!mounted) return;
       setState(() {
         _unbilled = null;
-        _unbilledError = 'Could not load charges since your last invoice';
+        _unbilledError = (l10n) => l10n.paymentsUnbilledFailed;
       });
     }
   }
@@ -231,9 +267,7 @@ class _PaymentsScreenState extends State<PaymentsScreen> {
       if (!mounted) return;
       if (order.keyId == null) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Payments are not configured yet — try again later'),
-          ),
+          SnackBar(content: Text(context.l10n.paymentsNotConfigured)),
         );
         setState(() => _payingInvoiceId = null);
         return;
@@ -246,16 +280,13 @@ class _PaymentsScreenState extends State<PaymentsScreen> {
           currency: invoice.currency,
         ),
         name: 'Pavio',
+        // Kept in English: Razorpay records it with the payment.
         description: 'Invoice payment',
         onSuccess: () {
           if (!mounted) return;
           setState(() => _payingInvoiceId = null);
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text(
-                'Payment submitted — pull to refresh in a moment to confirm',
-              ),
-            ),
+            SnackBar(content: Text(context.l10n.paymentsSubmitted)),
           );
         },
         onError: (message) {
@@ -275,9 +306,9 @@ class _PaymentsScreenState extends State<PaymentsScreen> {
     } catch (_) {
       if (!mounted) return;
       setState(() => _payingInvoiceId = null);
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Could not start payment — try again')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(context.l10n.paymentsStartFailed)));
     }
   }
 
@@ -292,17 +323,17 @@ class _PaymentsScreenState extends State<PaymentsScreen> {
         ),
       ),
       builder: (sheetContext) => SafeArea(
-        child: Padding(
+        child: SingleChildScrollView(
           padding: const EdgeInsets.all(PavioSpacing.s24),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('Invoices', style: PavioText.h3),
+              Text(sheetContext.l10n.paymentsInvoices, style: PavioText.h3),
               const SizedBox(height: PavioSpacing.s16),
               if (_invoices.isEmpty)
                 Text(
-                  'Nothing to pay right now',
+                  sheetContext.l10n.paymentsNothingRightNow,
                   style: PavioText.body.copyWith(color: PavioColors.ink500),
                 )
               else
@@ -323,7 +354,9 @@ class _PaymentsScreenState extends State<PaymentsScreen> {
                               ),
                               const SizedBox(height: PavioSpacing.s4),
                               Text(
-                                'Due ${formatDisplayDate(invoice.dueDate)}',
+                                sheetContext.l10n.paymentsDueDate(
+                                  formatDisplayDate(invoice.dueDate),
+                                ),
                                 style: PavioText.bodySmall.copyWith(
                                   color: PavioColors.ink500,
                                 ),
@@ -336,14 +369,23 @@ class _PaymentsScreenState extends State<PaymentsScreen> {
                                   Navigator.pop(sheetContext);
                                   _showDetail(invoice.invoiceId);
                                 },
-                                child: const Text('See details'),
+                                child: Text(
+                                  sheetContext.l10n.paymentsSeeDetails,
+                                ),
                               ),
                             ],
                           ),
                         ),
-                        SizedBox(
-                          width: 100,
+                        const SizedBox(width: PavioSpacing.s8),
+                        ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 160),
                           child: OutlinedButton(
+                            style: OutlinedButton.styleFrom(
+                              minimumSize: const Size(
+                                100,
+                                PavioSpacing.buttonHeightMobile,
+                              ),
+                            ),
                             onPressed: () {
                               Navigator.pop(sheetContext);
                               if (_stale) {
@@ -352,7 +394,12 @@ class _PaymentsScreenState extends State<PaymentsScreen> {
                                 _pay(invoice);
                               }
                             },
-                            child: Text(_stale ? 'Reconnect' : 'Pay'),
+                            child: Text(
+                              _stale
+                                  ? sheetContext.l10n.paymentsReconnect
+                                  : sheetContext.l10n.paymentsPay,
+                              textAlign: TextAlign.center,
+                            ),
                           ),
                         ),
                       ],
@@ -371,13 +418,14 @@ class _PaymentsScreenState extends State<PaymentsScreen> {
     final primaryInvoice = _invoices.isEmpty ? null : _invoices.first;
     final payments = _transactions.where((t) => t.type == 'payment').toList();
     final canPay = _totalDue > 0 && primaryInvoice != null;
+    final l10n = context.l10n;
     return Scaffold(
-      appBar: AppBar(title: const Text('Payments')),
+      appBar: AppBar(title: Text(l10n.paymentsTitle)),
       body: SafeArea(
         child: _loading
             ? const _PaymentsLoadingSkeleton()
             : _error != null
-            ? _ErrorState(message: _error!, onRetry: _load)
+            ? _ErrorState(message: _error!(l10n), onRetry: _load)
             : Column(
                 children: [
                   if (_stale)
@@ -416,7 +464,7 @@ class _PaymentsScreenState extends State<PaymentsScreen> {
                           if (_unbilledError != null) ...[
                             const SizedBox(height: PavioSpacing.s24),
                             Text(
-                              _unbilledError!,
+                              _unbilledError!(l10n),
                               style: PavioText.body.copyWith(
                                 color: PavioColors.ink500,
                               ),
@@ -424,7 +472,7 @@ class _PaymentsScreenState extends State<PaymentsScreen> {
                           ],
                           if (_unbilled?.charges.isNotEmpty ?? false) ...[
                             const SizedBox(height: PavioSpacing.s24),
-                            const PavioSectionLabel('Not yet billed'),
+                            PavioSectionLabel(l10n.paymentsNotYetBilled),
                             const SizedBox(height: PavioSpacing.s12),
                             _UnbilledCard(unbilled: _unbilled!),
                           ],
@@ -433,22 +481,22 @@ class _PaymentsScreenState extends State<PaymentsScreen> {
                             alignment: Alignment.centerLeft,
                             child: TextButton(
                               onPressed: _showAllInvoices,
-                              child: const Text('All invoices'),
+                              child: Text(l10n.paymentsAllInvoices),
                             ),
                           ),
                           const SizedBox(height: PavioSpacing.s12),
-                          const PavioSectionLabel('Recent payments'),
+                          PavioSectionLabel(l10n.paymentsRecent),
                           const SizedBox(height: PavioSpacing.s12),
                           if (_transactionsError != null)
                             Text(
-                              _transactionsError!,
+                              _transactionsError!(l10n),
                               style: PavioText.body.copyWith(
                                 color: PavioColors.ink500,
                               ),
                             )
                           else if (payments.isEmpty)
                             Text(
-                              'No recent activity',
+                              l10n.paymentsNoActivity,
                               style: PavioText.body.copyWith(
                                 color: PavioColors.ink500,
                               ),
@@ -484,8 +532,10 @@ class _PaymentsScreenState extends State<PaymentsScreen> {
                   if (canPay)
                     _PayBar(
                       label: _stale
-                          ? 'Reconnect'
-                          : 'Pay ${_formatInr(primaryInvoice.amount)}',
+                          ? l10n.paymentsReconnect
+                          : l10n.paymentsPayAmount(
+                              _formatInr(primaryInvoice.amount),
+                            ),
                       loading: _payingInvoiceId == primaryInvoice.invoiceId,
                       onPressed: _stale ? _load : () => _pay(primaryInvoice),
                     ),
@@ -559,7 +609,7 @@ class _RentDueHero extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Amount due',
+            context.l10n.paymentsAmountDue,
             style: PavioText.label.copyWith(color: PavioColors.gold800),
           ),
           const SizedBox(height: PavioSpacing.s8),
@@ -573,7 +623,7 @@ class _RentDueHero extends StatelessWidget {
           const SizedBox(height: PavioSpacing.s8),
           if (earliestDue != null)
             Text(
-              '${formatDueDate(earliestDue)} · ${_invoiceCountLabel(invoices.length)}',
+              '${formatDueDate(earliestDue)} · ${context.l10n.paymentsInvoiceCount(invoices.length)}',
               style: PavioText.bodySmall.copyWith(color: PavioColors.gold800),
             ),
         ],
@@ -606,10 +656,10 @@ class _NothingDueCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Nothing to Pay', style: PavioText.h3),
+                Text(context.l10n.paymentsNothingToPay, style: PavioText.h3),
                 const SizedBox(height: PavioSpacing.s4),
                 Text(
-                  "You're all caught up.",
+                  context.l10n.paymentsCaughtUp,
                   style: PavioText.body.copyWith(color: PavioColors.ink500),
                 ),
               ],
@@ -674,8 +724,10 @@ class _UnbilledCard extends StatelessWidget {
           Text(
             // A credit can outlive the stay, when there may be no next invoice.
             unbilled.total < 0
-                ? 'You are in credit by ${formatPaise(-unbilled.total)}.'
-                : 'Total ${formatPaise(unbilled.total)}. This goes on your next invoice.',
+                ? context.l10n.paymentsInCredit(formatPaise(-unbilled.total))
+                : context.l10n.paymentsUnbilledTotal(
+                    formatPaise(unbilled.total),
+                  ),
             style: PavioText.bodySmall.copyWith(color: PavioColors.ink500),
           ),
         ],
@@ -696,7 +748,8 @@ class _SeeInvoicesButton extends StatelessWidget {
       onTap: onTap,
       borderRadius: BorderRadius.circular(PavioRadius.button),
       child: Container(
-        height: 48,
+        constraints: const BoxConstraints(minHeight: 48),
+        padding: const EdgeInsets.symmetric(horizontal: PavioSpacing.s8),
         decoration: BoxDecoration(
           border: Border.all(color: PavioColors.primary700, width: 1.5),
           borderRadius: BorderRadius.circular(PavioRadius.button),
@@ -710,11 +763,14 @@ class _SeeInvoicesButton extends StatelessWidget {
               color: PavioColors.primary700,
             ),
             const SizedBox(width: PavioSpacing.s8),
-            Text(
-              'See the ${_invoiceCountLabel(count)}',
-              style: PavioText.body.copyWith(
-                color: PavioColors.primary700,
-                fontWeight: FontWeight.w600,
+            Flexible(
+              child: Text(
+                context.l10n.paymentsSeeInvoices(count),
+                textAlign: TextAlign.center,
+                style: PavioText.body.copyWith(
+                  color: PavioColors.primary700,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
             ),
           ],
@@ -753,11 +809,14 @@ class _PaymentRow extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  transaction.title,
+                  _paymentTitle(context.l10n, transaction.title),
                   style: PavioText.body.copyWith(fontWeight: FontWeight.w600),
                 ),
                 const SizedBox(height: 2),
-                Text(_paymentSubtitle(transaction), style: PavioText.caption),
+                Text(
+                  _paymentSubtitle(context.l10n, transaction),
+                  style: PavioText.caption,
+                ),
               ],
             ),
           ),
@@ -825,8 +884,10 @@ class _PayBar extends StatelessWidget {
                 )
               : Text(
                   label,
+                  textAlign: TextAlign.center,
                   style: const TextStyle(
                     fontFamily: 'Noto Sans',
+                    fontFamilyFallback: pavioFontFallback,
                     fontSize: 16,
                     fontWeight: FontWeight.w700,
                     color: PavioColors.goldTextOn,
@@ -858,7 +919,10 @@ class _ErrorState extends StatelessWidget {
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: PavioSpacing.s16),
-            TextButton(onPressed: onRetry, child: const Text('Try again')),
+            TextButton(
+              onPressed: onRetry,
+              child: Text(context.l10n.paymentsTryAgain),
+            ),
           ],
         ),
       ),

@@ -4,6 +4,7 @@ import '../../core/cache_store.dart';
 import '../../core/cached_fetch.dart';
 import '../../core/date_utils.dart';
 import '../../core/url_opener.dart';
+import '../../l10n/l10n.dart';
 import '../../theme/pavio_colors.dart';
 import '../../theme/pavio_elevation.dart';
 import '../../theme/pavio_spacing.dart';
@@ -17,17 +18,20 @@ import '../rental/agreement_sign_screen.dart';
 import '../rental/rental_repository.dart';
 import '../renewal/renewal_repository.dart';
 
-const _cycleLabels = {
-  'monthly': '/ month',
-  'weekly': '/ week',
-  'daily': '/ day',
-};
+String _cycleLabel(AppLocalizations l10n, String cycleType) =>
+    switch (cycleType) {
+      'monthly' => l10n.leasePerMonth,
+      'weekly' => l10n.leasePerWeek,
+      'daily' => l10n.leasePerDay,
+      _ => '',
+    };
 
 String _formatInr(int amountMinor) =>
     '₹${(amountMinor / 100).toStringAsFixed(0)}';
 
 const _factLabelStyle = TextStyle(
   fontFamily: 'Noto Sans',
+  fontFamilyFallback: pavioFontFallback,
   fontSize: 14,
   fontWeight: FontWeight.w500,
   color: PavioColors.ink500,
@@ -35,14 +39,16 @@ const _factLabelStyle = TextStyle(
 
 /// "$days left" for the hero's term countdown — under 45 days reads better as days than
 /// a rounded "1 month left" (which would round the same as an actual 45-day span).
-String _remainingLabel(int days) {
-  if (days <= 0) return 'Lease ended';
-  if (days < 45) return '$days day${days == 1 ? '' : 's'} left';
-  final months = (days / 30).round();
-  return '$months month${months == 1 ? '' : 's'} left';
+String _remainingLabel(AppLocalizations l10n, int days) {
+  if (days <= 0) return l10n.leaseEnded;
+  if (days < 45) return l10n.leaseDaysLeft(days);
+  return l10n.leaseMonthsLeft((days / 30).round());
 }
 
-({double progress, String remainingLabel})? _leaseTerm(Agreement agreement) {
+({double progress, String remainingLabel})? _leaseTerm(
+  AppLocalizations l10n,
+  Agreement agreement,
+) {
   final endDateRaw = agreement.endDate;
   if (endDateRaw == null) return null;
   final start = DateTime.tryParse(agreement.startDate);
@@ -54,20 +60,19 @@ String _remainingLabel(int days) {
   final elapsedDays = now.difference(start).inDays.clamp(0, totalDays);
   return (
     progress: elapsedDays / totalDays,
-    remainingLabel: _remainingLabel(end.difference(now).inDays),
+    remainingLabel: _remainingLabel(l10n, end.difference(now).inDays),
   );
 }
 
 /// "Your stay ends in February. …" — the mock's own copy names the month the agreement
 /// actually ends in, not a placeholder; month-to-month agreements (no end date) drop that
 /// clause rather than naming a month that doesn't exist.
-String _renewalIntro(Agreement? agreement) {
-  const tail = "Ask your manager to renew and they'll draw up a new agreement.";
+String _renewalIntro(AppLocalizations l10n, Agreement? agreement) {
   final endDateRaw = agreement?.endDate;
-  if (endDateRaw == null) return tail;
+  if (endDateRaw == null) return l10n.renewalIntro;
   final end = DateTime.tryParse(endDateRaw);
-  if (end == null) return tail;
-  return 'Your stay ends in ${fullMonthName(end.month)}. $tail';
+  if (end == null) return l10n.renewalIntro;
+  return l10n.renewalIntroEnds(fullMonthName(end.month));
 }
 
 /// Combines the former My rental + Renewal screens into one "Lease" tile (2026-08-18
@@ -115,7 +120,9 @@ class _LeaseScreenState extends State<LeaseScreen> {
   bool _openingAgreement = false;
   bool _stale = false;
   DateTime? _lastSyncedAt;
-  String? _error;
+
+  /// Worded at build time, so it follows a change of language.
+  String Function(AppLocalizations)? _error;
 
   bool get _hasPending => _requests.any((r) => r.status == 'pending');
 
@@ -168,9 +175,9 @@ class _LeaseScreenState extends State<LeaseScreen> {
             : syncTimes.reduce((a, b) => a.isBefore(b) ? a : b);
       });
     } on ApiException catch (e) {
-      setState(() => _error = e.message);
+      setState(() => _error = (_) => e.message);
     } catch (_) {
-      setState(() => _error = 'Could not load your lease details — try again');
+      setState(() => _error = (l10n) => l10n.leaseLoadFailedRetry);
     } finally {
       if (mounted) setState(() => _loading = false);
     }
@@ -209,9 +216,7 @@ class _LeaseScreenState extends State<LeaseScreen> {
     } catch (_) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Could not open the agreement — try again'),
-        ),
+        SnackBar(content: Text(context.l10n.leaseOpenAgreementFailed)),
       );
     } finally {
       if (mounted) setState(() => _openingAgreement = false);
@@ -241,26 +246,22 @@ class _LeaseScreenState extends State<LeaseScreen> {
           : '${_preferredEndDate!.year.toString().padLeft(4, '0')}-${_preferredEndDate!.month.toString().padLeft(2, '0')}-${_preferredEndDate!.day.toString().padLeft(2, '0')}';
       await _renewals.request(_token!, requestedEndDate: requestedEndDate);
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text(
-            'Renewal requested — your property manager has been notified',
-          ),
-        ),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(context.l10n.renewalRequested)));
       await _load();
     } on ApiException catch (e) {
       if (e.statusCode == 409) {
         if (!mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('A renewal request is already pending')),
+          SnackBar(content: Text(context.l10n.renewalAlreadyPending)),
         );
         await _load();
       } else {
-        setState(() => _error = e.message);
+        setState(() => _error = (_) => e.message);
       }
     } catch (_) {
-      setState(() => _error = 'Could not send the request — try again');
+      setState(() => _error = (l10n) => l10n.renewalSendFailed);
     } finally {
       if (mounted) setState(() => _requesting = false);
     }
@@ -269,14 +270,15 @@ class _LeaseScreenState extends State<LeaseScreen> {
   @override
   Widget build(BuildContext context) {
     final rental = _rental;
+    final l10n = context.l10n;
     return Scaffold(
-      appBar: AppBar(title: const Text('Lease')),
+      appBar: AppBar(title: Text(l10n.leaseTitle)),
       body: SafeArea(
         child: _loading
             ? const _LeaseLoadingSkeleton()
             : rental == null
             ? _ErrorState(
-                message: _error ?? 'Could not load your lease details',
+                message: _error?.call(l10n) ?? l10n.leaseLoadFailed,
                 onRetry: _load,
               )
             : Column(
@@ -305,7 +307,7 @@ class _LeaseScreenState extends State<LeaseScreen> {
                             onReviewAndSign: _reviewAndSign,
                           ),
                           const SizedBox(height: PavioSpacing.s24),
-                          const PavioSectionLabel('Your rental'),
+                          PavioSectionLabel(l10n.leaseYourRental),
                           const SizedBox(height: PavioSpacing.s12),
                           _RentalFactsCard(
                             rental: rental,
@@ -313,7 +315,7 @@ class _LeaseScreenState extends State<LeaseScreen> {
                             onReadAgreement: _openAgreement,
                           ),
                           const SizedBox(height: PavioSpacing.s24),
-                          const PavioSectionLabel('Renewal'),
+                          PavioSectionLabel(l10n.renewalTitle),
                           const SizedBox(height: PavioSpacing.s12),
                           if (_hasPending)
                             Container(
@@ -328,7 +330,7 @@ class _LeaseScreenState extends State<LeaseScreen> {
                                 ),
                               ),
                               child: Text(
-                                'A renewal request is pending — your property manager has been notified.',
+                                l10n.renewalPendingNotice,
                                 style: PavioText.body.copyWith(
                                   color: PavioColors.warningTextOnTint,
                                 ),
@@ -348,7 +350,7 @@ class _LeaseScreenState extends State<LeaseScreen> {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
-                                    _renewalIntro(rental.agreement),
+                                    _renewalIntro(l10n, rental.agreement),
                                     style: PavioText.body.copyWith(
                                       color: PavioColors.ink700,
                                     ),
@@ -363,10 +365,10 @@ class _LeaseScreenState extends State<LeaseScreen> {
                                   const SizedBox(height: PavioSpacing.s12),
                                   PavioPrimaryButton(
                                     label: _stale
-                                        ? 'Reconnect to request a renewal'
-                                        : 'Request renewal',
+                                        ? l10n.renewalReconnectToRequest
+                                        : l10n.renewalRequest,
                                     loading: _requesting,
-                                    loadingLabel: 'Sending…',
+                                    loadingLabel: l10n.renewalSending,
                                     // "Reconnect" actually retries the fetch, rather than being a
                                     // disabled label promising an action it can't perform — was
                                     // previously onPressed: null when stale.
@@ -378,7 +380,7 @@ class _LeaseScreenState extends State<LeaseScreen> {
                           if (_error != null) ...[
                             const SizedBox(height: PavioSpacing.s16),
                             Text(
-                              _error!,
+                              _error!(l10n),
                               style: PavioText.body.copyWith(
                                 color: PavioColors.negativeFg,
                               ),
@@ -386,7 +388,7 @@ class _LeaseScreenState extends State<LeaseScreen> {
                           ],
                           const SizedBox(height: PavioSpacing.s32),
                           Text(
-                            'Request history',
+                            l10n.renewalHistory,
                             style: PavioText.label.copyWith(
                               color: PavioColors.ink500,
                             ),
@@ -394,7 +396,7 @@ class _LeaseScreenState extends State<LeaseScreen> {
                           const SizedBox(height: PavioSpacing.s8),
                           if (_requests.isEmpty)
                             Text(
-                              'No renewal requests yet',
+                              l10n.renewalNone,
                               style: PavioText.body.copyWith(
                                 color: PavioColors.ink500,
                               ),
@@ -410,15 +412,22 @@ class _LeaseScreenState extends State<LeaseScreen> {
                                     Expanded(
                                       child: Text(
                                         r.requestedEndDate != null
-                                            ? 'Requested end date: ${formatDisplayDate(r.requestedEndDate!)}'
-                                            : 'Requested ${formatDisplayDate(r.createdAt)}',
+                                            ? l10n.renewalRequestedEndDate(
+                                                formatDisplayDate(
+                                                  r.requestedEndDate!,
+                                                ),
+                                              )
+                                            : l10n.renewalRequestedOn(
+                                                formatDisplayDate(r.createdAt),
+                                              ),
                                         style: PavioText.body,
                                       ),
                                     ),
+                                    const SizedBox(width: PavioSpacing.s8),
                                     Text(
                                       r.status == 'pending'
-                                          ? 'Pending'
-                                          : 'Acknowledged',
+                                          ? l10n.renewalStatusPending
+                                          : l10n.renewalStatusAcknowledged,
                                       style: PavioText.bodySmall.copyWith(
                                         color: r.status == 'pending'
                                             ? PavioColors.warningTextOnTint
@@ -539,12 +548,15 @@ class _LeaseHero extends StatelessWidget {
           borderRadius: BorderRadius.circular(PavioRadius.card),
         ),
         child: Text(
-          'No agreement on file yet',
+          context.l10n.leaseNoAgreement,
           style: PavioText.body.copyWith(color: PavioColors.ink500),
         ),
       );
     }
-    final term = agreement.status == 'signed' ? _leaseTerm(agreement) : null;
+    final l10n = context.l10n;
+    final term = agreement.status == 'signed'
+        ? _leaseTerm(l10n, agreement)
+        : null;
     return Container(
       padding: const EdgeInsets.all(PavioSpacing.s20),
       decoration: BoxDecoration(
@@ -559,21 +571,21 @@ class _LeaseHero extends StatelessWidget {
           Row(
             children: [
               _StatusPill(status: agreement.status),
-              const Spacer(),
-              if (term != null)
-                Text(
-                  term.remainingLabel,
-                  style: PavioText.bodySmall.copyWith(
-                    color: PavioColors.ink500,
-                  ),
-                )
-              else if (agreement.status == 'signed')
-                Text(
-                  'Since ${formatDisplayDate(agreement.startDate)}',
+              const SizedBox(width: PavioSpacing.s8),
+              Expanded(
+                child: Text(
+                  term?.remainingLabel ??
+                      (agreement.status == 'signed'
+                          ? l10n.leaseSince(
+                              formatDisplayDate(agreement.startDate),
+                            )
+                          : ''),
+                  textAlign: TextAlign.end,
                   style: PavioText.bodySmall.copyWith(
                     color: PavioColors.ink500,
                   ),
                 ),
+              ),
             ],
           ),
           if (term != null) ...[
@@ -595,13 +607,19 @@ class _LeaseHero extends StatelessWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(
-                  formatDisplayDate(agreement.startDate),
-                  style: PavioText.caption,
+                Flexible(
+                  child: Text(
+                    formatDisplayDate(agreement.startDate),
+                    style: PavioText.caption,
+                  ),
                 ),
-                Text(
-                  formatDisplayDate(agreement.endDate!),
-                  style: PavioText.caption,
+                const SizedBox(width: PavioSpacing.s8),
+                Flexible(
+                  child: Text(
+                    formatDisplayDate(agreement.endDate!),
+                    textAlign: TextAlign.end,
+                    style: PavioText.caption,
+                  ),
                 ),
               ],
             ),
@@ -609,7 +627,7 @@ class _LeaseHero extends StatelessWidget {
           if (agreement.status == 'draft') ...[
             const SizedBox(height: PavioSpacing.s16),
             PavioPrimaryButton(
-              label: 'Review & sign',
+              label: l10n.leaseReviewSign,
               onPressed: onReviewAndSign,
             ),
           ],
@@ -637,6 +655,7 @@ class _RentalFactsCard extends StatelessWidget {
     final agreement = rental.agreement;
     final allocation = rental.allocation;
     final showReadAgreement = agreement?.status == 'signed';
+    final l10n = context.l10n;
 
     return Container(
       decoration: BoxDecoration(
@@ -648,16 +667,14 @@ class _RentalFactsCard extends StatelessWidget {
       child: Column(
         children: [
           _FactRow(
-            label: 'Room & bed',
+            label: l10n.leaseRoomAndBed,
             value: bed != null
                 ? Text(
-                    'Room ${bed.roomName} · Bed ${bed.label}',
-                    style: PavioText.body.copyWith(
-                      fontWeight: FontWeight.w600,
-                    ),
+                    l10n.leaseRoomBedValue(bed.roomName, bed.label),
+                    style: PavioText.body.copyWith(fontWeight: FontWeight.w600),
                   )
                 : Text(
-                    'Not assigned to a bed yet',
+                    l10n.leaseNoBed,
                     style: PavioText.body.copyWith(color: PavioColors.ink500),
                   ),
           ),
@@ -667,7 +684,7 @@ class _RentalFactsCard extends StatelessWidget {
             color: PavioColors.line,
           ),
           _FactRow(
-            label: 'Rent',
+            label: l10n.leaseRent,
             // A Row of two Text widgets here overflowed by a fraction of a pixel
             // (Flutter sums each child's own rounded intrinsic width, which doesn't
             // always match the merged run one RichText/Text.rich lays out as a whole).
@@ -681,14 +698,14 @@ class _RentalFactsCard extends StatelessWidget {
                         ),
                         TextSpan(
                           text:
-                              ' ${_cycleLabels[billingProfile.cycleType] ?? ''}',
+                              ' ${_cycleLabel(l10n, billingProfile.cycleType)}',
                           style: _factLabelStyle,
                         ),
                       ],
                     ),
                   )
                 : Text(
-                    'No billing set up yet',
+                    l10n.leaseNoBilling,
                     style: PavioText.body.copyWith(color: PavioColors.ink500),
                   ),
           ),
@@ -698,7 +715,7 @@ class _RentalFactsCard extends StatelessWidget {
             color: PavioColors.line,
           ),
           _FactRow(
-            label: 'Deposit',
+            label: l10n.leaseDeposit,
             // The hero above already says "No agreement on file yet" when there's no
             // agreement — repeating that full sentence a second time here just to fill
             // this row would be noise, not information.
@@ -718,16 +735,14 @@ class _RentalFactsCard extends StatelessWidget {
             color: PavioColors.line,
           ),
           _FactRow(
-            label: 'Moved in',
+            label: l10n.leaseMovedIn,
             value: allocation != null
                 ? Text(
                     formatDisplayDate(allocation.checkInDate),
-                    style: PavioText.body.copyWith(
-                      fontWeight: FontWeight.w600,
-                    ),
+                    style: PavioText.body.copyWith(fontWeight: FontWeight.w600),
                   )
                 : Text(
-                    'Not checked in yet',
+                    l10n.leaseNotCheckedIn,
                     style: PavioText.body.copyWith(color: PavioColors.ink500),
                   ),
           ),
@@ -743,8 +758,8 @@ class _RentalFactsCard extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(
                   horizontal: PavioSpacing.s16,
                 ),
-                child: SizedBox(
-                  height: 52,
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(minHeight: 52),
                   child: Row(
                     children: [
                       Icon(
@@ -755,7 +770,9 @@ class _RentalFactsCard extends StatelessWidget {
                       const SizedBox(width: PavioSpacing.s12),
                       Expanded(
                         child: Text(
-                          openingAgreement ? 'Opening…' : 'Read the agreement',
+                          openingAgreement
+                              ? l10n.leaseOpening
+                              : l10n.leaseReadAgreement,
                           style: PavioText.body.copyWith(
                             color: PavioColors.primary700,
                             fontWeight: FontWeight.w600,
@@ -818,8 +835,9 @@ class _PreferredDateField extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final value = this.value;
+    final l10n = context.l10n;
     final label = value == null
-        ? 'Preferred end date'
+        ? l10n.renewalPreferredDate
         : formatDisplayDate(
             '${value.year.toString().padLeft(4, '0')}-${value.month.toString().padLeft(2, '0')}-${value.day.toString().padLeft(2, '0')}',
           );
@@ -827,7 +845,9 @@ class _PreferredDateField extends StatelessWidget {
       onTap: onTap,
       borderRadius: BorderRadius.circular(PavioRadius.button),
       child: Container(
-        height: PavioSpacing.buttonHeightMobile,
+        constraints: const BoxConstraints(
+          minHeight: PavioSpacing.buttonHeightMobile,
+        ),
         padding: const EdgeInsets.symmetric(horizontal: 14),
         decoration: BoxDecoration(
           border: Border.all(color: PavioColors.line, width: 1.5),
@@ -848,7 +868,7 @@ class _PreferredDateField extends StatelessWidget {
               ),
             ),
             Text(
-              value == null ? 'Optional' : 'Change',
+              value == null ? l10n.renewalDateOptional : l10n.renewalDateChange,
               style: _factLabelStyle.copyWith(color: PavioColors.primary700),
             ),
           ],
@@ -895,10 +915,12 @@ class _StatusPill extends StatelessWidget {
             Icon(Icons.check_circle, size: 14, color: text),
             const SizedBox(width: 5),
           ],
-          Text(
-            status[0].toUpperCase() + status.substring(1),
-            style: PavioText.badge.copyWith(color: text),
-          ),
+          Text(switch (status) {
+            'draft' => context.l10n.leaseStatusDraft,
+            'signed' => context.l10n.leaseStatusSigned,
+            'terminated' => context.l10n.leaseStatusTerminated,
+            _ => status[0].toUpperCase() + status.substring(1),
+          }, style: PavioText.badge.copyWith(color: text)),
         ],
       ),
     );
@@ -925,7 +947,10 @@ class _ErrorState extends StatelessWidget {
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: PavioSpacing.s16),
-            TextButton(onPressed: onRetry, child: const Text('Try again')),
+            TextButton(
+              onPressed: onRetry,
+              child: Text(context.l10n.leaseTryAgain),
+            ),
           ],
         ),
       ),

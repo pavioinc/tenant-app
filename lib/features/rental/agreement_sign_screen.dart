@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import '../../core/api_client.dart';
+import '../../l10n/l10n.dart';
 import '../../theme/pavio_colors.dart';
 import '../../theme/pavio_spacing.dart';
 import '../../theme/pavio_text_styles.dart';
@@ -33,7 +34,9 @@ class _AgreementSignScreenState extends State<AgreementSignScreen> {
   final _nameController = TextEditingController();
   bool _agreed = false;
   bool _submitting = false;
-  String? _error;
+
+  /// Worded at build time, so it follows a change of language.
+  String Function(AppLocalizations)? _error;
 
   @override
   void dispose() {
@@ -46,7 +49,7 @@ class _AgreementSignScreenState extends State<AgreementSignScreen> {
   Future<void> _submit() async {
     final session = await _auth.currentSession();
     if (session == null) {
-      setState(() => _error = 'Your session expired — please log in again');
+      setState(() => _error = (l10n) => l10n.leaseSessionExpired);
       return;
     }
     setState(() {
@@ -58,9 +61,9 @@ class _AgreementSignScreenState extends State<AgreementSignScreen> {
       if (!mounted) return;
       Navigator.of(context).pop(true);
     } on ApiException catch (e) {
-      setState(() => _error = e.message);
+      setState(() => _error = (_) => e.message);
     } catch (_) {
-      setState(() => _error = 'Could not sign the agreement — try again');
+      setState(() => _error = (l10n) => l10n.leaseSignFailed);
     } finally {
       if (mounted) setState(() => _submitting = false);
     }
@@ -69,34 +72,37 @@ class _AgreementSignScreenState extends State<AgreementSignScreen> {
   @override
   Widget build(BuildContext context) {
     final agreement = widget.agreement;
+    final l10n = context.l10n;
     final clauses = agreement.terms.split('\n').where((line) => line.trim().isNotEmpty).toList();
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Review & sign')),
+      appBar: AppBar(title: Text(l10n.leaseReviewSign)),
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(PavioSpacing.s24),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('Rental Agreement', style: PavioText.h2),
+              Text(l10n.leaseAgreementTitle, style: PavioText.h2),
               const SizedBox(height: PavioSpacing.s16),
-              Text('Monthly rent', style: PavioText.label.copyWith(color: PavioColors.ink500)),
+              Text(l10n.leaseMonthlyRent, style: PavioText.label.copyWith(color: PavioColors.ink500)),
               const SizedBox(height: PavioSpacing.s4),
               Text(_formatInr(agreement.monthlyRent), style: PavioText.h3),
               const SizedBox(height: PavioSpacing.s16),
-              Text('Security deposit', style: PavioText.label.copyWith(color: PavioColors.ink500)),
+              Text(l10n.leaseSecurityDeposit, style: PavioText.label.copyWith(color: PavioColors.ink500)),
               const SizedBox(height: PavioSpacing.s4),
               Text(_formatInr(agreement.securityDeposit), style: PavioText.h3),
               const SizedBox(height: PavioSpacing.s16),
-              Text('Term', style: PavioText.label.copyWith(color: PavioColors.ink500)),
+              Text(l10n.leaseTerm, style: PavioText.label.copyWith(color: PavioColors.ink500)),
               const SizedBox(height: PavioSpacing.s4),
               Text(
-                agreement.endDate != null ? '${agreement.startDate} to ${agreement.endDate}' : 'Since ${agreement.startDate}',
+                agreement.endDate != null
+                    ? l10n.leaseTermRange(agreement.startDate, agreement.endDate!)
+                    : l10n.leaseSince(agreement.startDate),
                 style: PavioText.body,
               ),
               const SizedBox(height: PavioSpacing.s24),
-              Text('Terms & Conditions', style: PavioText.label.copyWith(color: PavioColors.ink500)),
+              Text(l10n.leaseTermsAndConditions, style: PavioText.label.copyWith(color: PavioColors.ink500)),
               const SizedBox(height: PavioSpacing.s8),
               for (var i = 0; i < clauses.length; i++)
                 Padding(
@@ -104,12 +110,12 @@ class _AgreementSignScreenState extends State<AgreementSignScreen> {
                   child: Text('${i + 1}. ${clauses[i]}', style: PavioText.body),
                 ),
               const SizedBox(height: PavioSpacing.s24),
-              Text('Full legal name', style: PavioText.label),
+              Text(l10n.leaseFullName, style: PavioText.label),
               const SizedBox(height: PavioSpacing.s8),
               TextField(
                 controller: _nameController,
                 style: PavioText.body,
-                decoration: const InputDecoration(hintText: 'As it appears on your ID'),
+                decoration: InputDecoration(hintText: l10n.leaseFullNameHint),
                 onChanged: (_) => setState(() {}),
               ),
               const SizedBox(height: PavioSpacing.s16),
@@ -124,26 +130,26 @@ class _AgreementSignScreenState extends State<AgreementSignScreen> {
                   Expanded(
                     child: Padding(
                       padding: const EdgeInsets.only(top: PavioSpacing.s12),
-                      child: Text('I have read and agree to the terms of this Rental Agreement.', style: PavioText.body),
+                      child: Text(l10n.leaseAgreeConsent, style: PavioText.body),
                     ),
                   ),
                 ],
               ),
               const SizedBox(height: PavioSpacing.s8),
               Text(
-                'Typing your name above and submitting is a legally binding electronic signature under the Information Technology Act, 2000, Section 10A.',
+                l10n.leaseSignatureNotice,
                 style: PavioText.caption,
               ),
               const SizedBox(height: PavioSpacing.s24),
               PavioPrimaryButton(
-                label: 'Sign & Submit',
+                label: l10n.leaseSignSubmit,
                 loading: _submitting,
-                loadingLabel: 'Submitting…',
+                loadingLabel: l10n.leaseSubmitting,
                 onPressed: _canSubmit ? _submit : null,
               ),
               if (_error != null) ...[
                 const SizedBox(height: PavioSpacing.s16),
-                Text(_error!, style: PavioText.body.copyWith(color: PavioColors.negativeFg)),
+                Text(_error!(l10n), style: PavioText.body.copyWith(color: PavioColors.negativeFg)),
               ],
             ],
           ),
