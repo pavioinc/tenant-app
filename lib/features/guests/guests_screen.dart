@@ -1,8 +1,10 @@
 import 'package:material_ui/material_ui.dart';
+
 import '../../core/api_client.dart';
 import '../../core/cache_store.dart';
 import '../../core/cached_fetch.dart';
 import '../../core/date_utils.dart';
+import '../../l10n/l10n.dart';
 import '../../theme/pavio_colors.dart';
 import '../../theme/pavio_elevation.dart';
 import '../../theme/pavio_spacing.dart';
@@ -11,6 +13,7 @@ import '../../widgets/pavio_button.dart';
 import '../../widgets/pavio_empty_state.dart';
 import '../../widgets/pavio_skeleton.dart';
 import '../../widgets/pavio_stale_banner.dart';
+import '../amenities/slot_times.dart' show formatClock;
 import '../auth/auth_repository.dart';
 import 'guests_repository.dart';
 
@@ -19,36 +22,37 @@ import 'guests_repository.dart';
 String _formatTime(String isoDateTime) {
   final dt = DateTime.tryParse(isoDateTime)?.toLocal();
   if (dt == null) return isoDateTime;
-  final hour12 = dt.hour % 12 == 0 ? 12 : dt.hour % 12;
-  final minute = dt.minute.toString().padLeft(2, '0');
-  return '$hour12:$minute ${dt.hour < 12 ? 'AM' : 'PM'}';
+  return formatClock(dt);
 }
 
-(Color bg, Color fg, String label) _guestStatusVisual(ExpectedGuest guest) {
+(Color bg, Color fg, String label) _guestStatusVisual(
+  ExpectedGuest guest,
+  AppLocalizations l10n,
+) {
   return switch (guest.status) {
     'arrived' => (
       PavioColors.positiveTint,
       PavioColors.positiveTextOnTint,
       guest.arrivedAt != null
-          ? 'Inside since ${_formatTime(guest.arrivedAt!)}'
-          : 'Inside',
+          ? l10n.guestsInsideSince(_formatTime(guest.arrivedAt!))
+          : l10n.guestsInside,
     ),
     'departed' => (
       PavioColors.offlineTint,
       PavioColors.offlineTextOnTint,
       guest.departedAt != null
-          ? 'Departed ${_formatTime(guest.departedAt!)}'
-          : 'Departed',
+          ? l10n.guestsDepartedAt(_formatTime(guest.departedAt!))
+          : l10n.guestsDeparted,
     ),
     'denied' => (
       PavioColors.negativeTint,
       PavioColors.negativeTextOnTint,
-      'Denied entry',
+      l10n.guestsDenied,
     ),
     _ => (
       PavioColors.offlineTint,
       PavioColors.offlineTextOnTint,
-      'Not arrived yet',
+      l10n.guestsNotArrived,
     ),
   };
 }
@@ -101,7 +105,7 @@ class _GuestsScreenState extends State<GuestsScreen> {
   bool _loading = true;
   bool _stale = false;
   DateTime? _lastSyncedAt;
-  String? _error;
+  String Function(AppLocalizations)? _error;
 
   @override
   void initState() {
@@ -134,9 +138,9 @@ class _GuestsScreenState extends State<GuestsScreen> {
         _lastSyncedAt = result.lastSyncedAt;
       });
     } on ApiException catch (e) {
-      setState(() => _error = e.message);
+      setState(() => _error = (_) => e.message);
     } catch (_) {
-      setState(() => _error = 'Could not load your guests — try again');
+      setState(() => _error = (l10n) => l10n.guestsLoadFailed);
     } finally {
       if (mounted) setState(() => _loading = false);
     }
@@ -147,18 +151,16 @@ class _GuestsScreenState extends State<GuestsScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Remove guest?'),
-        content: Text(
-          '"${guest.name}" will be removed from your guest list. This can\'t be undone.',
-        ),
+        title: Text(context.l10n.guestsRemoveTitle),
+        content: Text(context.l10n.guestsRemoveBody(guest.name)),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('Cancel'),
+            child: Text(context.l10n.commonCancel),
           ),
           TextButton(
             onPressed: () => Navigator.of(context).pop(true),
-            child: const Text('Remove'),
+            child: Text(context.l10n.guestsRemove),
           ),
         ],
       ),
@@ -179,9 +181,9 @@ class _GuestsScreenState extends State<GuestsScreen> {
       _load();
     } catch (_) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Could not remove — try again')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(context.l10n.guestsRemoveFailed)));
     }
   }
 
@@ -198,13 +200,14 @@ class _GuestsScreenState extends State<GuestsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return Scaffold(
-      appBar: AppBar(title: const Text('Guests')),
+      appBar: AppBar(title: Text(l10n.guestsTitle)),
       body: SafeArea(
         child: _loading
             ? const PavioSkeletonList()
             : _error != null
-            ? _ErrorState(message: _error!, onRetry: _load)
+            ? _ErrorState(message: _error!(l10n), onRetry: _load)
             : Column(
                 children: [
                   if (_stale)
@@ -233,11 +236,10 @@ class _GuestsScreenState extends State<GuestsScreen> {
                                     ),
                                     child: PavioEmptyState(
                                       icon: Icons.person_add_alt,
-                                      title: 'Expecting someone?',
-                                      message:
-                                          "Add your visitor here and the front desk will know they're coming. Only you and your property manager can see this list.",
+                                      title: l10n.guestsEmptyTitle,
+                                      message: l10n.guestsEmptyMessage,
                                       actionIcon: Icons.add,
-                                      actionLabel: 'Add a guest',
+                                      actionLabel: l10n.guestsAddAGuest,
                                       onAction: _openAddSheet,
                                     ),
                                   ),
@@ -272,7 +274,10 @@ class _GuestCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final (badgeBg, badgeFg, statusLabel) = _guestStatusVisual(guest);
+    final (badgeBg, badgeFg, statusLabel) = _guestStatusVisual(
+      guest,
+      context.l10n,
+    );
     return Container(
       padding: const EdgeInsets.all(PavioSpacing.s16),
       decoration: BoxDecoration(
@@ -350,7 +355,7 @@ class _GuestCard extends StatelessWidget {
           if (guest.status == 'expected')
             IconButton(
               icon: Icon(Icons.delete_outline, color: PavioColors.negativeFg),
-              tooltip: 'Delete',
+              tooltip: context.l10n.guestsDelete,
               onPressed: onDelete,
             ),
         ],
@@ -384,7 +389,7 @@ class _AddGuestBar extends StatelessWidget {
         child: ElevatedButton.icon(
           onPressed: onPressed,
           icon: const Icon(Icons.add, size: 20),
-          label: const Text('Add a guest'),
+          label: Text(context.l10n.guestsAddAGuest),
         ),
       ),
     );
@@ -407,7 +412,7 @@ class _AddGuestSheetState extends State<_AddGuestSheet> {
   final _notesController = TextEditingController();
   DateTime? _visitDate;
   bool _submitting = false;
-  String? _error;
+  String Function(AppLocalizations)? _error;
 
   @override
   void dispose() {
@@ -430,11 +435,11 @@ class _AddGuestSheetState extends State<_AddGuestSheet> {
 
   Future<void> _submit() async {
     if (_nameController.text.trim().isEmpty) {
-      setState(() => _error = 'Enter a name');
+      setState(() => _error = (l10n) => l10n.guestsEnterName);
       return;
     }
     if (_visitDate == null) {
-      setState(() => _error = 'Pick a visit date');
+      setState(() => _error = (l10n) => l10n.guestsPickDate);
       return;
     }
     setState(() {
@@ -458,9 +463,9 @@ class _AddGuestSheetState extends State<_AddGuestSheet> {
       if (!mounted) return;
       Navigator.of(context).pop(true);
     } on ApiException catch (e) {
-      setState(() => _error = e.message);
+      setState(() => _error = (_) => e.message);
     } catch (_) {
-      setState(() => _error = 'Could not add — try again');
+      setState(() => _error = (l10n) => l10n.guestsAddFailed);
     } finally {
       if (mounted) setState(() => _submitting = false);
     }
@@ -468,6 +473,7 @@ class _AddGuestSheetState extends State<_AddGuestSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return Padding(
       padding: EdgeInsets.only(
         bottom: MediaQuery.of(context).viewInsets.bottom,
@@ -492,13 +498,13 @@ class _AddGuestSheetState extends State<_AddGuestSheet> {
                 color: PavioColors.line,
               ),
             ),
-            Text('Add guest', style: PavioText.h2),
+            Text(l10n.guestsAddTitle, style: PavioText.h2),
             const SizedBox(height: PavioSpacing.s16),
-            Text('Name', style: PavioText.label),
+            Text(l10n.guestsName, style: PavioText.label),
             const SizedBox(height: PavioSpacing.s8),
             TextField(controller: _nameController, style: PavioText.body),
             const SizedBox(height: PavioSpacing.s16),
-            Text('Phone (optional)', style: PavioText.label),
+            Text(l10n.guestsPhoneOptional, style: PavioText.label),
             const SizedBox(height: PavioSpacing.s8),
             TextField(
               controller: _phoneController,
@@ -510,24 +516,31 @@ class _AddGuestSheetState extends State<_AddGuestSheet> {
               onPressed: _submitting ? null : _pickVisitDate,
               child: Text(
                 _visitDate == null
-                    ? 'Pick a visit date'
-                    : 'Visit date: ${formatDisplayDate('${_visitDate!.year}-${_visitDate!.month.toString().padLeft(2, '0')}-${_visitDate!.day.toString().padLeft(2, '0')}')}',
+                    ? l10n.guestsPickDate
+                    : l10n.guestsVisitDate(
+                        formatDisplayDate(
+                          '${_visitDate!.year}-${_visitDate!.month.toString().padLeft(2, '0')}-${_visitDate!.day.toString().padLeft(2, '0')}',
+                        ),
+                      ),
               ),
             ),
             const SizedBox(height: PavioSpacing.s8),
-            Text('Notes (optional)', style: PavioText.label),
+            Text(l10n.guestsNotesOptional, style: PavioText.label),
             const SizedBox(height: PavioSpacing.s8),
             TextField(
               controller: _notesController,
               maxLines: 2,
               style: PavioText.body,
-              decoration: InputDecoration(errorText: _error),
+              decoration: InputDecoration(
+                errorText: _error?.call(l10n),
+                errorMaxLines: 3,
+              ),
             ),
             const SizedBox(height: PavioSpacing.s24),
             PavioPrimaryButton(
-              label: 'Add',
+              label: l10n.guestsAdd,
               loading: _submitting,
-              loadingLabel: 'Adding…',
+              loadingLabel: l10n.guestsAdding,
               onPressed: _submit,
             ),
             const SizedBox(height: PavioSpacing.s8),
@@ -558,7 +571,10 @@ class _ErrorState extends StatelessWidget {
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: PavioSpacing.s16),
-            TextButton(onPressed: onRetry, child: const Text('Try again')),
+            TextButton(
+              onPressed: onRetry,
+              child: Text(context.l10n.guestsTryAgain),
+            ),
           ],
         ),
       ),

@@ -1115,6 +1115,97 @@ class AppLocalizationsTe extends AppLocalizations {
   }
 
   @override
+  String get guestsAdd => 'చేర్చండి';
+
+  @override
+  String get guestsAddAGuest => 'అతిథిని చేర్చండి';
+
+  @override
+  String get guestsAddFailed => 'చేర్చలేకపోయాం — మళ్లీ ప్రయత్నించండి';
+
+  @override
+  String get guestsAddTitle => 'అతిథిని చేర్చండి';
+
+  @override
+  String get guestsAdding => 'జోడిస్తోంది…';
+
+  @override
+  String get guestsDelete => 'తొలగించండి';
+
+  @override
+  String get guestsDenied => 'ప్రవేశం నిరాకరించబడింది';
+
+  @override
+  String get guestsDeparted => 'వెళ్లిపోయారు';
+
+  @override
+  String guestsDepartedAt(String time) {
+    return 'వెళ్లిపోయారు: $time';
+  }
+
+  @override
+  String get guestsEmptyMessage =>
+      'మీ సందర్శకుడిని ఇక్కడ చేర్చండి, వారు వస్తున్నారని ఫ్రంట్ డెస్క్‌కు తెలుస్తుంది. ఈ జాబితాను మీరు, మీ ప్రాపర్టీ మేనేజర్ మాత్రమే చూడగలరు.';
+
+  @override
+  String get guestsEmptyTitle => 'ఎవరైనా వస్తున్నారా?';
+
+  @override
+  String get guestsEnterName => 'పేరు నమోదు చేయండి';
+
+  @override
+  String get guestsInside => 'లోపల';
+
+  @override
+  String guestsInsideSince(String time) {
+    return '$time నుండి లోపల';
+  }
+
+  @override
+  String get guestsLoadFailed =>
+      'మీ అతిథుల జాబితా లోడ్ కాలేదు — మళ్లీ ప్రయత్నించండి';
+
+  @override
+  String get guestsName => 'పేరు';
+
+  @override
+  String get guestsNotArrived => 'ఇంకా రాలేదు';
+
+  @override
+  String get guestsNotesOptional => 'గమనికలు (ఐచ్ఛికం)';
+
+  @override
+  String get guestsPhoneOptional => 'ఫోన్ (ఐచ్ఛికం)';
+
+  @override
+  String get guestsPickDate => 'సందర్శన తేదీని ఎంచుకోండి';
+
+  @override
+  String get guestsRemove => 'తొలగించండి';
+
+  @override
+  String guestsRemoveBody(String name) {
+    return '\"$name\" మీ అతిథుల జాబితా నుండి తొలగించబడతారు. దీన్ని వెనక్కి తీసుకోలేరు.';
+  }
+
+  @override
+  String get guestsRemoveFailed => 'తొలగించలేకపోయాం — మళ్లీ ప్రయత్నించండి';
+
+  @override
+  String get guestsRemoveTitle => 'అతిథిని తొలగించాలా?';
+
+  @override
+  String get guestsTitle => 'అతిథులు';
+
+  @override
+  String get guestsTryAgain => 'మళ్లీ ప్రయత్నించండి';
+
+  @override
+  String guestsVisitDate(String date) {
+    return 'సందర్శన తేదీ: $date';
+  }
+
+  @override
   String get homeAccount => 'ఖాతా';
 
   @override

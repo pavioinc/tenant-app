@@ -1114,6 +1114,97 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
+  String get guestsAdd => 'जोड़ें';
+
+  @override
+  String get guestsAddAGuest => 'मेहमान जोड़ें';
+
+  @override
+  String get guestsAddFailed => 'जोड़ा नहीं जा सका — फिर कोशिश करें';
+
+  @override
+  String get guestsAddTitle => 'मेहमान जोड़ें';
+
+  @override
+  String get guestsAdding => 'जोड़ा जा रहा है…';
+
+  @override
+  String get guestsDelete => 'हटाएँ';
+
+  @override
+  String get guestsDenied => 'प्रवेश से मना किया गया';
+
+  @override
+  String get guestsDeparted => 'चले गए';
+
+  @override
+  String guestsDepartedAt(String time) {
+    return 'चले गए: $time';
+  }
+
+  @override
+  String get guestsEmptyMessage =>
+      'अपने आगंतुक को यहाँ जोड़ें, ताकि फ्रंट डेस्क को पता रहे कि वे आने वाले हैं। यह सूची सिर्फ़ आप और आपके प्रॉपर्टी मैनेजर देख सकते हैं।';
+
+  @override
+  String get guestsEmptyTitle => 'कोई आने वाला है?';
+
+  @override
+  String get guestsEnterName => 'नाम डालें';
+
+  @override
+  String get guestsInside => 'अंदर';
+
+  @override
+  String guestsInsideSince(String time) {
+    return '$time से अंदर';
+  }
+
+  @override
+  String get guestsLoadFailed =>
+      'आपके मेहमानों की सूची लोड नहीं हो सकी — फिर कोशिश करें';
+
+  @override
+  String get guestsName => 'नाम';
+
+  @override
+  String get guestsNotArrived => 'अभी नहीं आए';
+
+  @override
+  String get guestsNotesOptional => 'टिप्पणियाँ (वैकल्पिक)';
+
+  @override
+  String get guestsPhoneOptional => 'फ़ोन (वैकल्पिक)';
+
+  @override
+  String get guestsPickDate => 'आने की तारीख चुनें';
+
+  @override
+  String get guestsRemove => 'हटाएँ';
+
+  @override
+  String guestsRemoveBody(String name) {
+    return '\"$name\" को आपकी मेहमान सूची से हटा दिया जाएगा। इसे वापस नहीं लाया जा सकता।';
+  }
+
+  @override
+  String get guestsRemoveFailed => 'हटाया नहीं जा सका — फिर कोशिश करें';
+
+  @override
+  String get guestsRemoveTitle => 'मेहमान को हटाएँ?';
+
+  @override
+  String get guestsTitle => 'मेहमान';
+
+  @override
+  String get guestsTryAgain => 'फिर कोशिश करें';
+
+  @override
+  String guestsVisitDate(String date) {
+    return 'आने की तारीख: $date';
+  }
+
+  @override
   String get homeAccount => 'खाता';
 
   @override
