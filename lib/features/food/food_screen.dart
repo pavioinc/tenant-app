@@ -233,9 +233,11 @@ class _FoodScreenState extends State<FoodScreen> {
                 ? null
                 : (context, child) => Theme(
                     data: Theme.of(context).copyWith(
-                      datePickerTheme: Theme.of(context).datePickerTheme.copyWith(
-                        rangePickerHeaderHeadlineStyle: PavioText.sectionTitle,
-                      ),
+                      datePickerTheme: Theme.of(context).datePickerTheme
+                          .copyWith(
+                            rangePickerHeaderHeadlineStyle:
+                                PavioText.sectionTitle,
+                          ),
                     ),
                     child: child!,
                   ),
@@ -254,20 +256,29 @@ class _FoodScreenState extends State<FoodScreen> {
   Future<DateTimeRange?> _pickDayByDay(DateTime first, DateTime last) async {
     final l10n = context.l10n;
     // No initialDate. The calendar opens on the month nearest today that has days to pick.
-    Future<DateTime?> pick(DateTime from, String help, [String? confirm]) => showDatePicker(
-      context: context,
-      firstDate: from,
-      lastDate: last,
-      currentDate: widget.clock(),
-      // Typing a date has labels of its own that do not fit either.
-      initialEntryMode: DatePickerEntryMode.calendarOnly,
-      helpText: help,
-      confirmText: confirm,
-    );
+    Future<DateTime?> pick(DateTime from, String help, [String? confirm]) =>
+        showDatePicker(
+          context: context,
+          firstDate: from,
+          lastDate: last,
+          currentDate: widget.clock(),
+          // Typing a date has labels of its own that do not fit either.
+          initialEntryMode: DatePickerEntryMode.calendarOnly,
+          helpText: help,
+          confirmText: confirm,
+        );
     final start = await pick(first, l10n.foodFirstDayAway);
-    if (start == null || !mounted) return null;
-    final end = await pick(start, l10n.foodLastDayAway, l10n.foodPause);
-    return end == null ? null : DateTimeRange(start: start, end: end);
+    if (!mounted) return null;
+    final end = start == null
+        ? null
+        : await pick(start, l10n.foodLastDayAway, l10n.foodPause);
+    if (!mounted) return null;
+    if (start == null || end == null) {
+      // A closed picker looks the same as a finished one, so say that nothing happened.
+      _say(l10n.foodNotPaused);
+      return null;
+    }
+    return DateTimeRange(start: start, end: end);
   }
 
   Future<void> _endPause(Pause pause) => _change(

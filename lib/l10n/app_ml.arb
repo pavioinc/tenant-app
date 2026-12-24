@@ -236,6 +236,7 @@
   "foodAwayDays": "നിങ്ങൾ ഇല്ലാത്ത ദിവസങ്ങൾ",
   "foodFirstDayAway": "ഇല്ലാത്ത ആദ്യ ദിവസം",
   "foodLastDayAway": "ഇല്ലാത്ത അവസാന ദിവസം",
+  "foodNotPaused": "ഭക്ഷണം നിർത്തിവെച്ചിട്ടില്ല",
   "foodCancelItemTitle": "{item} റദ്ദാക്കണോ?",
   "foodCancelOrder": "ഓർഡർ റദ്ദാക്കുക",
   "foodCancelPause": "ഇടവേള റദ്ദാക്കുക",

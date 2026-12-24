@@ -841,6 +841,9 @@ class AppLocalizationsHi extends AppLocalizations {
   String get foodLastDayAway => 'बाहर रहने का आखिरी दिन';
 
   @override
+  String get foodNotPaused => 'खाना रोका नहीं गया';
+
+  @override
   String foodCancelItemTitle(String item) {
     return '$item रद्द करें?';
   }

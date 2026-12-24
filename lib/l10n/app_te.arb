@@ -236,6 +236,7 @@
   "foodAwayDays": "మీరు లేని రోజులు",
   "foodFirstDayAway": "మీరు లేని మొదటి రోజు",
   "foodLastDayAway": "మీరు లేని చివరి రోజు",
+  "foodNotPaused": "భోజనం నిలిపివేయలేదు",
   "foodCancelItemTitle": "{item} రద్దు చేయాలా?",
   "foodCancelOrder": "ఆర్డర్ రద్దు చేయండి",
   "foodCancelPause": "విరామం రద్దు చేయండి",

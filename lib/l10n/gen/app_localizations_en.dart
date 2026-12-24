@@ -840,6 +840,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get foodLastDayAway => 'Last day away';
 
   @override
+  String get foodNotPaused => 'Meals are not paused';
+
+  @override
   String foodCancelItemTitle(String item) {
     return 'Cancel $item?';
   }

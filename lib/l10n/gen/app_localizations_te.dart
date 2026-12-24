@@ -841,6 +841,9 @@ class AppLocalizationsTe extends AppLocalizations {
   String get foodLastDayAway => 'మీరు లేని చివరి రోజు';
 
   @override
+  String get foodNotPaused => 'భోజనం నిలిపివేయలేదు';
+
+  @override
   String foodCancelItemTitle(String item) {
     return '$item రద్దు చేయాలా?';
   }

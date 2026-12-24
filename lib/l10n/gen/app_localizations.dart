@@ -1517,6 +1517,12 @@ abstract class AppLocalizations {
   /// **'Last day away'**
   String get foodLastDayAway;
 
+  /// No description provided for @foodNotPaused.
+  ///
+  /// In en, this message translates to:
+  /// **'Meals are not paused'**
+  String get foodNotPaused;
+
   /// No description provided for @foodCancelItemTitle.
   ///
   /// In en, this message translates to:

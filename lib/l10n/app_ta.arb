@@ -236,6 +236,7 @@
   "foodAwayDays": "நீங்கள் வெளியில் இருக்கும் நாட்கள்",
   "foodFirstDayAway": "வெளியில் முதல் நாள்",
   "foodLastDayAway": "வெளியில் கடைசி நாள்",
+  "foodNotPaused": "உணவு நிறுத்தப்படவில்லை",
   "foodCancelItemTitle": "{item} ரத்துசெய்யவா?",
   "foodCancelOrder": "ஆர்டரை ரத்துசெய்",
   "foodCancelPause": "நிறுத்தத்தை ரத்துசெய்",

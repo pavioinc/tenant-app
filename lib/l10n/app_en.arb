@@ -627,6 +627,7 @@
   "foodAwayDays": "Days you will be away",
   "foodFirstDayAway": "First day away",
   "foodLastDayAway": "Last day away",
+  "foodNotPaused": "Meals are not paused",
   "foodCancelItemTitle": "Cancel {item}?",
   "@foodCancelItemTitle": {
     "placeholders": {

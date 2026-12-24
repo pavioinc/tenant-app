@@ -614,30 +614,34 @@ void main() {
       }
 
       String cancel() => MaterialLocalizations.of(tester.element(find.byType(Dialog))).cancelButtonLabel;
+      void toldNothingHappened() {
+        nothing();
+        expect(find.text(l10n.foodNotPaused), findsOneWidget);
+      }
 
       // OK with nothing tapped.
       await open();
       await press(tester, find.text(_ok(tester)));
-      nothing();
+      toldNothingHappened();
 
       // The first day chosen, then OK with no last day tapped.
       await open();
       await press(tester, find.text('20').first);
       await press(tester, find.text(_ok(tester)));
       await press(tester, find.text(l10n.foodPause));
-      nothing();
+      toldNothingHappened();
 
       // Cancelled at either step, even with a day tapped.
       await open();
       await press(tester, find.text('20').first);
       await press(tester, find.text(cancel()));
-      nothing();
+      toldNothingHappened();
       await open();
       await press(tester, find.text('20').first);
       await press(tester, find.text(_ok(tester)));
       await press(tester, find.text('22').first);
       await press(tester, find.text(cancel()));
-      nothing();
+      toldNothingHappened();
     });
 
     if (dayByDay) {
