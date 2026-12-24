@@ -192,6 +192,8 @@ class _GuestsScreenState extends State<GuestsScreen> {
     final added = await showModalBottomSheet<bool>(
       context: context,
       isScrollControlled: true,
+      // With the keyboard open the sheet takes the whole height; keep it below the status bar.
+      useSafeArea: true,
       backgroundColor: Colors.transparent,
       builder: (_) => _AddGuestSheet(token: _token!, guestsRepository: _guests),
     );
@@ -479,72 +481,71 @@ class _AddGuestSheetState extends State<_AddGuestSheet> {
         bottom: MediaQuery.of(context).viewInsets.bottom,
       ),
       child: Container(
-        padding: const EdgeInsets.all(PavioSpacing.s24),
         decoration: const BoxDecoration(
           color: PavioColors.white,
           borderRadius: BorderRadius.vertical(
             top: Radius.circular(PavioRadius.bottomSheetTop),
           ),
         ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Center(
-              child: Container(
-                width: 40,
-                height: 4,
-                margin: const EdgeInsets.only(bottom: PavioSpacing.s16),
-                color: PavioColors.line,
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(PavioSpacing.s24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Center(
+                child: Container(
+                  width: 40,
+                  height: 4,
+                  margin: const EdgeInsets.only(bottom: PavioSpacing.s16),
+                  color: PavioColors.line,
+                ),
               ),
-            ),
-            Text(l10n.guestsAddTitle, style: PavioText.h2),
-            const SizedBox(height: PavioSpacing.s16),
-            Text(l10n.guestsName, style: PavioText.label),
-            const SizedBox(height: PavioSpacing.s8),
-            TextField(controller: _nameController, style: PavioText.body),
-            const SizedBox(height: PavioSpacing.s16),
-            Text(l10n.guestsPhoneOptional, style: PavioText.label),
-            const SizedBox(height: PavioSpacing.s8),
-            TextField(
-              controller: _phoneController,
-              keyboardType: TextInputType.phone,
-              style: PavioText.body,
-            ),
-            const SizedBox(height: PavioSpacing.s16),
-            TextButton(
-              onPressed: _submitting ? null : _pickVisitDate,
-              child: Text(
-                _visitDate == null
-                    ? l10n.guestsPickDate
-                    : l10n.guestsVisitDate(
-                        formatDisplayDate(
-                          '${_visitDate!.year}-${_visitDate!.month.toString().padLeft(2, '0')}-${_visitDate!.day.toString().padLeft(2, '0')}',
+              Text(l10n.guestsAddTitle, style: PavioText.h2),
+              const SizedBox(height: PavioSpacing.s16),
+              Text(l10n.guestsName, style: PavioText.label),
+              const SizedBox(height: PavioSpacing.s8),
+              TextField(controller: _nameController, style: PavioText.body),
+              const SizedBox(height: PavioSpacing.s16),
+              Text(l10n.guestsPhoneOptional, style: PavioText.label),
+              const SizedBox(height: PavioSpacing.s8),
+              TextField(
+                controller: _phoneController,
+                keyboardType: TextInputType.phone,
+                style: PavioText.body,
+              ),
+              const SizedBox(height: PavioSpacing.s16),
+              TextButton(
+                onPressed: _submitting ? null : _pickVisitDate,
+                child: Text(
+                  _visitDate == null
+                      ? l10n.guestsPickDate
+                      : l10n.guestsVisitDate(
+                          formatDisplayDate(
+                            '${_visitDate!.year}-${_visitDate!.month.toString().padLeft(2, '0')}-${_visitDate!.day.toString().padLeft(2, '0')}',
+                          ),
                         ),
-                      ),
+                ),
               ),
-            ),
-            const SizedBox(height: PavioSpacing.s8),
-            Text(l10n.guestsNotesOptional, style: PavioText.label),
-            const SizedBox(height: PavioSpacing.s8),
-            TextField(
-              controller: _notesController,
-              maxLines: 2,
-              style: PavioText.body,
-              decoration: InputDecoration(
-                errorText: _error?.call(l10n),
-                errorMaxLines: 3,
+              const SizedBox(height: PavioSpacing.s8),
+              Text(l10n.guestsNotesOptional, style: PavioText.label),
+              const SizedBox(height: PavioSpacing.s8),
+              TextField(
+                controller: _notesController,
+                maxLines: 2,
+                style: PavioText.body,
+                decoration: InputDecoration(errorText: _error?.call(l10n)),
               ),
-            ),
-            const SizedBox(height: PavioSpacing.s24),
-            PavioPrimaryButton(
-              label: l10n.guestsAdd,
-              loading: _submitting,
-              loadingLabel: l10n.guestsAdding,
-              onPressed: _submit,
-            ),
-            const SizedBox(height: PavioSpacing.s8),
-          ],
+              const SizedBox(height: PavioSpacing.s24),
+              PavioPrimaryButton(
+                label: l10n.guestsAdd,
+                loading: _submitting,
+                loadingLabel: l10n.guestsAdding,
+                onPressed: _submit,
+              ),
+              const SizedBox(height: PavioSpacing.s8),
+            ],
+          ),
         ),
       ),
     );

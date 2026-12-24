@@ -1115,22 +1115,22 @@ class AppLocalizationsTe extends AppLocalizations {
   }
 
   @override
-  String get guestsAdd => 'చేర్చండి';
+  String get guestsAdd => 'జోడించండి';
 
   @override
-  String get guestsAddAGuest => 'అతిథిని చేర్చండి';
+  String get guestsAddAGuest => 'అతిథిని జోడించండి';
 
   @override
-  String get guestsAddFailed => 'చేర్చలేకపోయాం — మళ్లీ ప్రయత్నించండి';
+  String get guestsAddFailed => 'జోడించలేకపోయాం — మళ్లీ ప్రయత్నించండి';
 
   @override
-  String get guestsAddTitle => 'అతిథిని చేర్చండి';
+  String get guestsAddTitle => 'అతిథిని జోడించండి';
 
   @override
   String get guestsAdding => 'జోడిస్తోంది…';
 
   @override
-  String get guestsDelete => 'తొలగించండి';
+  String get guestsDelete => 'తీసివేయండి';
 
   @override
   String get guestsDenied => 'ప్రవేశం నిరాకరించబడింది';
@@ -1140,12 +1140,12 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String guestsDepartedAt(String time) {
-    return 'వెళ్లిపోయారు: $time';
+    return 'వెళ్లిన సమయం: $time';
   }
 
   @override
   String get guestsEmptyMessage =>
-      'మీ సందర్శకుడిని ఇక్కడ చేర్చండి, వారు వస్తున్నారని ఫ్రంట్ డెస్క్‌కు తెలుస్తుంది. ఈ జాబితాను మీరు, మీ ప్రాపర్టీ మేనేజర్ మాత్రమే చూడగలరు.';
+      'మీ సందర్శకుడిని ఇక్కడ జోడించండి, వారు వస్తున్నారని ఫ్రంట్ డెస్క్‌కు తెలుస్తుంది. ఈ జాబితాను మీరు, మీ ప్రాపర్టీ మేనేజర్ మాత్రమే చూడగలరు.';
 
   @override
   String get guestsEmptyTitle => 'ఎవరైనా వస్తున్నారా?';
@@ -1158,7 +1158,7 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String guestsInsideSince(String time) {
-    return '$time నుండి లోపల';
+    return '$time నుంచి లోపల';
   }
 
   @override
@@ -1181,18 +1181,18 @@ class AppLocalizationsTe extends AppLocalizations {
   String get guestsPickDate => 'సందర్శన తేదీని ఎంచుకోండి';
 
   @override
-  String get guestsRemove => 'తొలగించండి';
+  String get guestsRemove => 'తీసివేయండి';
 
   @override
   String guestsRemoveBody(String name) {
-    return '\"$name\" మీ అతిథుల జాబితా నుండి తొలగించబడతారు. దీన్ని వెనక్కి తీసుకోలేరు.';
+    return '\"$name\" మీ అతిథుల జాబితా నుండి తీసివేయబడతారు. దీన్ని వెనక్కి తీసుకోలేరు.';
   }
 
   @override
-  String get guestsRemoveFailed => 'తొలగించలేకపోయాం — మళ్లీ ప్రయత్నించండి';
+  String get guestsRemoveFailed => 'తీసివేయలేకపోయాం — మళ్లీ ప్రయత్నించండి';
 
   @override
-  String get guestsRemoveTitle => 'అతిథిని తొలగించాలా?';
+  String get guestsRemoveTitle => 'అతిథిని తీసివేయాలా?';
 
   @override
   String get guestsTitle => 'అతిథులు';

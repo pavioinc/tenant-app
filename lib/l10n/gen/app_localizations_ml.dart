@@ -1137,7 +1137,7 @@ class AppLocalizationsMl extends AppLocalizations {
   String get guestsAdding => 'ചേർക്കുന്നു…';
 
   @override
-  String get guestsDelete => 'ഇല്ലാതാക്കുക';
+  String get guestsDelete => 'നീക്കം ചെയ്യുക';
 
   @override
   String get guestsDenied => 'പ്രവേശനം നിഷേധിച്ചു';
@@ -1147,7 +1147,7 @@ class AppLocalizationsMl extends AppLocalizations {
 
   @override
   String guestsDepartedAt(String time) {
-    return 'പോയി: $time';
+    return 'പോയ സമയം: $time';
   }
 
   @override
@@ -1165,7 +1165,7 @@ class AppLocalizationsMl extends AppLocalizations {
 
   @override
   String guestsInsideSince(String time) {
-    return '$time മുതൽ അകത്ത്';
+    return '$time മുതൽ അകത്തുണ്ട്';
   }
 
   @override
@@ -1176,7 +1176,7 @@ class AppLocalizationsMl extends AppLocalizations {
   String get guestsName => 'പേര്';
 
   @override
-  String get guestsNotArrived => 'ഇതുവരെ എത്തിയിട്ടില്ല';
+  String get guestsNotArrived => 'എത്തിയിട്ടില്ല';
 
   @override
   String get guestsNotesOptional => 'കുറിപ്പുകൾ (നിർബന്ധമില്ല)';

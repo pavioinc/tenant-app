@@ -1129,17 +1129,17 @@ class AppLocalizationsHi extends AppLocalizations {
   String get guestsAdding => 'जोड़ा जा रहा है…';
 
   @override
-  String get guestsDelete => 'हटाएँ';
+  String get guestsDelete => 'निकालें';
 
   @override
-  String get guestsDenied => 'प्रवेश से मना किया गया';
+  String get guestsDenied => 'प्रवेश से मना किया';
 
   @override
   String get guestsDeparted => 'चले गए';
 
   @override
   String guestsDepartedAt(String time) {
-    return 'चले गए: $time';
+    return 'जाने का समय: $time';
   }
 
   @override
@@ -1171,7 +1171,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get guestsNotArrived => 'अभी नहीं आए';
 
   @override
-  String get guestsNotesOptional => 'टिप्पणियाँ (वैकल्पिक)';
+  String get guestsNotesOptional => 'नोट (वैकल्पिक)';
 
   @override
   String get guestsPhoneOptional => 'फ़ोन (वैकल्पिक)';
@@ -1180,18 +1180,18 @@ class AppLocalizationsHi extends AppLocalizations {
   String get guestsPickDate => 'आने की तारीख चुनें';
 
   @override
-  String get guestsRemove => 'हटाएँ';
+  String get guestsRemove => 'निकालें';
 
   @override
   String guestsRemoveBody(String name) {
-    return '\"$name\" को आपकी मेहमान सूची से हटा दिया जाएगा। इसे वापस नहीं लाया जा सकता।';
+    return '\"$name\" को आपकी मेहमान सूची से निकाल दिया जाएगा। इसे वापस नहीं लाया जा सकता।';
   }
 
   @override
-  String get guestsRemoveFailed => 'हटाया नहीं जा सका — फिर कोशिश करें';
+  String get guestsRemoveFailed => 'निकाला नहीं जा सका — फिर कोशिश करें';
 
   @override
-  String get guestsRemoveTitle => 'मेहमान को हटाएँ?';
+  String get guestsRemoveTitle => 'मेहमान को सूची से निकालें?';
 
   @override
   String get guestsTitle => 'मेहमान';
