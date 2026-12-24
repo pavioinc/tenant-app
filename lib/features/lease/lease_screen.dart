@@ -568,12 +568,16 @@ class _LeaseHero extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              _StatusPill(status: agreement.status),
-              const SizedBox(width: PavioSpacing.s8),
-              Expanded(
-                child: Text(
+          // The time left goes under the status where it does not fit beside it.
+          SizedBox(
+            width: double.infinity,
+            child: Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: PavioSpacing.s8,
+              children: [
+                _StatusPill(status: agreement.status),
+                Text(
                   term?.remainingLabel ??
                       (agreement.status == 'signed'
                           ? l10n.leaseSince(
@@ -585,8 +589,8 @@ class _LeaseHero extends StatelessWidget {
                     color: PavioColors.ink500,
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
           if (term != null) ...[
             const SizedBox(height: PavioSpacing.s16),

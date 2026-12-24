@@ -490,7 +490,7 @@ class AppLocalizationsMl extends AppLocalizations {
   String get authEnterLastName => 'നിങ്ങളുടെ അവസാന പേര് നൽകുക';
 
   @override
-  String get authEnterPasswordHint => 'നിങ്ങളുടെ പാസ്‌വേഡ് നൽകുക';
+  String get authEnterPasswordHint => 'പാസ്‌വേഡ് നൽകുക';
 
   @override
   String get authEnterResetCode => 'ഇമെയിലിൽ ലഭിച്ച റീസെറ്റ് കോഡ് നൽകുക';
@@ -579,13 +579,13 @@ class AppLocalizationsMl extends AppLocalizations {
       'കുറഞ്ഞത് 8 അക്ഷരങ്ങൾ, 1 ഇംഗ്ലീഷ് ചെറിയക്ഷരം, 1 ഇംഗ്ലീഷ് വലിയക്ഷരം, 1 അക്കം, 1 പ്രത്യേക ചിഹ്നം';
 
   @override
-  String get authReenterPasswordHint => 'പുതിയ പാസ്‌വേഡ് വീണ്ടും നൽകുക';
+  String get authReenterPasswordHint => 'പാസ്‌വേഡ് വീണ്ടും നൽകുക';
 
   @override
   String get authResetCode => 'റീസെറ്റ് കോഡ്';
 
   @override
-  String get authResetCodeHint => 'ഇമെയിലിലെ കോഡ് പേസ്റ്റ് ചെയ്യുക';
+  String get authResetCodeHint => 'ഇമെയിൽ കോഡ് ഒട്ടിക്കുക';
 
   @override
   String get authResetCodeSent =>
@@ -1767,7 +1767,7 @@ class AppLocalizationsMl extends AppLocalizations {
   String get profileCurrentPassword => 'നിലവിലെ പാസ്‌വേഡ്';
 
   @override
-  String get profileCurrentPasswordHint => 'നിങ്ങളുടെ നിലവിലെ പാസ്‌വേഡ്';
+  String get profileCurrentPasswordHint => 'നിലവിലെ പാസ്‌വേഡ്';
 
   @override
   String get profileCurrentPasswordWrong => 'നിലവിലെ പാസ്‌വേഡ് തെറ്റാണ്';
@@ -1918,8 +1918,7 @@ class AppLocalizationsMl extends AppLocalizations {
   String get profileRelationship => 'ബന്ധം (നിർബന്ധമില്ല)';
 
   @override
-  String get profileRelationshipHint =>
-      'ഉദാ. അച്ഛൻ/അമ്മ, ജീവിതപങ്കാളി, സഹോദരങ്ങൾ';
+  String get profileRelationshipHint => 'ഉദാ. അമ്മ, പങ്കാളി, സഹോദരി';
 
   @override
   String get profileRemoveFailed => 'നീക്കം ചെയ്യാനായില്ല — വീണ്ടും ശ്രമിക്കുക';

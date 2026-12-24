@@ -216,9 +216,11 @@ void main() {
           _client(rental: _rental('signed'), requests: _history, cycle: cycle),
         );
         // Tall, so that the whole screen is built.
-        tester.view.physicalSize = const Size(360, 2400);
-        await tester.pumpAndSettle();
-        expect(textFaults(tester, find.byType(LeaseScreen)), isEmpty);
+        for (final width in [360.0, 320.0]) {
+          tester.view.physicalSize = Size(width, 2400);
+          await tester.pumpAndSettle();
+          expect(textFaults(tester, find.byType(LeaseScreen)), isEmpty, reason: '$width');
+        }
       });
     }
   }

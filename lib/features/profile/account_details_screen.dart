@@ -397,42 +397,59 @@ class _KycStatusCard extends StatelessWidget {
         PavioColors.offlineTintBorder,
       ),
     };
+    final words = Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          label,
+          style: PavioText.body.copyWith(
+            color: fg,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+        if (verified && status?.aadhaarLast4 != null) ...[
+          const SizedBox(height: PavioSpacing.s4),
+          Text(
+            'Aadhaar •••• ${status!.aadhaarLast4}', // l10n-ok
+            style: PavioText.bodySmall.copyWith(color: fg),
+          ),
+        ],
+      ],
+    );
+    final verify = verified
+        ? null
+        : TextButton(
+            onPressed: onVerify,
+            child: Text(l10n.profileVerifyNow, textAlign: TextAlign.center),
+          );
     return Container(
+      width: double.infinity,
       padding: const EdgeInsets.all(PavioSpacing.s16),
       decoration: BoxDecoration(
         color: tint,
         border: Border.all(color: border),
         borderRadius: BorderRadius.circular(PavioRadius.card),
       ),
-      // The button goes under the status where the two do not fit side by side.
-      child: Wrap(
-        alignment: WrapAlignment.spaceBetween,
-        crossAxisAlignment: WrapCrossAlignment.center,
-        children: [
-          Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                label,
-                style: PavioText.body.copyWith(
-                  color: fg,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-              if (verified && status?.aadhaarLast4 != null) ...[
-                const SizedBox(height: PavioSpacing.s4),
-                Text(
-                  'Aadhaar •••• ${status!.aadhaarLast4}', // l10n-ok
-                  style: PavioText.bodySmall.copyWith(color: fg),
-                ),
+      // English always has room for the button beside the status. In the other languages it goes
+      // under the status where the two do not fit side by side.
+      child: l10n.localeName == 'en'
+          ? Row(
+              children: [
+                Expanded(child: words),
+                if (verify != null)
+                  // A long label wraps here instead of pushing past the card.
+                  ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 130),
+                    child: verify,
+                  ),
               ],
-            ],
-          ),
-          if (!verified)
-            TextButton(onPressed: onVerify, child: Text(l10n.profileVerifyNow)),
-        ],
-      ),
+            )
+          : Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [words, ?verify],
+            ),
     );
   }
 }

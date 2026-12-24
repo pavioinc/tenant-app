@@ -108,7 +108,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
               TextField(
                 controller: _tokenController,
                 style: PavioText.body,
-                decoration: InputDecoration(hintText: l10n.authResetCodeHint, maintainHintSize: false, errorText: _tokenError?.call(l10n)),
+                decoration: InputDecoration(hintText: l10n.authResetCodeHint, errorText: _tokenError?.call(l10n)),
               ),
               const SizedBox(height: PavioSpacing.s16),
               Text(l10n.authNewPassword, style: PavioText.label),

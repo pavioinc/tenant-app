@@ -492,7 +492,7 @@ class AppLocalizationsTa extends AppLocalizations {
   String get authEnterLastName => 'உங்கள் கடைசிப் பெயரை உள்ளிடுங்கள்';
 
   @override
-  String get authEnterPasswordHint => 'உங்கள் கடவுச்சொல்லை உள்ளிடுங்கள்';
+  String get authEnterPasswordHint => 'கடவுச்சொல்லை இடுக';
 
   @override
   String get authEnterResetCode =>
@@ -562,7 +562,7 @@ class AppLocalizationsTa extends AppLocalizations {
   String get authNewPassword => 'புதிய கடவுச்சொல்';
 
   @override
-  String get authNewPasswordHint => 'புதிய கடவுச்சொல்லை உள்ளிடுங்கள்';
+  String get authNewPasswordHint => 'புதிய கடவுச்சொல் இடுக';
 
   @override
   String get authPassword => 'கடவுச்சொல்';
@@ -582,14 +582,13 @@ class AppLocalizationsTa extends AppLocalizations {
       'குறைந்தது 8 எழுத்துகள், 1 ஆங்கிலச் சிறிய எழுத்து, 1 ஆங்கிலப் பெரிய எழுத்து, 1 எண், 1 சிறப்புக் குறியீடு';
 
   @override
-  String get authReenterPasswordHint =>
-      'புதிய கடவுச்சொல்லை மீண்டும் உள்ளிடுங்கள்';
+  String get authReenterPasswordHint => 'மீண்டும் உள்ளிடுக';
 
   @override
   String get authResetCode => 'மீட்டமைப்புக் குறியீடு';
 
   @override
-  String get authResetCodeHint => 'மின்னஞ்சலில் உள்ள குறியீட்டை ஒட்டுங்கள்';
+  String get authResetCodeHint => 'மின்னஞ்சல் குறியீட்டை ஒட்டுக';
 
   @override
   String get authResetCodeSent =>
@@ -1439,7 +1438,7 @@ class AppLocalizationsTa extends AppLocalizations {
   String get leaseFullName => 'முழு சட்டப்பூர்வப் பெயர்';
 
   @override
-  String get leaseFullNameHint => 'அடையாள அட்டையில் உள்ளபடி';
+  String get leaseFullNameHint => 'ID-யில் உள்ளபடி';
 
   @override
   String get leaseLoadFailed => 'உங்கள் வாடகை விவரங்களை ஏற்ற முடியவில்லை';
@@ -1776,7 +1775,7 @@ class AppLocalizationsTa extends AppLocalizations {
   String get profileCurrentPassword => 'தற்போதைய கடவுச்சொல்';
 
   @override
-  String get profileCurrentPasswordHint => 'உங்கள் தற்போதைய கடவுச்சொல்';
+  String get profileCurrentPasswordHint => 'தற்போதைய கடவுச்சொல்';
 
   @override
   String get profileCurrentPasswordWrong => 'தற்போதைய கடவுச்சொல் தவறு';
@@ -1929,8 +1928,7 @@ class AppLocalizationsTa extends AppLocalizations {
   String get profileRelationship => 'உறவுமுறை (விருப்பத்தேர்வு)';
 
   @override
-  String get profileRelationshipHint =>
-      'எ.கா. பெற்றோர், வாழ்க்கைத் துணை, உடன்பிறப்பு';
+  String get profileRelationshipHint => 'எ.கா. அம்மா, துணை, சகோதரி';
 
   @override
   String get profileRemoveFailed => 'நீக்க முடியவில்லை — மீண்டும் முயலுங்கள்';

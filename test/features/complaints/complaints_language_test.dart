@@ -217,12 +217,14 @@ void main() {
       }
     });
 
-    testWidgets('$code: the hint of the reply field is whole', (tester) async {
+    testWidgets('$code: the open and resolved tabs are whole', (tester) async {
       _phone(tester);
-      final client = MockClient((_) async => _json({'notes': <Object>[]}));
-      await pumpInLanguage(tester, await _detail(client), code);
+      tester.view.physicalSize = const Size(320, 690);
+      await pumpInLanguage(tester, await _list(_server(_complaints)), code);
       await tester.pumpAndSettle();
-      expect(textFaults(tester, find.text(l10n.complaintsAddUpdate)), isEmpty);
+      for (final label in [l10n.complaintsOpenTab(4), l10n.complaintsResolvedTab(3)]) {
+        expect(textFaults(tester, find.text(label)), isEmpty);
+      }
     });
   }
 

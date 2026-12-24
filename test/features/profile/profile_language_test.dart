@@ -22,6 +22,7 @@ import 'package:pavio_tenant_app/features/profile/profile_repository.dart';
 import 'package:pavio_tenant_app/features/profile/user_screen.dart';
 import 'package:pavio_tenant_app/l10n/l10n.dart';
 import 'package:pavio_tenant_app/theme/pavio_theme.dart';
+import 'package:pavio_tenant_app/widgets/pavio_menu_row.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../helpers/l10n.dart';
@@ -448,6 +449,62 @@ void main() {
         expect(textFaults(tester, find.byType(AccountDetailsScreen)), isEmpty);
       });
     }
+  }
+
+  for (final code in ['en', 'ml', 'ta', 'hi', 'te']) {
+    testWidgets('$code: the verification card is as wide as the page, whatever it says', (tester) async {
+      final words = lookupAppLocalizations(Locale(code));
+      for (final (status, label) in [
+        ('not_started', words.profileNotVerified),
+        ('verified', words.profileVerified),
+        ('pending', words.profileVerificationInProgress),
+        ('failed', words.profileVerificationFailed),
+        ('expired', words.profileOtpExpired),
+      ]) {
+        await tester.pumpWidget(const SizedBox());
+        await _pump(tester, await _accountDetails((request) async => request.url.path.endsWith('/kyc/status')
+            ? _json({'status': status, 'aadhaar_last4': '1234'}, 200)
+            : _json(_profile(), 200)), code, height: 1800);
+        final card = find.ancestor(of: find.text(label), matching: find.byType(Container)).first;
+        // The page less its padding on both sides.
+        expect(tester.getSize(card).width, 360 - 48, reason: status);
+        // In English the button is beside the status, as it always was.
+        if (code == 'en' && status != 'verified') {
+          expect(
+            tester.getCenter(find.byType(TextButton).last).dy,
+            moreOrLessEquals(tester.getCenter(find.text(label)).dy, epsilon: 1),
+            reason: status,
+          );
+        }
+      }
+    });
+  }
+
+  for (final width in [360.0, 320.0]) {
+    testWidgets('en: the KYC badge stays beside Account Details at $width px', (tester) async {
+      for (final (status, badge) in [
+        ('not_started', 'Not verified'),
+        ('verified', 'Verified'),
+        ('pending', 'Pending'),
+        ('failed', 'Action needed'),
+        ('expired', 'Action needed'),
+      ]) {
+        await tester.pumpWidget(const SizedBox());
+        final screen = await _userScreen((request) async => request.url.path.endsWith('/kyc/status')
+            ? _json({'status': status}, 200)
+            : _json(_profile(), 200));
+        await _pump(tester, screen, 'en', height: 1800);
+        tester.view.physicalSize = Size(width, 1800);
+        await tester.pumpAndSettle();
+        final row = find.widgetWithText(PavioMenuRow, 'Account Details');
+        final label = tester.getRect(find.text('Account Details'));
+        final pill = tester.getRect(find.ancestor(of: find.text(badge), matching: find.byType(Container)).first);
+        final chevron = tester.getRect(find.descendant(of: row, matching: find.byIcon(Icons.chevron_right)));
+        expect(pill.left, greaterThanOrEqualTo(label.right), reason: status);
+        expect(pill.center.dy, moreOrLessEquals(label.center.dy, epsilon: 1), reason: status);
+        expect(chevron.left - pill.right, moreOrLessEquals(8, epsilon: 0.1), reason: status);
+      }
+    });
   }
 
   testWidgets('the account menu names the app language and follows a new choice', (tester) async {

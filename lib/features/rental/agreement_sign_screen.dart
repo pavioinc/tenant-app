@@ -115,7 +115,7 @@ class _AgreementSignScreenState extends State<AgreementSignScreen> {
               TextField(
                 controller: _nameController,
                 style: PavioText.body,
-                decoration: InputDecoration(hintText: l10n.leaseFullNameHint, maintainHintSize: false),
+                decoration: InputDecoration(hintText: l10n.leaseFullNameHint),
                 onChanged: (_) => setState(() {}),
               ),
               const SizedBox(height: PavioSpacing.s16),

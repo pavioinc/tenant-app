@@ -80,10 +80,11 @@ class PavioTheme {
         fillColor: PavioColors.white,
         contentPadding: const EdgeInsets.symmetric(horizontal: PavioSpacing.s16),
         labelStyle: PavioText.label,
-        // Longer languages wrap; with no limit set, both are cut to one line.
-        errorMaxLines: 3,
-        hintMaxLines: 2,
-        hintStyle: const TextStyle(fontFamily: 'Noto Sans', fontFamilyFallback: pavioFontFallback, fontSize: 16, height: 1.25, color: PavioColors.ink400),
+        // Longer languages wrap; with no limit set, an error is cut to one line. Four lines keep
+        // every error whole with larger text on a narrow phone. No limit for hints here: it would
+        // also override the multiline fields, which show as many lines of hint as they have.
+        errorMaxLines: 4,
+        hintStyle: const TextStyle(fontFamily: 'Noto Sans', fontFamilyFallback: pavioFontFallback, fontSize: 16, color: PavioColors.ink400),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(PavioRadius.input),
           borderSide: const BorderSide(color: PavioColors.line, width: 1.5),

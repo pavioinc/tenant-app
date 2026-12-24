@@ -576,8 +576,7 @@ class AppLocalizationsTe extends AppLocalizations {
       'కనీసం 8 అక్షరాలు, 1 ఇంగ్లీష్ చిన్న అక్షరం, 1 ఇంగ్లీష్ పెద్ద అక్షరం, 1 అంకె, 1 ప్రత్యేక గుర్తు';
 
   @override
-  String get authReenterPasswordHint =>
-      'కొత్త పాస్‌వర్డ్‌ను మళ్లీ నమోదు చేయండి';
+  String get authReenterPasswordHint => 'పాస్‌వర్డ్ మళ్లీ ఇవ్వండి';
 
   @override
   String get authResetCode => 'రీసెట్ కోడ్';
@@ -1912,8 +1911,7 @@ class AppLocalizationsTe extends AppLocalizations {
   String get profileRelationship => 'బంధుత్వం (ఐచ్ఛికం)';
 
   @override
-  String get profileRelationshipHint =>
-      'ఉదా. తల్లిదండ్రులు, జీవిత భాగస్వామి, తోబుట్టువు';
+  String get profileRelationshipHint => 'ఉదా. అమ్మ, భాగస్వామి, సోదరి';
 
   @override
   String get profileRemoveFailed => 'తొలగించలేకపోయాం — మళ్లీ ప్రయత్నించండి';

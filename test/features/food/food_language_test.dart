@@ -310,6 +310,9 @@ Future<void> _tap(WidgetTester tester, Finder finder) async {
   await tester.pumpAndSettle();
 }
 
+/// The label of the OK button of the open date picker.
+String _ok(WidgetTester tester) => MaterialLocalizations.of(tester.element(find.byType(Dialog))).okButtonLabel;
+
 /// Takes the snack bar down, so that the next one is not queued behind it.
 Future<void> _dismiss(WidgetTester tester) async {
   tester
@@ -402,14 +405,16 @@ void main() {
       await _said(tester, l10n.foodPauseEnded);
 
       await _tap(tester, find.text(l10n.foodPauseSomeDays));
-      expect(find.text(l10n.foodFirstDayAway), findsOneWidget);
+      // Telugu picks both days in one range picker.
+      expect(find.text(code == 'te' ? l10n.foodAwayDays : l10n.foodFirstDayAway), findsOneWidget);
       _clean(tester);
       await tester.tap(find.text('20').first);
       await tester.pumpAndSettle();
-      final ok = MaterialLocalizations.of(tester.element(find.byType(Dialog))).okButtonLabel;
-      await tester.tap(find.text(ok));
-      await tester.pumpAndSettle();
-      expect(find.text(l10n.foodLastDayAway), findsOneWidget);
+      if (code != 'te') {
+        await tester.tap(find.text(_ok(tester)));
+        await tester.pumpAndSettle();
+        expect(find.text(l10n.foodLastDayAway), findsOneWidget);
+      }
       expect(find.text(l10n.foodPause), findsOneWidget);
       _clean(tester);
       await tester.tap(find.text('22').first);
@@ -548,31 +553,108 @@ void main() {
 
   // Flutter's date pickers give their header one line for each part.
   for (final code in ['en', 'ml', 'ta', 'hi', 'te']) {
+    // English and Telugu pick both days in one range picker. The other languages pick one day at a
+    // time, as the range picker's header has no room for their words.
+    final dayByDay = !const ['en', 'te'].contains(code);
+    final l10n = lookupAppLocalizations(Locale(code));
+
+    Future<void> press(WidgetTester tester, Finder finder) async {
+      await tester.tap(finder);
+      await tester.pumpAndSettle();
+    }
+
     testWidgets('$code: every word of the pause date picking is whole', (tester) async {
-      final l10n = lookupAppLocalizations(Locale(code));
+      final server = _Server(_overview(plan: _plan()));
+      for (final width in [360.0, 320.0]) {
+        await _show(tester, server, code);
+        tester.view.physicalSize = Size(width, 690);
+        await tester.pumpAndSettle();
+        // At 320 px the range picker's own "End Date" is cut, in English as it always was.
+        void whole() {
+          if (code != 'en' || width == 360) expect(textFaults(tester, find.byType(Dialog)), isEmpty, reason: '$width');
+        }
+
+        await _tap(tester, find.text(l10n.foodPauseSomeDays));
+        expect(find.byType(DateRangePickerDialog), dayByDay ? findsNothing : findsOneWidget);
+        whole();
+        await press(tester, find.text('20').first);
+        whole();
+        if (dayByDay) {
+          await press(tester, find.text(_ok(tester)));
+          whole();
+        }
+        await press(tester, find.text('22').first);
+        whole();
+        await press(tester, find.text(l10n.foodPause));
+        expect(jsonDecode(server.sent!), {'from': '2027-01-20', 'to': '2027-01-22'});
+        await _dismiss(tester);
+      }
+    });
+
+    testWidgets('$code: no pause without both days chosen', (tester) async {
       final server = _Server(_overview(plan: _plan()));
       await _show(tester, server, code);
-      void whole() => expect(textFaults(tester, find.byType(Dialog)), isEmpty);
-      Future<void> press(Finder finder) async {
-        await tester.tap(finder);
-        await tester.pumpAndSettle();
+      Future<void> open() => _tap(tester, find.text(l10n.foodPauseSomeDays));
+      void nothing() {
+        expect(find.byType(Dialog), findsNothing);
+        expect(server.sent, isNull);
       }
 
-      await _tap(tester, find.text(l10n.foodPauseSomeDays));
-      whole();
-      await press(find.text('20').first);
-      whole();
-      // English picks both days in one range picker. The other languages pick one day at a time,
-      // as the range picker's header has no room for their words.
-      if (code != 'en') {
-        final ok = MaterialLocalizations.of(tester.element(find.byType(Dialog))).okButtonLabel;
-        await press(find.text(ok));
-        whole();
+      if (!dayByDay) {
+        // Save does nothing with no day, or with the first day only.
+        await open();
+        await press(tester, find.text(l10n.foodPause));
+        await press(tester, find.text('20').first);
+        await press(tester, find.text(l10n.foodPause));
+        expect(find.byType(DateRangePickerDialog), findsOneWidget);
+        expect(server.sent, isNull);
+        await press(tester, find.byType(CloseButton));
+        nothing();
+        return;
       }
-      await press(find.text('22').first);
-      whole();
-      await press(find.text(l10n.foodPause));
-      expect(jsonDecode(server.sent!), {'from': '2027-01-20', 'to': '2027-01-22'});
+
+      String cancel() => MaterialLocalizations.of(tester.element(find.byType(Dialog))).cancelButtonLabel;
+
+      // OK with nothing tapped.
+      await open();
+      await press(tester, find.text(_ok(tester)));
+      nothing();
+
+      // The first day chosen, then OK with no last day tapped.
+      await open();
+      await press(tester, find.text('20').first);
+      await press(tester, find.text(_ok(tester)));
+      await press(tester, find.text(l10n.foodPause));
+      nothing();
+
+      // Cancelled at either step, even with a day tapped.
+      await open();
+      await press(tester, find.text('20').first);
+      await press(tester, find.text(cancel()));
+      nothing();
+      await open();
+      await press(tester, find.text('20').first);
+      await press(tester, find.text(_ok(tester)));
+      await press(tester, find.text('22').first);
+      await press(tester, find.text(cancel()));
+      nothing();
     });
+
+    if (dayByDay) {
+      testWidgets('$code: the calendar opens on the first month that can be picked', (tester) async {
+        // Today is 9 January, and the plan can first be paused in February.
+        final server = _Server(_overview(plan: {..._plan(), 'earliest_pause': '2027-02-03'}));
+        await _show(tester, server, code);
+        await _tap(tester, find.text(l10n.foodPauseSomeDays));
+        final material = MaterialLocalizations.of(tester.element(find.byType(Dialog)));
+        expect(find.text(material.formatMonthYear(DateTime(2027, 2))), findsOneWidget);
+        await press(tester, find.text('5').first);
+        await press(tester, find.text(_ok(tester)));
+        expect(find.text(material.formatMonthYear(DateTime(2027, 2))), findsOneWidget);
+        await press(tester, find.text('6').first);
+        await press(tester, find.text(l10n.foodPause));
+        expect(jsonDecode(server.sent!), {'from': '2027-02-05', 'to': '2027-02-06'});
+      });
+    }
   }
 }

@@ -1,16 +1,15 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:pavio_tenant_app/features/amenities/report_dialog.dart';
 import 'package:pavio_tenant_app/l10n/l10n.dart';
 import 'package:pavio_tenant_app/theme/pavio_spacing.dart';
 import 'package:pavio_tenant_app/theme/pavio_theme.dart';
-import 'package:pavio_tenant_app/widgets/pavio_password_field.dart';
 
 import '../helpers/l10n.dart';
 import '../helpers/layout.dart';
 
-// What the app's text fields say under them and in them, on a 360 px phone with the fonts it ships.
-// A field in a page or a bottom sheet is as wide as the phone less its padding on both sides.
+// What the app's text fields say under them, on a narrow phone with the fonts it ships. A field in a
+// page or a bottom sheet is as wide as the phone less its padding on both sides. Hints are in
+// hints_test.dart, on the screens themselves.
 
 List<String> _errors(AppLocalizations l) => [
   l.authEnterEmailPassword,
@@ -33,25 +32,10 @@ List<String> _errors(AppLocalizations l) => [
   l.complaintsSubmitFailed,
 ];
 
-List<String> _hints(AppLocalizations l) => [
-  l.authResetCodeHint,
-  l.authFirstNameExample,
-  l.authLastNameExample,
-  l.profileRelationshipHint,
-  l.leaseFullNameHint,
-];
-
-List<String> _passwordHints(AppLocalizations l) => [
-  l.authPasswordHint,
-  l.authEnterPasswordHint,
-  l.authNewPasswordHint,
-  l.authReenterPasswordHint,
-  l.profileCurrentPasswordHint,
-  l.profilePasswordMinHint,
-];
-
-Future<void> _phone(WidgetTester tester, Widget body, String code) async {
-  tester.view.physicalSize = const Size(360, 690);
+Future<void> _phone(WidgetTester tester, Widget body, String code, double width, double scale) async {
+  tester.view.physicalSize = Size(width, 690);
+  tester.platformDispatcher.textScaleFactorTestValue = scale;
+  addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   await pumpInLanguage(
@@ -71,66 +55,17 @@ void main() {
   for (final code in ['en', 'ml', 'ta', 'hi', 'te']) {
     final l10n = lookupAppLocalizations(Locale(code));
 
-    testWidgets('$code: no error under a field is cut off', (tester) async {
+    testWidgets('$code: no error under a field is cut off, also with larger text', (tester) async {
       final controller = TextEditingController();
       addTearDown(controller.dispose);
       final faults = <String>[];
-      for (final error in _errors(l10n)) {
-        await _phone(tester, TextField(controller: controller, decoration: InputDecoration(errorText: error)), code);
-        faults.addAll(textFaults(tester, find.text(error)));
+      for (final (width, scale) in [(360.0, 1.0), (320.0, 1.0), (360.0, 1.3), (320.0, 1.3)]) {
+        for (final error in _errors(l10n)) {
+          await _phone(tester, TextField(controller: controller, decoration: InputDecoration(errorText: error)), code, width, scale);
+          faults.addAll(textFaults(tester, find.text(error)).map((fault) => '$width x$scale $fault'));
+        }
       }
       expect(faults, isEmpty);
-    });
-
-    testWidgets('$code: no hint in a field is cut off', (tester) async {
-      final controller = TextEditingController();
-      addTearDown(controller.dispose);
-      final faults = <String>[];
-      for (final (hint, password) in [
-        for (final hint in _hints(l10n)) (hint, false),
-        for (final hint in _passwordHints(l10n)) (hint, true),
-      ]) {
-        await _phone(
-          tester,
-          password
-              ? PavioPasswordField(controller: controller, hintText: hint)
-              : TextField(controller: controller, decoration: InputDecoration(hintText: hint)),
-          code,
-        );
-        faults.addAll(textFaults(tester, find.text(hint)));
-      }
-      expect(faults, isEmpty);
-    });
-
-    testWidgets('$code: typed words stay in the middle of a field whose hint wraps', (tester) async {
-      final controller = TextEditingController();
-      addTearDown(controller.dispose);
-      for (final hint in _passwordHints(l10n)) {
-        controller.clear();
-        await _phone(tester, PavioPasswordField(controller: controller, hintText: hint), code);
-        final height = tester.getSize(find.byType(TextField)).height;
-        await tester.enterText(find.byType(TextField), 'abc');
-        await tester.pumpAndSettle();
-        expect(tester.getSize(find.byType(TextField)).height, height, reason: hint);
-        expect(
-          tester.getCenter(find.byType(EditableText)).dy,
-          moreOrLessEquals(tester.getCenter(find.byType(TextField)).dy, epsilon: 1),
-          reason: hint,
-        );
-      }
-    });
-
-    testWidgets('$code: the hint of the report dialog is whole', (tester) async {
-      await _phone(
-        tester,
-        Builder(
-          builder: (context) => TextButton(onPressed: () => askWhatIsWrong(context), child: const Icon(Icons.add)),
-        ),
-        code,
-      );
-      await tester.tap(find.byType(TextButton));
-      await tester.pumpAndSettle();
-      expect(textFaults(tester, find.text(l10n.amenitiesReportExample)), isEmpty);
     });
   }
 }

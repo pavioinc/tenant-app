@@ -339,13 +339,17 @@ class _WhenSegmentedControl extends StatelessWidget {
           borderRadius: BorderRadius.circular(PavioRadius.segment),
           boxShadow: active ? PavioElevation.e1 : null,
         ),
-        child: Text(
-          label,
-          textAlign: TextAlign.center,
-          style: PavioText.body.copyWith(
-            fontSize: 14,
-            fontWeight: FontWeight.w600,
-            color: active ? PavioColors.ink900 : PavioColors.ink500,
+        // Shrunk rather than cut where the word is wider than its half of the bar.
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(
+            label,
+            textAlign: TextAlign.center,
+            style: PavioText.body.copyWith(
+              fontSize: 14,
+              fontWeight: FontWeight.w600,
+              color: active ? PavioColors.ink900 : PavioColors.ink500,
+            ),
           ),
         ),
       ),

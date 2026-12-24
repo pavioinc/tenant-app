@@ -220,15 +220,25 @@ class _FoodScreenState extends State<FoodScreen> {
     final last = plan.endsOn == null
         ? first.add(const Duration(days: 180))
         : DateTime.parse(plan.endsOn!);
-    // The range picker's header has one line for both days, too little for the words of the
-    // other languages. They pick one day at a time.
-    final range = l10n.localeName == 'en'
+    // The range picker's header has one line for both days. English fits it, and Telugu does with
+    // smaller letters. The other languages pick one day at a time.
+    final range = const ['en', 'te'].contains(l10n.localeName)
         ? await showDateRangePicker(
             context: context,
             firstDate: first,
             lastDate: last,
             helpText: l10n.foodAwayDays,
             saveText: l10n.foodPause,
+            builder: l10n.localeName == 'en'
+                ? null
+                : (context, child) => Theme(
+                    data: Theme.of(context).copyWith(
+                      datePickerTheme: Theme.of(context).datePickerTheme.copyWith(
+                        rangePickerHeaderHeadlineStyle: PavioText.sectionTitle,
+                      ),
+                    ),
+                    child: child!,
+                  ),
           )
         : await _pickDayByDay(first, last);
     if (range == null || !mounted) return;
@@ -240,13 +250,15 @@ class _FoodScreenState extends State<FoodScreen> {
     );
   }
 
+  /// Nothing is selected until a day is tapped, so that OK alone pauses nothing.
   Future<DateTimeRange?> _pickDayByDay(DateTime first, DateTime last) async {
     final l10n = context.l10n;
+    // No initialDate. The calendar opens on the month nearest today that has days to pick.
     Future<DateTime?> pick(DateTime from, String help, [String? confirm]) => showDatePicker(
       context: context,
-      initialDate: from,
       firstDate: from,
       lastDate: last,
+      currentDate: widget.clock(),
       // Typing a date has labels of its own that do not fit either.
       initialEntryMode: DatePickerEntryMode.calendarOnly,
       helpText: help,

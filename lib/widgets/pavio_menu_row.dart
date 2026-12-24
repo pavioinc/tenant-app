@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import '../l10n/l10n.dart';
 import '../theme/pavio_colors.dart';
 import '../theme/pavio_spacing.dart';
 import '../theme/pavio_text_styles.dart';
@@ -25,7 +26,8 @@ class PavioMenuRow extends StatelessWidget {
   final Color? iconColor;
   final Color? labelColor;
 
-  /// Shown at the end of the label, or under it where the two do not fit on one line.
+  /// Shown at the end of the row. In languages other than English it goes under the label where
+  /// the two do not fit on one line.
   final Widget? badge;
   final Widget? trailing;
   final VoidCallback? onTap;
@@ -37,6 +39,8 @@ class PavioMenuRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // English has room beside the label, which wraps if it must.
+    final beside = badge != null && context.l10n.localeName == 'en';
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(PavioRadius.card),
@@ -50,7 +54,7 @@ class PavioMenuRow extends StatelessWidget {
             Icon(icon, color: iconColor ?? PavioColors.ink500),
             const SizedBox(width: PavioSpacing.s12),
             Expanded(
-              child: badge == null
+              child: badge == null || beside
                   ? Text(label, style: PavioText.body.copyWith(color: labelColor))
                   : Wrap(
                       alignment: WrapAlignment.spaceBetween,
@@ -60,6 +64,7 @@ class PavioMenuRow extends StatelessWidget {
                       children: [Text(label, style: PavioText.body.copyWith(color: labelColor)), badge!],
                     ),
             ),
+            if (beside) ConstrainedBox(constraints: const BoxConstraints(maxWidth: 160), child: badge),
             if (badge != null) const SizedBox(width: PavioSpacing.s8),
             trailing ?? Icon(Icons.chevron_right, color: PavioColors.ink500),
           ],
