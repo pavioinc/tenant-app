@@ -1,0 +1,30 @@
+{
+  "@@locale": "en",
+  "commonCancel": "Cancel",
+  "commonClose": "Close",
+  "commonDaysAgo": "{days} days ago",
+  "@commonDaysAgo": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "commonHidePassword": "Hide password",
+  "commonRequestFailed": "request failed",
+  "commonRetry": "Retry",
+  "commonSave": "Save",
+  "commonShowPassword": "Show password",
+  "commonToday": "Today",
+  "commonYesterday": "Yesterday",
+  "languageLabel": "Language",
+  "staleEarlier": "Showing saved data from earlier — check your connection",
+  "staleSince": "Showing saved data from {when} — check your connection",
+  "@staleSince": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "@@locale": "ta",
+  "commonCancel": "ரத்துசெய்",
+  "commonClose": "மூடு",
+  "commonDaysAgo": "{days} நாட்களுக்கு முன்",
+  "commonHidePassword": "கடவுச்சொல்லை மறை",
+  "commonRequestFailed": "கோரிக்கை தோல்வியடைந்தது",
+  "commonRetry": "மீண்டும் முயல்",
+  "commonSave": "சேமி",
+  "commonShowPassword": "கடவுச்சொல்லைக் காட்டு",
+  "commonToday": "இன்று",
+  "commonYesterday": "நேற்று",
+  "languageLabel": "மொழி",
+  "staleEarlier": "முன்பு சேமித்த தகவல் காட்டப்படுகிறது — உங்கள் இணைப்பைச் சரிபார்க்கவும்",
+  "staleSince": "{when} அன்று சேமித்த தகவல் காட்டப்படுகிறது — உங்கள் இணைப்பைச் சரிபார்க்கவும்"
+}

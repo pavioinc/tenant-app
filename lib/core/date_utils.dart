@@ -1,3 +1,8 @@
+import 'package:intl/date_symbol_data_local.dart';
+import 'package:intl/intl.dart';
+
+import '../l10n/l10n.dart';
+
 /// Some backend `date` columns come back as a full ISO timestamp rather than a plain
 /// `YYYY-MM-DD` string (tenant-service has no `pg` date-type-parser override — only
 /// billing-service does, see its README) — same defensive truncation owner-dashboard's
@@ -6,50 +11,19 @@
 /// just returns the whole string in element 0).
 String shortDate(String raw) => raw.split('T').first;
 
-const _monthAbbr = [
-  'Jan',
-  'Feb',
-  'Mar',
-  'Apr',
-  'May',
-  'Jun',
-  'Jul',
-  'Aug',
-  'Sep',
-  'Oct',
-  'Nov',
-  'Dec',
-];
-
-const _monthNames = [
-  'January',
-  'February',
-  'March',
-  'April',
-  'May',
-  'June',
-  'July',
-  'August',
-  'September',
-  'October',
-  'November',
-  'December',
-];
-
-const _weekdayNames = [
-  'Monday',
-  'Tuesday',
-  'Wednesday',
-  'Thursday',
-  'Friday',
-  'Saturday',
-  'Sunday',
-];
+/// Month and weekday names come from intl, in the app's language. English uses en_US's names, which
+/// are built in; the others need their symbols loaded, which the local data does at once.
+DateFormat _format(String pattern) {
+  final code = AppLanguage.instance.value.languageCode;
+  if (code == 'en') return DateFormat(pattern, 'en_US');
+  initializeDateFormatting();
+  return DateFormat(pattern, code);
+}
 
 /// 1 (January) - 12 (December) → full name, for the one-line "which month" copy Lease's
 /// renewal card and Payments' due-date hero both compose ("ends in February", "Friday 5
 /// September").
-String fullMonthName(int month) => _monthNames[month - 1];
+String fullMonthName(int month) => _format('MMMM').format(DateTime(2000, month));
 
 /// "2026-09-05" → "Friday 5 September" — no year, full weekday and month, matching how a
 /// renter actually reads a due date rather than the abbreviated calendar-entry shape
@@ -58,19 +32,13 @@ String fullMonthName(int month) => _monthNames[month - 1];
 String formatDueDate(String isoDate) {
   final date = DateTime.tryParse(isoDate);
   if (date == null) return isoDate;
-  return '${_weekdayNames[date.weekday - 1]} ${date.day} ${_monthNames[date.month - 1]}';
+  return _format('EEEE d MMMM').format(date);
 }
 
-/// No `intl` dependency for a single call site — hand-rolled "Aug 18, 3:45 PM" in the
-/// device's local time, for the offline stale-cache banner (see cached_fetch.dart).
-String formatSyncedAt(DateTime dt) {
-  final local = dt.toLocal();
-  final hour24 = local.hour;
-  final hour12 = hour24 % 12 == 0 ? 12 : hour24 % 12;
-  final period = hour24 < 12 ? 'AM' : 'PM';
-  final minute = local.minute.toString().padLeft(2, '0');
-  return '${_monthAbbr[local.month - 1]} ${local.day}, $hour12:$minute $period';
-}
+/// "Aug 18, 3:45 PM" in the device's local time, for the offline stale-cache banner (see
+/// cached_fetch.dart).
+String formatSyncedAt(DateTime dt) =>
+    _format('MMM d, h:mm a').format(dt.toLocal());
 
 /// "2026-08-31" → "6 days ago" (today is 2026-09-06) — Maintenance's own list cards (doc
 /// option "1e") used to print `item.createdAt` straight to screen; day-granularity only,
@@ -85,9 +53,9 @@ String formatRelativeDate(String isoDate) {
   final startOfToday = DateTime(today.year, today.month, today.day);
   final startOfThat = DateTime(date.year, date.month, date.day);
   final days = startOfToday.difference(startOfThat).inDays;
-  if (days <= 0) return 'Today';
-  if (days == 1) return 'Yesterday';
-  if (days < 30) return '$days days ago';
+  if (days <= 0) return activeStrings.commonToday;
+  if (days == 1) return activeStrings.commonYesterday;
+  if (days < 30) return activeStrings.commonDaysAgo(days);
   return formatDisplayDate(shortDate(isoDate));
 }
 
@@ -105,5 +73,5 @@ String formatDisplayDate(String isoDate) {
   if (year == null || month == null || day == null || month < 1 || month > 12) {
     return isoDate;
   }
-  return '$day ${_monthAbbr[month - 1]} $year';
+  return _format('d MMM yyyy').format(DateTime(year, month, day));
 }

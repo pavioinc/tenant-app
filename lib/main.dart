@@ -1,5 +1,6 @@
 import 'dart:async' show unawaited;
 import 'package:material_ui/material_ui.dart';
+import 'l10n/l10n.dart';
 import 'core/push_notifications.dart';
 import 'core/session_store.dart';
 import 'features/auth/auth_repository.dart';
@@ -7,7 +8,10 @@ import 'features/auth/login_screen.dart';
 import 'features/home/home_screen.dart';
 import 'theme/pavio_theme.dart';
 
-void main() {
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  // Before the first frame, so a person who chose a language never sees a flash of English.
+  await AppLanguage.instance.load();
   runApp(const PavioTenantApp());
 }
 
@@ -19,10 +23,21 @@ class PavioTenantApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Pavio',
-      theme: PavioTheme.light(),
-      home: _SessionGate(authRepository),
+    return ValueListenableBuilder<Locale>(
+      valueListenable: AppLanguage.instance,
+      builder: (context, locale, _) => MaterialApp(
+        title: 'Pavio',
+        theme: PavioTheme.light(),
+        locale: locale,
+        supportedLocales: AppLocalizations.supportedLocales,
+        // Built-in widgets (date pickers, tooltips) come from material_ui's own translations, which
+        // are not the ones in AppLocalizations.localizationsDelegates.
+        localizationsDelegates: const [
+          AppLocalizations.delegate,
+          ...GlobalMaterialLocalizations.delegates,
+        ],
+        home: _SessionGate(authRepository),
+      ),
     );
   }
 }

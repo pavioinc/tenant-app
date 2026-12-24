@@ -1,0 +1,16 @@
+{
+  "@@locale": "hi",
+  "commonCancel": "रद्द करें",
+  "commonClose": "बंद करें",
+  "commonDaysAgo": "{days} दिन पहले",
+  "commonHidePassword": "पासवर्ड छिपाएँ",
+  "commonRequestFailed": "अनुरोध विफल रहा",
+  "commonRetry": "फिर कोशिश करें",
+  "commonSave": "सहेजें",
+  "commonShowPassword": "पासवर्ड दिखाएँ",
+  "commonToday": "आज",
+  "commonYesterday": "कल",
+  "languageLabel": "भाषा",
+  "staleEarlier": "पहले का सहेजा हुआ डेटा दिखाया जा रहा है — अपना कनेक्शन जाँचें",
+  "staleSince": "{when} का सहेजा हुआ डेटा दिखाया जा रहा है — अपना कनेक्शन जाँचें"
+}

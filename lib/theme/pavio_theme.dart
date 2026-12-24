@@ -27,7 +27,7 @@ class PavioTheme {
       useMaterial3: true,
       colorScheme: colorScheme,
       scaffoldBackgroundColor: PavioColors.canvas,
-      fontFamily: 'Noto Sans',
+      fontFamily: 'Noto Sans', fontFamilyFallback: pavioFontFallback,
       textTheme: const TextTheme(
         displayLarge: PavioText.display,
         headlineLarge: PavioText.h1,
@@ -52,7 +52,7 @@ class PavioTheme {
           disabledForegroundColor: PavioColors.surface,
           minimumSize: const Size.fromHeight(PavioSpacing.buttonHeightMobile),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(PavioRadius.button)),
-          textStyle: const TextStyle(fontFamily: 'Noto Sans', fontSize: 15, fontWeight: FontWeight.w600),
+          textStyle: const TextStyle(fontFamily: 'Noto Sans', fontFamilyFallback: pavioFontFallback, fontSize: 15, fontWeight: FontWeight.w600),
           elevation: 0,
         ),
       ),
@@ -62,7 +62,7 @@ class PavioTheme {
           side: const BorderSide(color: PavioColors.primary700, width: 1.5),
           minimumSize: const Size.fromHeight(PavioSpacing.buttonHeightMobile),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(PavioRadius.button)),
-          textStyle: const TextStyle(fontFamily: 'Noto Sans', fontSize: 15, fontWeight: FontWeight.w600),
+          textStyle: const TextStyle(fontFamily: 'Noto Sans', fontFamilyFallback: pavioFontFallback, fontSize: 15, fontWeight: FontWeight.w600),
         ),
       ),
       textButtonTheme: TextButtonThemeData(
@@ -72,7 +72,7 @@ class PavioTheme {
           // is often used inline in a Row rather than stretched full-width, and
           // Size.fromHeight's implicit width: double.infinity breaks layout there.
           minimumSize: const Size(64, PavioSpacing.buttonHeightMobile),
-          textStyle: const TextStyle(fontFamily: 'Noto Sans', fontSize: 14, fontWeight: FontWeight.w600),
+          textStyle: const TextStyle(fontFamily: 'Noto Sans', fontFamilyFallback: pavioFontFallback, fontSize: 14, fontWeight: FontWeight.w600),
         ),
       ),
       inputDecorationTheme: InputDecorationTheme(
@@ -80,7 +80,7 @@ class PavioTheme {
         fillColor: PavioColors.white,
         contentPadding: const EdgeInsets.symmetric(horizontal: PavioSpacing.s16),
         labelStyle: PavioText.label,
-        hintStyle: const TextStyle(fontFamily: 'Noto Sans', fontSize: 16, color: PavioColors.ink400),
+        hintStyle: const TextStyle(fontFamily: 'Noto Sans', fontFamilyFallback: pavioFontFallback, fontSize: 16, color: PavioColors.ink400),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(PavioRadius.input),
           borderSide: const BorderSide(color: PavioColors.line, width: 1.5),

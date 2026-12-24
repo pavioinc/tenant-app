@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io' show Platform;
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:http/http.dart' as http;
+import '../l10n/l10n.dart';
 
 /// Thrown for any non-2xx response from api-gateway. [code] is the JSON body's `error`
 /// field when present (e.g. 'email_taken', 'invalid_credentials'), so screens can match
@@ -89,7 +90,7 @@ class ApiClient {
       body = {};
     }
     if (res.statusCode < 200 || res.statusCode >= 300) {
-      throw ApiException(res.statusCode, (body['error'] as String?) ?? 'request_error', (body['message'] as String?) ?? 'request failed');
+      throw ApiException(res.statusCode, (body['error'] as String?) ?? 'request_error', (body['message'] as String?) ?? activeStrings.commonRequestFailed);
     }
     return body;
   }

@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import '../core/date_utils.dart';
+import '../l10n/l10n.dart';
 import '../theme/pavio_colors.dart';
 import '../theme/pavio_spacing.dart';
 import '../theme/pavio_text_styles.dart';
@@ -18,7 +19,6 @@ class PavioStaleBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final when = lastSyncedAt != null ? formatSyncedAt(lastSyncedAt!) : 'earlier';
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(PavioSpacing.s12),
@@ -31,7 +31,9 @@ class PavioStaleBanner extends StatelessWidget {
         children: [
           Expanded(
             child: Text(
-              'Showing saved data from $when — check your connection',
+              lastSyncedAt != null
+                  ? context.l10n.staleSince(formatSyncedAt(lastSyncedAt!))
+                  : context.l10n.staleEarlier,
               style: PavioText.bodySmall.copyWith(color: PavioColors.offlineTextOnTint),
             ),
           ),
@@ -42,9 +44,9 @@ class PavioStaleBanner extends StatelessWidget {
               foregroundColor: PavioColors.offlineTextOnTint,
               minimumSize: const Size(48, 32),
               padding: const EdgeInsets.symmetric(horizontal: PavioSpacing.s8),
-              textStyle: const TextStyle(fontFamily: 'Noto Sans', fontSize: 13, fontWeight: FontWeight.w700),
+              textStyle: const TextStyle(fontFamily: 'Noto Sans', fontFamilyFallback: pavioFontFallback, fontSize: 13, fontWeight: FontWeight.w700),
             ),
-            child: const Text('Retry'),
+            child: Text(context.l10n.commonRetry),
           ),
         ],
       ),

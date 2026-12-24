@@ -1,0 +1,16 @@
+{
+  "@@locale": "ml",
+  "commonCancel": "റദ്ദാക്കുക",
+  "commonClose": "അടയ്ക്കുക",
+  "commonDaysAgo": "{days} ദിവസം മുമ്പ്",
+  "commonHidePassword": "പാസ്‌വേഡ് മറയ്ക്കുക",
+  "commonRequestFailed": "അഭ്യർത്ഥന പരാജയപ്പെട്ടു",
+  "commonRetry": "വീണ്ടും ശ്രമിക്കുക",
+  "commonSave": "സേവ് ചെയ്യുക",
+  "commonShowPassword": "പാസ്‌വേഡ് കാണിക്കുക",
+  "commonToday": "ഇന്ന്",
+  "commonYesterday": "ഇന്നലെ",
+  "languageLabel": "ഭാഷ",
+  "staleEarlier": "നേരത്തെ സേവ് ചെയ്ത വിവരങ്ങളാണ് കാണിക്കുന്നത് — നിങ്ങളുടെ കണക്ഷൻ പരിശോധിക്കുക",
+  "staleSince": "{when}-ന് സേവ് ചെയ്ത വിവരങ്ങളാണ് കാണിക്കുന്നത് — നിങ്ങളുടെ കണക്ഷൻ പരിശോധിക്കുക"
+}

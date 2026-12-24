@@ -1,0 +1,16 @@
+{
+  "@@locale": "te",
+  "commonCancel": "రద్దు చేయండి",
+  "commonClose": "మూసివేయండి",
+  "commonDaysAgo": "{days} రోజుల క్రితం",
+  "commonHidePassword": "పాస్‌వర్డ్ దాచు",
+  "commonRequestFailed": "అభ్యర్థన విఫలమైంది",
+  "commonRetry": "మళ్లీ ప్రయత్నించండి",
+  "commonSave": "సేవ్ చేయండి",
+  "commonShowPassword": "పాస్‌వర్డ్ చూపించు",
+  "commonToday": "ఈ రోజు",
+  "commonYesterday": "నిన్న",
+  "languageLabel": "భాష",
+  "staleEarlier": "ఇంతకు ముందు సేవ్ చేసిన సమాచారం చూపబడుతోంది — మీ కనెక్షన్‌ను తనిఖీ చేయండి",
+  "staleSince": "{when} నాటి సేవ్ చేసిన సమాచారం చూపబడుతోంది — మీ కనెక్షన్‌ను తనిఖీ చేయండి"
+}
