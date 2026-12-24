@@ -448,11 +448,11 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(find.text('Language'), findsOneWidget);
+    expect(find.text('App language'), findsOneWidget);
     expect(find.text('English'), findsOneWidget);
     expect(find.text('Version 1.2.0 (7)'), findsOneWidget);
 
-    await tester.tap(find.text('Language'));
+    await tester.tap(find.text('App language'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('हिन्दी (मसौदा)'));
     await tester.pumpAndSettle();
