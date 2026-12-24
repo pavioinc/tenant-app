@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import '../../core/api_client.dart';
+import '../../l10n/l10n.dart';
 import '../../theme/pavio_colors.dart';
 import '../../theme/pavio_spacing.dart';
 import '../../theme/pavio_text_styles.dart';
@@ -9,11 +10,16 @@ import '../payments/money.dart';
 import 'amenities_repository.dart';
 import 'slot_times.dart';
 
-const _per = {'piece': 'each', 'kg': 'a kg', 'bag': 'a bag'};
-
 /// "₹10 each".
-String itemPrice(ServiceItem item) =>
-    '${formatPaise(item.price)} ${_per[item.unit] ?? item.unit}';
+String itemPrice(AppLocalizations l10n, ServiceItem item) {
+  final price = formatPaise(item.price);
+  return switch (item.unit) {
+    'piece' => l10n.amenitiesPriceEach(price),
+    'kg' => l10n.amenitiesPricePerKg(price),
+    'bag' => l10n.amenitiesPricePerBag(price),
+    _ => '$price ${item.unit}',
+  };
+}
 
 /// The days a drop-off can still be asked for, as India days.
 List<String> dropOffDays(Service service, DateTime now) {
@@ -57,7 +63,7 @@ class _ServiceRequestSheetState extends State<ServiceRequestSheet> {
   final _note = TextEditingController();
   int _count = 5;
   bool _sending = false;
-  String? _error;
+  Object? _error;
   // Kept per request, so trying again after a lost reply does not ask twice.
   final _keys = <String, String>{};
 
@@ -92,15 +98,15 @@ class _ServiceRequestSheetState extends State<ServiceRequestSheet> {
       if (!mounted) return;
       setState(() {
         _sending = false;
-        _error = error is ApiException
-            ? error.message
-            : 'That did not work. Try again';
+        _error = error;
       });
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final failure = _error;
     final service = widget.service;
     final muted = PavioText.bodySmall.copyWith(color: PavioColors.ink500);
     return Padding(
@@ -114,7 +120,9 @@ class _ServiceRequestSheetState extends State<ServiceRequestSheet> {
             children: [
               Text(service.name, style: PavioText.h2),
               Text(
-                'Ready about ${service.turnaroundHours} hours after you drop off.',
+                l10n.amenitiesReadyAboutAfterYouDropOff(
+                  service.turnaroundHours,
+                ),
                 style: muted,
               ),
               const SizedBox(height: PavioSpacing.s16),
@@ -127,7 +135,7 @@ class _ServiceRequestSheetState extends State<ServiceRequestSheet> {
                     children: [
                       Expanded(child: Text(item.name, style: PavioText.body)),
                       Text(
-                        itemPrice(item),
+                        itemPrice(l10n, item),
                         style: PavioText.body.copyWith(
                           color: PavioColors.gold800,
                         ),
@@ -135,15 +143,12 @@ class _ServiceRequestSheetState extends State<ServiceRequestSheet> {
                     ],
                   ),
                 ),
-              Text(
-                'You pay for what the desk counts, on your next invoice.',
-                style: muted,
-              ),
+              Text(l10n.amenitiesPayWhatCounted, style: muted),
               const SizedBox(height: PavioSpacing.s20),
-              Text('Drop off on', style: PavioText.label),
+              Text(l10n.amenitiesDropOffOn, style: PavioText.label),
               const SizedBox(height: PavioSpacing.s8),
               if (_days.isEmpty)
-                Text('No day is open right now.', style: muted)
+                Text(l10n.amenitiesNoDayOpen, style: muted)
               else
                 Wrap(
                   spacing: PavioSpacing.s8,
@@ -164,12 +169,12 @@ class _ServiceRequestSheetState extends State<ServiceRequestSheet> {
                 children: [
                   Expanded(
                     child: Text(
-                      'About how many things',
+                      l10n.amenitiesHowManyThings,
                       style: PavioText.label,
                     ),
                   ),
                   IconButton(
-                    tooltip: 'Fewer',
+                    tooltip: l10n.amenitiesFewer,
                     onPressed: _count > 1
                         ? () => setState(() => _count--)
                         : null,
@@ -177,7 +182,7 @@ class _ServiceRequestSheetState extends State<ServiceRequestSheet> {
                   ),
                   Text('$_count', style: PavioText.h3),
                   IconButton(
-                    tooltip: 'More',
+                    tooltip: l10n.amenitiesMore,
                     onPressed: _count < 500
                         ? () => setState(() => _count++)
                         : null,
@@ -189,13 +194,13 @@ class _ServiceRequestSheetState extends State<ServiceRequestSheet> {
               TextField(
                 controller: _note,
                 maxLength: 300,
-                decoration: const InputDecoration(
-                  labelText: 'Anything to know (optional)',
-                ),
+                decoration: InputDecoration(labelText: l10n.amenitiesNoteLabel),
               ),
-              if (_error != null) ...[
+              if (failure != null) ...[
                 Text(
-                  _error!,
+                  failure is ApiException
+                      ? failure.message
+                      : l10n.amenitiesActionFailed,
                   style: PavioText.body.copyWith(
                     color: PavioColors.negativeTextOnTint,
                   ),
@@ -203,8 +208,9 @@ class _ServiceRequestSheetState extends State<ServiceRequestSheet> {
                 const SizedBox(height: PavioSpacing.s8),
               ],
               PavioPrimaryButton(
-                label: 'Ask for drop-off',
+                label: l10n.amenitiesAskForDropOff,
                 loading: _sending,
+                loadingLabel: l10n.amenitiesSending,
                 onPressed: _day == null ? null : _send,
               ),
             ],

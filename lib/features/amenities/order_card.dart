@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import '../../core/date_utils.dart';
+import '../../l10n/l10n.dart';
 import '../../theme/pavio_colors.dart';
 import '../../theme/pavio_spacing.dart';
 import '../../theme/pavio_text_styles.dart';
@@ -7,7 +8,12 @@ import '../payments/money.dart';
 import 'amenities_repository.dart';
 import 'slot_times.dart';
 
-const _steps = ['Asked', 'With staff', 'Ready', 'Collected'];
+List<String> _stepNames(AppLocalizations l10n) => [
+  l10n.amenitiesStepAsked,
+  l10n.amenitiesStepWithStaff,
+  l10n.amenitiesStepReady,
+  l10n.amenitiesCollected,
+];
 
 int _stepOf(String status) => switch (status) {
   'requested' => 0,
@@ -34,32 +40,34 @@ class OrderCard extends StatelessWidget {
   final VoidCallback? onCancel;
   final VoidCallback? onReport;
 
-  String get _state {
+  String _state(AppLocalizations l10n) {
     switch (order.status) {
       case 'requested':
-        return 'Drop off ${_day(order.dropOffDate)}, about ${order.estimatedCount} things';
+        return l10n.amenitiesDropOffAbout(
+          dayInWords(order.dropOffDate, now),
+          order.estimatedCount,
+        );
       case 'ready':
-        return 'Ready to collect. Show your code at the desk.';
+        return l10n.amenitiesReadyToCollect;
       case 'collected':
-        return 'Collected ${formatDisplayDate(indiaDay(order.collectedAt!))}';
+        return l10n.amenitiesCollectedOn(
+          formatDisplayDate(indiaDay(order.collectedAt!)),
+        );
       default:
         final due = order.expectedReadyAt;
         return due == null
-            ? 'With staff'
-            : 'Ready by ${_day(indiaDay(due))}, ${clockTime(due)}';
+            ? l10n.amenitiesStepWithStaff
+            : l10n.amenitiesReadyBy(
+                dayInWords(indiaDay(due), now),
+                clockTime(due),
+              );
     }
-  }
-
-  /// "today", "tomorrow" or "Sat 19".
-  String _day(String day) {
-    final label = dayLabel(day, now);
-    return label == 'Today' || label == 'Tomorrow'
-        ? label.toLowerCase()
-        : label;
   }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final steps = _stepNames(l10n);
     final step = _stepOf(order.status);
     final muted = PavioText.bodySmall.copyWith(color: PavioColors.ink500);
     final report = order.report;
@@ -88,13 +96,17 @@ class OrderCard extends StatelessWidget {
           ),
           const SizedBox(height: PavioSpacing.s12),
           Semantics(
-            label: '${_steps[step]}, step ${step + 1} of ${_steps.length}',
+            label: l10n.amenitiesStepSemantics(
+              steps[step],
+              step + 1,
+              steps.length,
+            ),
             excludeSemantics: true,
             child: Column(
               children: [
                 Row(
                   children: [
-                    for (var i = 0; i < _steps.length; i++)
+                    for (var i = 0; i < steps.length; i++)
                       Expanded(
                         child: Container(
                           height: PavioSpacing.s8,
@@ -112,10 +124,10 @@ class OrderCard extends StatelessWidget {
                 const SizedBox(height: PavioSpacing.s4),
                 Row(
                   children: [
-                    for (var i = 0; i < _steps.length; i++)
+                    for (var i = 0; i < steps.length; i++)
                       Expanded(
                         child: Text(
-                          _steps[i],
+                          steps[i],
                           style: i == step
                               ? PavioText.label
                               : PavioText.caption,
@@ -127,24 +139,26 @@ class OrderCard extends StatelessWidget {
             ),
           ),
           const SizedBox(height: PavioSpacing.s12),
-          Text(_state, style: PavioText.sectionTitle),
+          Text(_state(l10n), style: PavioText.sectionTitle),
           if (order.lines.isNotEmpty)
             Text(
-              order.lines.map((line) => line.label).join(', '),
+              order.lines.map((line) => line.labelIn(l10n)).join(', '),
               style: muted,
             ),
           if (order.isOpen && order.charged)
-            Text('This is already on your bill.', style: muted),
+            Text(l10n.amenitiesAlreadyOnBill, style: muted),
           if (report != null) ...[
             const SizedBox(height: PavioSpacing.s8),
-            Text('You reported: ${report.message}', style: muted),
+            Text(l10n.amenitiesYouReported(report.message), style: muted),
             Text(
               report.status == 'open'
-                  ? 'Waiting for an answer.'
+                  ? l10n.amenitiesWaitingAnswer
                   : [
-                      'Reply: ${report.resolutionNote}',
+                      l10n.amenitiesReply('${report.resolutionNote}'),
                       if (report.creditAmount > 0)
-                        '${formatPaise(report.creditAmount)} credited.',
+                        l10n.amenitiesCredited(
+                          formatPaise(report.creditAmount),
+                        ),
                     ].join('\n'),
               style: PavioText.body,
             ),
@@ -155,11 +169,11 @@ class OrderCard extends StatelessWidget {
               child: order.canCancel
                   ? TextButton(
                       onPressed: onCancel,
-                      child: const Text('Cancel request'),
+                      child: Text(l10n.amenitiesCancelRequest),
                     )
                   : TextButton(
                       onPressed: onReport,
-                      child: const Text('Report a problem'),
+                      child: Text(l10n.amenitiesReportProblem),
                     ),
             ),
         ],

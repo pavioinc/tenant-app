@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:pretty_qr_code/pretty_qr_code.dart';
 import '../../core/api_client.dart';
+import '../../l10n/l10n.dart';
 import '../../theme/pavio_colors.dart';
 import '../../theme/pavio_spacing.dart';
 import '../../theme/pavio_text_styles.dart';
@@ -19,15 +20,15 @@ class CodeScreen extends StatefulWidget {
     required this.auth,
     required this.repository,
     this.clock = DateTime.now,
-    this.hint = 'Show this at the desk.',
+    this.hint,
   });
 
   final AuthRepository auth;
   final AmenitiesRepository repository;
   final DateTime Function() clock;
 
-  /// Where the resident shows it.
-  final String hint;
+  /// Where the resident shows it; the desk when not said.
+  final String? hint;
 
   @override
   State<CodeScreen> createState() => _CodeScreenState();
@@ -35,7 +36,7 @@ class CodeScreen extends StatefulWidget {
 
 class _CodeScreenState extends State<CodeScreen> {
   ResidentCode? _code;
-  String? _error;
+  Object? _error;
   DateTime? _until;
   bool _fetching = false;
   Timer? _tick;
@@ -78,9 +79,7 @@ class _CodeScreenState extends State<CodeScreen> {
         setState(() {
           _code = null;
           _until = null;
-          _error = error is ApiException
-              ? error.message
-              : 'Could not get a code. Check your connection';
+          _error = error;
         });
       }
     }
@@ -89,15 +88,21 @@ class _CodeScreenState extends State<CodeScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final failure = _error;
     final code = _code;
     final left = _until?.difference(widget.clock());
     return Scaffold(
-      appBar: AppBar(title: const Text('My code')),
+      appBar: AppBar(title: Text(l10n.amenitiesMyCode)),
       backgroundColor: PavioColors.white,
       body: ListView(
         padding: const EdgeInsets.all(PavioSpacing.s24),
         children: [
-          Text(widget.hint, style: PavioText.body, textAlign: TextAlign.center),
+          Text(
+            widget.hint ?? l10n.amenitiesCodeHint,
+            style: PavioText.body,
+            textAlign: TextAlign.center,
+          ),
           const SizedBox(height: PavioSpacing.s24),
           if (code != null) ...[
             Center(
@@ -105,7 +110,7 @@ class _CodeScreenState extends State<CodeScreen> {
                 width: 240,
                 height: 240,
                 child: Semantics(
-                  label: 'Your QR code',
+                  label: l10n.amenitiesYourQrCode,
                   // Plain squares: the shape a camera reads most reliably.
                   child: PrettyQrView.data(
                     data: code.qrPayload,
@@ -118,7 +123,7 @@ class _CodeScreenState extends State<CodeScreen> {
             ),
             const SizedBox(height: PavioSpacing.s24),
             Semantics(
-              label: 'Code ${code.code.split('').join(' ')}',
+              label: l10n.amenitiesCodeSemantics(code.code.split('').join(' ')),
               excludeSemantics: true,
               child: Text(
                 '${code.code.substring(0, 3)} ${code.code.substring(3)}',
@@ -137,19 +142,25 @@ class _CodeScreenState extends State<CodeScreen> {
                   minHeight: PavioSpacing.s4,
                   color: PavioColors.primary700,
                   backgroundColor: PavioColors.line,
-                  semanticsLabel: 'Time until a new code',
+                  semanticsLabel: l10n.amenitiesTimeUntilNewCode,
                 ),
               ),
               const SizedBox(height: PavioSpacing.s8),
               Text(
-                'A new code appears by itself every two minutes.',
+                l10n.amenitiesNewCodeEveryTwoMinutes,
                 style: PavioText.bodySmall.copyWith(color: PavioColors.ink500),
                 textAlign: TextAlign.center,
               ),
             ],
-          ] else if (_error != null) ...[
-            Text(_error!, style: PavioText.body, textAlign: TextAlign.center),
-            TextButton(onPressed: _fetch, child: const Text('Try again')),
+          ] else if (failure != null) ...[
+            Text(
+              failure is ApiException
+                  ? failure.message
+                  : l10n.amenitiesCodeFailed,
+              style: PavioText.body,
+              textAlign: TextAlign.center,
+            ),
+            TextButton(onPressed: _fetch, child: Text(l10n.amenitiesTryAgain)),
           ] else
             const Center(child: CircularProgressIndicator()),
         ],

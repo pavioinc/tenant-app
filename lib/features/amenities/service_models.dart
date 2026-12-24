@@ -1,6 +1,8 @@
 /// Laundry and ironing: things staff do for a resident, priced item by item.
 library;
 
+import '../../l10n/l10n.dart';
+
 class ServiceItem {
   const ServiceItem({
     required this.name,
@@ -74,9 +76,10 @@ class OrderLine {
   final int amount;
 
   /// "3 × Shirt", "2.5 kg Wash".
-  String get label => switch (unit) {
-    'kg' => '$quantity kg $name',
-    'bag' => '$quantity ${quantity == 1 ? 'bag' : 'bags'} $name',
+  String labelIn(AppLocalizations l10n) => switch (unit) {
+    'kg' => l10n.amenitiesLineKg('$quantity', name),
+    'bag' when quantity == 1 => l10n.amenitiesLineBag('$quantity', name),
+    'bag' => l10n.amenitiesLineBags('$quantity', name),
     _ => '$quantity × $name',
   };
 

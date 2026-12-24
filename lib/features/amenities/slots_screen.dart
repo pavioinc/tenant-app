@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import '../../core/api_client.dart';
 import '../../core/date_utils.dart';
+import '../../l10n/l10n.dart';
 import '../../theme/pavio_colors.dart';
 import '../../theme/pavio_spacing.dart';
 import '../../theme/pavio_text_styles.dart';
@@ -32,7 +33,7 @@ class SlotsScreen extends StatefulWidget {
 class _SlotsScreenState extends State<SlotsScreen> {
   late String _date = indiaDay(widget.clock());
   SlotDay? _day;
-  String? _error;
+  Object? _error;
 
   @override
   void initState() {
@@ -61,13 +62,7 @@ class _SlotsScreenState extends State<SlotsScreen> {
       // A slower answer for a day that is no longer selected is dropped.
       if (mounted && date == _date) setState(() => _day = day);
     } catch (error) {
-      if (mounted && date == _date) {
-        setState(
-          () => _error = error is ApiException
-              ? error.message
-              : 'Could not load the times. Try again',
-        );
-      }
+      if (mounted && date == _date) setState(() => _error = error);
     }
   }
 
@@ -92,7 +87,7 @@ class _SlotsScreenState extends State<SlotsScreen> {
     if (booked == true) {
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(const SnackBar(content: Text('Booked')));
+      ).showSnackBar(SnackBar(content: Text(context.l10n.amenitiesBooked)));
       Navigator.of(context).pop(true);
     } else {
       // The sheet may have been closed after "someone has just taken that slot".
@@ -122,7 +117,9 @@ class _SlotsScreenState extends State<SlotsScreen> {
                     padding: const EdgeInsets.only(right: PavioSpacing.s8),
                     child: _DayPill(
                       day: day,
-                      label: dayLabel(day, now),
+                      label: isNamedDay(day, now)
+                          ? dayLabel(day, now)
+                          : weekdayShort(day),
                       selected: day == _date,
                       onTap: () {
                         _date = day;
@@ -140,13 +137,21 @@ class _SlotsScreenState extends State<SlotsScreen> {
   }
 
   Widget _slots(DateTime now) {
-    if (_error != null) {
+    final l10n = context.l10n;
+    final failure = _error;
+    if (failure != null) {
       return Center(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(_error!, style: PavioText.body, textAlign: TextAlign.center),
-            TextButton(onPressed: _load, child: const Text('Try again')),
+            Text(
+              failure is ApiException
+                  ? failure.message
+                  : l10n.amenitiesSlotsLoadFailed,
+              style: PavioText.body,
+              textAlign: TextAlign.center,
+            ),
+            TextButton(onPressed: _load, child: Text(l10n.amenitiesTryAgain)),
           ],
         ),
       );
@@ -156,7 +161,7 @@ class _SlotsScreenState extends State<SlotsScreen> {
     if (day.slots.isEmpty) {
       return Center(
         child: Text(
-          day.open ? 'No times left on this day' : 'Not open for booking yet',
+          day.open ? l10n.amenitiesNoTimesLeft : l10n.amenitiesNotOpenYet,
           style: PavioText.body,
         ),
       );
@@ -170,14 +175,14 @@ class _SlotsScreenState extends State<SlotsScreen> {
       children: [
         Text(
           day.price == 0
-              ? 'No charge. Each time is $length.'
-              : '${formatPaise(day.price)} a time, added to your next invoice. Each is $length.',
+              ? l10n.amenitiesSlotsNoCharge(length)
+              : l10n.amenitiesSlotsPrice(formatPaise(day.price), length),
           style: PavioText.bodySmall.copyWith(color: PavioColors.ink700),
         ),
         for (final part in DayPart.values)
           if (day.slots.any((s) => dayPart(s.startsAt) == part)) ...[
             const SizedBox(height: PavioSpacing.s20),
-            Text(_partNames[part]!, style: PavioText.label),
+            Text(_partName(l10n, part), style: PavioText.label),
             const SizedBox(height: PavioSpacing.s8),
             LayoutBuilder(
               builder: (context, constraints) {
@@ -209,10 +214,10 @@ class _SlotsScreenState extends State<SlotsScreen> {
   }
 }
 
-const _partNames = {
-  DayPart.morning: 'Morning',
-  DayPart.afternoon: 'Afternoon',
-  DayPart.evening: 'Evening',
+String _partName(AppLocalizations l10n, DayPart part) => switch (part) {
+  DayPart.morning => l10n.amenitiesMorning,
+  DayPart.afternoon => l10n.amenitiesAfternoon,
+  DayPart.evening => l10n.amenitiesEvening,
 };
 
 /// A day to pick: its name over its date.
@@ -233,7 +238,6 @@ class _DayPill extends StatelessWidget {
   Widget build(BuildContext context) {
     final colour = selected ? PavioColors.white : PavioColors.ink900;
     final radius = BorderRadius.circular(PavioRadius.card);
-    final named = label == 'Today' || label == 'Tomorrow';
     return Semantics(
       button: true,
       selected: selected,
@@ -257,10 +261,7 @@ class _DayPill extends StatelessWidget {
               ),
               child: Column(
                 children: [
-                  Text(
-                    named ? label : weekdayShort(day),
-                    style: PavioText.caption.copyWith(color: colour),
-                  ),
+                  Text(label, style: PavioText.caption.copyWith(color: colour)),
                   Text(
                     '${DateTime.parse(day).day}',
                     style: PavioText.h2.copyWith(color: colour),
@@ -293,11 +294,11 @@ class _TimeTile extends StatelessWidget {
     final free = !slot.mine && !full;
     final radius = BorderRadius.circular(PavioRadius.button);
     final note = slot.mine
-        ? 'Yours'
+        ? context.l10n.amenitiesSlotYours
         : full
-        ? 'Full'
+        ? context.l10n.amenitiesSlotFull
         : countFree
-        ? '${slot.freeUnits.length} free'
+        ? context.l10n.amenitiesSlotFree(slot.freeUnits.length)
         : null;
     return Semantics(
       button: true,
@@ -369,7 +370,7 @@ class _ConfirmSheetState extends State<_ConfirmSheet> {
   // cannot book twice.
   final _keys = <String, String>{};
   bool _saving = false;
-  String? _error;
+  Object? _error;
 
   Future<void> _confirm() async {
     setState(() {
@@ -386,37 +387,44 @@ class _ConfirmSheetState extends State<_ConfirmSheet> {
       if (!mounted) return;
       setState(() {
         _saving = false;
-        _error = error is ApiException
-            ? error.message
-            : 'Could not book. Try again';
+        _error = error;
       });
     }
   }
 
-  List<(IconData, String)> get _rules {
+  List<(IconData, String)> _rules(AppLocalizations l10n) {
     final amenity = widget.amenity;
     return [
       (
         Icons.receipt_long_outlined,
         widget.price == 0
-            ? 'No charge for this time.'
-            : '${formatPaise(widget.price)} goes on your next invoice once you start.',
+            ? l10n.amenitiesRuleNoCharge
+            : l10n.amenitiesRulePrice(formatPaise(widget.price)),
       ),
       if (amenity.lateCancelFee > 0)
         (
           Icons.event_busy_outlined,
-          'Free to cancel until ${amenity.cancelCutoffMinutes} minutes before. After that the fee is ${formatPaise(amenity.lateCancelFee)}.',
+          l10n.amenitiesRuleCancel(
+            amenity.cancelCutoffMinutes,
+            formatPaise(amenity.lateCancelFee),
+          ),
         ),
       (
         Icons.qr_code_scanner,
-        'Scan the code on the machine within ${amenity.graceMinutes} minutes of the start, or the time is released'
-            '${amenity.noShowFee > 0 ? ' and a ${formatPaise(amenity.noShowFee)} fee applies' : ''}.',
+        amenity.noShowFee > 0
+            ? l10n.amenitiesRuleScanFee(
+                amenity.graceMinutes,
+                formatPaise(amenity.noShowFee),
+              )
+            : l10n.amenitiesRuleScan(amenity.graceMinutes),
       ),
     ];
   }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final failure = _error;
     return SafeArea(
       child: SingleChildScrollView(
         padding: const EdgeInsets.all(PavioSpacing.s24),
@@ -427,7 +435,10 @@ class _ConfirmSheetState extends State<_ConfirmSheet> {
             Text(widget.amenity.name, style: PavioText.body),
             Text(clockTime(widget.slot.startsAt), style: PavioText.display),
             Text(
-              'to ${clockTime(widget.slot.endsAt)}, ${formatDisplayDate(indiaDay(widget.slot.startsAt))}',
+              l10n.amenitiesUntilDate(
+                clockTime(widget.slot.endsAt),
+                formatDisplayDate(indiaDay(widget.slot.startsAt)),
+              ),
               style: PavioText.body.copyWith(color: PavioColors.ink700),
             ),
             const SizedBox(height: PavioSpacing.s12),
@@ -450,7 +461,7 @@ class _ConfirmSheetState extends State<_ConfirmSheet> {
               Text(_unit.label, style: PavioText.body),
               const SizedBox(height: PavioSpacing.s12),
             ],
-            for (final (icon, rule) in _rules)
+            for (final (icon, rule) in _rules(l10n))
               Padding(
                 padding: const EdgeInsets.only(bottom: PavioSpacing.s12),
                 child: Row(
@@ -469,11 +480,13 @@ class _ConfirmSheetState extends State<_ConfirmSheet> {
                   ],
                 ),
               ),
-            if (_error != null)
+            if (failure != null)
               Padding(
                 padding: const EdgeInsets.only(bottom: PavioSpacing.s8),
                 child: Text(
-                  _error!,
+                  failure is ApiException
+                      ? failure.message
+                      : l10n.amenitiesBookFailed,
                   style: PavioText.body.copyWith(
                     color: PavioColors.negativeTextOnTint,
                   ),
@@ -481,10 +494,10 @@ class _ConfirmSheetState extends State<_ConfirmSheet> {
               ),
             PavioPrimaryButton(
               label: widget.price == 0
-                  ? 'Book'
-                  : 'Book for ${formatPaise(widget.price)}',
+                  ? l10n.amenitiesBook
+                  : l10n.amenitiesBookFor(formatPaise(widget.price)),
               loading: _saving,
-              loadingLabel: 'Booking…',
+              loadingLabel: l10n.amenitiesBooking,
               onPressed: _confirm,
             ),
           ],

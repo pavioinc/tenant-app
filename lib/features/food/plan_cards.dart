@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import '../../core/date_utils.dart';
+import '../../l10n/l10n.dart';
 import '../../theme/pavio_colors.dart';
 import '../../theme/pavio_spacing.dart';
 import '../../theme/pavio_text_styles.dart';
@@ -13,11 +14,16 @@ BoxDecoration _card() => BoxDecoration(
   borderRadius: BorderRadius.circular(PavioRadius.card),
 );
 
-String _skipWords(int credit, int? most) {
-  final back = credit > 0
-      ? 'Skip a meal and get ${formatPaise(credit)} back'
-      : 'You can skip meals';
-  return most == null ? '$back.' : '$back, up to $most times a month.';
+String _skipWords(AppLocalizations l10n, int credit, int? most) {
+  if (credit > 0) {
+    final amount = formatPaise(credit);
+    return most == null
+        ? l10n.foodSkipCredit(amount)
+        : l10n.foodSkipCreditLimited(amount, most);
+  }
+  return most == null
+      ? l10n.foodSkipAllowed
+      : l10n.foodSkipAllowedLimited(most);
 }
 
 /// The plan the resident is on, with its pauses. A null callback disables its button.
@@ -39,6 +45,7 @@ class CurrentPlanCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final muted = PavioText.bodySmall.copyWith(color: PavioColors.ink500);
     final ending = plan.endsOn;
     final canPause =
@@ -54,7 +61,7 @@ class CurrentPlanCard extends StatelessWidget {
             children: [
               Expanded(child: Text(plan.name, style: PavioText.h3)),
               Text(
-                '${formatPaise(plan.price)} a month',
+                l10n.foodPricePerMonth(formatPaise(plan.price)),
                 style: PavioText.sectionTitle.copyWith(
                   color: PavioColors.gold800,
                 ),
@@ -62,27 +69,30 @@ class CurrentPlanCard extends StatelessWidget {
             ],
           ),
           if (ending != null)
-            Text('Ends on ${formatDisplayDate(ending)}', style: muted)
+            Text(l10n.foodEndsOn(formatDisplayDate(ending)), style: muted)
           else if (plan.startsOn.compareTo(today) > 0)
-            Text('Starts on ${formatDisplayDate(plan.startsOn)}', style: muted),
-          if (plan.compulsory)
-            Text('Everyone here is on this plan.', style: muted),
-          Text(_skipWords(plan.skipCredit, plan.maxSkips), style: muted),
+            Text(
+              l10n.foodStartsOn(formatDisplayDate(plan.startsOn)),
+              style: muted,
+            ),
+          if (plan.compulsory) Text(l10n.foodEveryoneOnPlan, style: muted),
+          Text(_skipWords(l10n, plan.skipCredit, plan.maxSkips), style: muted),
           if (plan.skipsUsed > 0)
             Text(
               plan.maxSkips == null
-                  ? '${plan.skipsUsed} skipped this billing period'
-                  : '${plan.skipsUsed} of ${plan.maxSkips} skips used this billing period',
+                  ? l10n.foodSkippedThisPeriod(plan.skipsUsed)
+                  : l10n.foodSkipsUsed(plan.skipsUsed, plan.maxSkips!),
               style: muted,
             ),
+          // The button drops to its own line where the words leave it no room.
           for (final pause in plan.pauses)
-            Row(
+            Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
               children: [
-                Expanded(
-                  child: Text(
-                    'Paused ${dayRange(pause.from, pause.to)}',
-                    style: PavioText.sectionTitle,
-                  ),
+                Text(
+                  l10n.foodPausedRange(dayRange(pause.from, pause.to)),
+                  style: PavioText.sectionTitle,
                 ),
                 TextButton(
                   onPressed: onEndPause == null
@@ -90,8 +100,8 @@ class CurrentPlanCard extends StatelessWidget {
                       : () => onEndPause!(pause),
                   child: Text(
                     pause.from.compareTo(today) > 0
-                        ? 'Cancel pause'
-                        : 'End pause',
+                        ? l10n.foodCancelPause
+                        : l10n.foodEndPause,
                   ),
                 ),
               ],
@@ -104,13 +114,13 @@ class CurrentPlanCard extends StatelessWidget {
                 TextButton(
                   style: flushButton,
                   onPressed: onPause,
-                  child: const Text('Pause for some days'),
+                  child: Text(l10n.foodPauseSomeDays),
                 ),
               if (!plan.compulsory && ending == null)
                 TextButton(
                   style: flushButton,
                   onPressed: onLeave,
-                  child: const Text('Leave the plan'),
+                  child: Text(l10n.foodLeaveThePlan),
                 ),
             ],
           ),
@@ -129,6 +139,7 @@ class PlanOfferCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final muted = PavioText.bodySmall.copyWith(color: PavioColors.ink500);
     return Container(
       padding: const EdgeInsets.all(PavioSpacing.s16),
@@ -141,21 +152,30 @@ class PlanOfferCard extends StatelessWidget {
             children: [
               Expanded(child: Text(offer.name, style: PavioText.h3)),
               Text(
-                '${formatPaise(offer.price)} a month',
+                l10n.foodPricePerMonth(formatPaise(offer.price)),
                 style: PavioText.sectionTitle.copyWith(
                   color: PavioColors.gold800,
                 ),
               ),
             ],
           ),
-          Text('${listWords(offer.meals)}, every day', style: PavioText.body),
-          Text(_skipWords(offer.skipCredit, offer.maxSkips), style: muted),
           Text(
-            'Would start on ${formatDisplayDate(offer.startsOn)}',
+            l10n.foodMealsEveryDay(listWords(offer.meals)),
+            style: PavioText.body,
+          ),
+          Text(
+            _skipWords(l10n, offer.skipCredit, offer.maxSkips),
+            style: muted,
+          ),
+          Text(
+            l10n.foodWouldStartOn(formatDisplayDate(offer.startsOn)),
             style: muted,
           ),
           const SizedBox(height: PavioSpacing.s12),
-          OutlinedButton(onPressed: onJoin, child: Text('Join ${offer.name}')),
+          OutlinedButton(
+            onPressed: onJoin,
+            child: Text(l10n.foodJoinNamed(offer.name)),
+          ),
         ],
       ),
     );

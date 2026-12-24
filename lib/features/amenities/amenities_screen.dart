@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import '../../core/api_client.dart';
 import '../../core/date_utils.dart';
+import '../../l10n/l10n.dart';
 import '../../theme/pavio_colors.dart';
 import '../../theme/pavio_spacing.dart';
 import '../../theme/pavio_text_styles.dart';
@@ -18,11 +19,13 @@ import 'service_request_sheet.dart';
 import 'slot_times.dart';
 import 'slots_screen.dart';
 
-const _statusLabels = {
-  'completed': 'Used',
-  'cancelled': 'Cancelled',
-  'late_cancelled': 'Cancelled late',
-  'no_show': 'Missed',
+/// A past booking's status in words; one this app does not know is shown as it came.
+String _statusLabel(AppLocalizations l10n, String status) => switch (status) {
+  'completed' => l10n.amenitiesStatusUsed,
+  'cancelled' => l10n.amenitiesCancelled,
+  'late_cancelled' => l10n.amenitiesStatusCancelledLate,
+  'no_show' => l10n.amenitiesStatusMissed,
+  _ => status,
 };
 
 /// Opens the camera and returns what it read, or null if the resident went back.
@@ -55,7 +58,8 @@ class _AmenitiesScreenState extends State<AmenitiesScreen> {
   AmenityOverview? _overview;
   List<Booking> _bookings = [];
   List<ServiceOrder> _orders = [];
-  String? _error;
+  // The failure itself: its words are chosen when drawn, in the language of the moment.
+  Object? _error;
   bool _busy = false;
   // What is left of today for each amenity, filled in after the screen is up.
   Map<String, List<Slot>> _today = {};
@@ -124,13 +128,12 @@ class _AmenitiesScreenState extends State<AmenitiesScreen> {
       await _loadToday(token, overview.amenities);
     } catch (error) {
       if (!mounted) return;
-      setState(
-        () => _error = error is ApiException
-            ? error.message
-            : 'Could not load. Pull down to try again',
-      );
+      setState(() => _error = error);
     }
   }
+
+  String _loadError(Object error) =>
+      error is ApiException ? error.message : context.l10n.amenitiesLoadFailed;
 
   void _say(String message) => ScaffoldMessenger.of(
     context,
@@ -148,7 +151,7 @@ class _AmenitiesScreenState extends State<AmenitiesScreen> {
         _say(
           error is ApiException
               ? error.message
-              : 'That did not work. Try again',
+              : context.l10n.amenitiesActionFailed,
         );
       }
     }
@@ -159,9 +162,10 @@ class _AmenitiesScreenState extends State<AmenitiesScreen> {
   Future<void> _scan() async {
     final code = await widget.scanner(context);
     if (code == null || !mounted) return;
+    final l10n = context.l10n;
     await _act((token) async {
       final booking = await widget.repository.scanMachine(token, code);
-      return 'Started on ${booking.unitLabel}';
+      return l10n.amenitiesStartedOn(booking.unitLabel);
     });
   }
 
@@ -169,28 +173,31 @@ class _AmenitiesScreenState extends State<AmenitiesScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Cancel this booking?'),
+        title: Text(context.l10n.amenitiesCancelBookingTitle),
         content: Text(
           booking.cancelFee > 0
-              ? 'It is late to cancel: a ${formatPaise(booking.cancelFee)} fee goes on your next invoice.'
-              : 'There is no charge.',
+              ? context.l10n.amenitiesLateCancelBody(
+                  formatPaise(booking.cancelFee),
+                )
+              : context.l10n.amenitiesNoCharge,
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('Keep it'),
+            child: Text(context.l10n.amenitiesKeepIt),
           ),
           TextButton(
             onPressed: () => Navigator.of(context).pop(true),
-            child: const Text('Cancel booking'),
+            child: Text(context.l10n.amenitiesCancelBooking),
           ),
         ],
       ),
     );
     if (confirmed != true || !mounted) return;
+    final l10n = context.l10n;
     await _act((token) async {
       await widget.repository.cancel(token, booking.bookingId);
-      return 'Booking cancelled';
+      return l10n.amenitiesBookingCancelled;
     });
   }
 
@@ -198,33 +205,35 @@ class _AmenitiesScreenState extends State<AmenitiesScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Cancel this request?'),
-        content: const Text('There is no charge.'),
+        title: Text(context.l10n.amenitiesCancelRequestTitle),
+        content: Text(context.l10n.amenitiesNoCharge),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('Keep it'),
+            child: Text(context.l10n.amenitiesKeepIt),
           ),
           TextButton(
             onPressed: () => Navigator.of(context).pop(true),
-            child: const Text('Cancel request'),
+            child: Text(context.l10n.amenitiesCancelRequest),
           ),
         ],
       ),
     );
     if (confirmed != true || !mounted) return;
+    final l10n = context.l10n;
     await _act((token) async {
       await widget.repository.cancelOrder(token, order.orderId);
-      return 'Request cancelled';
+      return l10n.amenitiesRequestCancelled;
     });
   }
 
   Future<void> _report(ServiceOrder order) async {
     final message = await askWhatIsWrong(context);
     if (message == null || !mounted) return;
+    final l10n = context.l10n;
     await _act((token) async {
       await widget.repository.reportOrder(token, order.orderId, message);
-      return 'Sent to the desk';
+      return l10n.amenitiesReportSent;
     });
   }
 
@@ -241,7 +250,7 @@ class _AmenitiesScreenState extends State<AmenitiesScreen> {
       ),
     );
     if (!mounted) return;
-    if (asked == true) _say('Asked. Take your things to the desk.');
+    if (asked == true) _say(context.l10n.amenitiesAsked);
     await _load();
   }
 
@@ -276,12 +285,13 @@ class _AmenitiesScreenState extends State<AmenitiesScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Amenities')),
+      appBar: AppBar(title: Text(context.l10n.amenitiesTitle)),
       body: RefreshIndicator(onRefresh: _load, child: _body()),
     );
   }
 
   Widget _body() {
+    final l10n = context.l10n;
     final overview = _overview;
     if (overview == null) {
       return ListView(
@@ -290,8 +300,12 @@ class _AmenitiesScreenState extends State<AmenitiesScreen> {
           if (_error == null)
             const Center(child: CircularProgressIndicator())
           else ...[
-            Text(_error!, style: PavioText.body, textAlign: TextAlign.center),
-            TextButton(onPressed: _load, child: const Text('Try again')),
+            Text(
+              _loadError(_error!),
+              style: PavioText.body,
+              textAlign: TextAlign.center,
+            ),
+            TextButton(onPressed: _load, child: Text(l10n.amenitiesTryAgain)),
           ],
         ],
       );
@@ -308,7 +322,7 @@ class _AmenitiesScreenState extends State<AmenitiesScreen> {
     final oldOrders = _orders.where((o) => !o.needsAttention).toList();
     final laundry = <Widget>[
       if (orders.isNotEmpty || overview.services.isNotEmpty) ...[
-        Text('Laundry and ironing', style: PavioText.h3),
+        Text(l10n.amenitiesLaundryHeading, style: PavioText.h3),
         const SizedBox(height: PavioSpacing.s12),
         for (final order in orders)
           OrderCard(
@@ -322,7 +336,7 @@ class _AmenitiesScreenState extends State<AmenitiesScreen> {
           ElevatedButton.icon(
             onPressed: _showCode,
             icon: const Icon(Icons.qr_code_2),
-            label: const Text('Show my code'),
+            label: Text(l10n.amenitiesShowMyCode),
           ),
           const SizedBox(height: PavioSpacing.s12),
         ],
@@ -337,7 +351,7 @@ class _AmenitiesScreenState extends State<AmenitiesScreen> {
     return ListView(
       padding: const EdgeInsets.all(PavioSpacing.s16),
       children: [
-        if (_error != null) Text(_error!, style: _muted),
+        if (_error != null) Text(_loadError(_error!), style: _muted),
         if (overview.message != null) ...[
           Container(
             padding: const EdgeInsets.all(PavioSpacing.s16),
@@ -366,7 +380,7 @@ class _AmenitiesScreenState extends State<AmenitiesScreen> {
         ],
         if (laundryFirst) ...laundry,
         if (overview.amenities.isNotEmpty) ...[
-          Text('Book a time', style: PavioText.h3),
+          Text(l10n.amenitiesBookTimeHeading, style: PavioText.h3),
           const SizedBox(height: PavioSpacing.s12),
           for (final amenity in overview.amenities)
             _amenityCard(amenity, overview.canBook),
@@ -375,7 +389,7 @@ class _AmenitiesScreenState extends State<AmenitiesScreen> {
         if (overview.amenities.isEmpty &&
             laundry.isEmpty &&
             overview.message == null)
-          Text('There is nothing to book yet.', style: PavioText.body),
+          Text(l10n.amenitiesNothingToBook, style: PavioText.body),
         if (overview.creditLimit != null &&
             (overview.amenities.isNotEmpty ||
                 overview.services.isNotEmpty)) ...[
@@ -389,7 +403,7 @@ class _AmenitiesScreenState extends State<AmenitiesScreen> {
             data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
             child: ExpansionTile(
               tilePadding: EdgeInsets.zero,
-              title: Text('Last 30 days', style: PavioText.label),
+              title: Text(l10n.amenitiesLast30Days, style: PavioText.label),
               children: [
                 for (final booking in past) _pastRow(booking),
                 for (final order in oldOrders) _pastOrderRow(order),
@@ -417,12 +431,13 @@ class _AmenitiesScreenState extends State<AmenitiesScreen> {
     trailing: booking.status == 'booked' && booking.canCancel
         ? TextButton(
             onPressed: _busy ? null : () => _cancel(booking),
-            child: const Text('Cancel'),
+            child: Text(context.l10n.commonCancel),
           )
         : null,
   );
 
   Widget _amenityCard(Amenity amenity, bool canBook) {
+    final l10n = context.l10n;
     final slots = _today[amenity.amenityId];
     Slot? next;
     for (final slot in slots ?? const <Slot>[]) {
@@ -453,7 +468,9 @@ class _AmenitiesScreenState extends State<AmenitiesScreen> {
                   children: [
                     Expanded(child: Text(amenity.name, style: PavioText.h3)),
                     Text(
-                      amenity.price == 0 ? 'Free' : formatPaise(amenity.price),
+                      amenity.price == 0
+                          ? l10n.amenitiesFree
+                          : formatPaise(amenity.price),
                       style: PavioText.h3.copyWith(color: PavioColors.gold800),
                     ),
                   ],
@@ -462,7 +479,7 @@ class _AmenitiesScreenState extends State<AmenitiesScreen> {
                   Text(amenity.description!, style: _muted),
                 if (amenity.freeLeftThisMonth > 0)
                   Text(
-                    '${amenity.freeLeftThisMonth} free left this month',
+                    l10n.amenitiesFreeLeftThisMonth(amenity.freeLeftThisMonth),
                     style: _muted,
                   ),
                 if (slots != null && slots.isNotEmpty) ...[
@@ -473,8 +490,8 @@ class _AmenitiesScreenState extends State<AmenitiesScreen> {
                   const SizedBox(height: PavioSpacing.s8),
                   Text(
                     next != null
-                        ? 'Next free today at ${clockTime(next.startsAt)}'
-                        : 'Nothing left today. See the coming days.',
+                        ? l10n.amenitiesNextFreeToday(clockTime(next.startsAt))
+                        : l10n.amenitiesNothingLeftToday,
                     style: PavioText.sectionTitle.copyWith(
                       color: canBook
                           ? PavioColors.primary700
@@ -491,6 +508,7 @@ class _AmenitiesScreenState extends State<AmenitiesScreen> {
   }
 
   Widget _serviceCard(Service service, bool canBook) {
+    final l10n = context.l10n;
     final radius = BorderRadius.circular(PavioRadius.card);
     final cheapest = service.items.isEmpty
         ? null
@@ -517,7 +535,7 @@ class _AmenitiesScreenState extends State<AmenitiesScreen> {
                     Expanded(child: Text(service.name, style: PavioText.h3)),
                     if (cheapest != null)
                       Text(
-                        'from ${formatPaise(cheapest.price)}',
+                        l10n.amenitiesPriceFrom(formatPaise(cheapest.price)),
                         style: PavioText.label.copyWith(
                           color: PavioColors.gold800,
                         ),
@@ -527,12 +545,12 @@ class _AmenitiesScreenState extends State<AmenitiesScreen> {
                 if (service.description != null)
                   Text(service.description!, style: _muted),
                 Text(
-                  'Ready about ${service.turnaroundHours} hours after drop-off',
+                  l10n.amenitiesReadyAboutAfterDropOff(service.turnaroundHours),
                   style: _muted,
                 ),
                 const SizedBox(height: PavioSpacing.s8),
                 Text(
-                  'Ask for a drop-off',
+                  l10n.amenitiesAskForADropOff,
                   style: PavioText.sectionTitle.copyWith(
                     color: canBook
                         ? PavioColors.primary700
@@ -557,7 +575,9 @@ class _AmenitiesScreenState extends State<AmenitiesScreen> {
       style: _muted,
     ),
     trailing: Text(
-      order.status == 'cancelled' ? 'Cancelled' : 'Collected',
+      order.status == 'cancelled'
+          ? context.l10n.amenitiesCancelled
+          : context.l10n.amenitiesCollected,
       style: _muted,
     ),
   );
@@ -572,12 +592,12 @@ class _AmenitiesScreenState extends State<AmenitiesScreen> {
           minHeight: PavioSpacing.s4,
           color: PavioColors.gold700,
           backgroundColor: PavioColors.line,
-          semanticsLabel: 'Limit for extras used',
+          semanticsLabel: context.l10n.amenitiesLimitSemantics,
         ),
       ),
       const SizedBox(height: PavioSpacing.s8),
       Text(
-        '${formatPaise(owed)} of your ${formatPaise(limit)} limit for extras is in use',
+        context.l10n.amenitiesLimitUsed(formatPaise(owed), formatPaise(limit)),
         style: _muted,
       ),
     ],
@@ -591,9 +611,6 @@ class _AmenitiesScreenState extends State<AmenitiesScreen> {
       style: PavioText.bodySmall,
     ),
     subtitle: Text(slotWhen(booking.startsAt, booking.endsAt), style: _muted),
-    trailing: Text(
-      _statusLabels[booking.status] ?? booking.status,
-      style: _muted,
-    ),
+    trailing: Text(_statusLabel(context.l10n, booking.status), style: _muted),
   );
 }
