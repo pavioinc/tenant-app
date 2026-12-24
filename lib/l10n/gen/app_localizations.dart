@@ -1505,6 +1505,18 @@ abstract class AppLocalizations {
   /// **'Days you will be away'**
   String get foodAwayDays;
 
+  /// No description provided for @foodFirstDayAway.
+  ///
+  /// In en, this message translates to:
+  /// **'First day away'**
+  String get foodFirstDayAway;
+
+  /// No description provided for @foodLastDayAway.
+  ///
+  /// In en, this message translates to:
+  /// **'Last day away'**
+  String get foodLastDayAway;
+
   /// No description provided for @foodCancelItemTitle.
   ///
   /// In en, this message translates to:

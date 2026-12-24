@@ -234,6 +234,8 @@
   "documentsUploading": "അപ്‌ലോഡ് ചെയ്യുന്നു…",
   "documentsVisibility": "നിങ്ങൾ അപ്‌ലോഡ് ചെയ്യുന്ന രേഖകൾ പ്രോപ്പർട്ടി മാനേജർക്ക് കാണാം.",
   "foodAwayDays": "നിങ്ങൾ ഇല്ലാത്ത ദിവസങ്ങൾ",
+  "foodFirstDayAway": "ഇല്ലാത്ത ആദ്യ ദിവസം",
+  "foodLastDayAway": "ഇല്ലാത്ത അവസാന ദിവസം",
   "foodCancelItemTitle": "{item} റദ്ദാക്കണോ?",
   "foodCancelOrder": "ഓർഡർ റദ്ദാക്കുക",
   "foodCancelPause": "ഇടവേള റദ്ദാക്കുക",

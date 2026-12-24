@@ -25,6 +25,7 @@ import 'package:pavio_tenant_app/theme/pavio_theme.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../helpers/l10n.dart';
+import '../../helpers/layout.dart';
 
 class _NothingOpens implements UrlOpener {
   @override
@@ -155,6 +156,8 @@ Future<EmergencyContactsScreen> _emergencyContacts(_Handler handler) async => Em
 );
 
 void main() {
+  setUpAll(loadAppFonts);
+
   setUp(() {
     SharedPreferences.setMockInitialValues({});
     PackageInfo.setMockInitialValues(
@@ -427,6 +430,24 @@ void main() {
         expect(find.text(heading), findsOneWidget);
       }
     });
+  }
+
+  for (final code in ['en', 'ml', 'ta', 'hi', 'te']) {
+    for (final status in ['not_started', 'verified', 'pending', 'failed', 'expired']) {
+      Future<http.Response> handler(http.Request request) async => request.url.path.endsWith('/kyc/status')
+          ? _json({'status': status, 'aadhaar_last4': '1234'}, 200)
+          : _json(_profile(), 200);
+
+      testWidgets('$code: no word of the account menu is broken, KYC $status', (tester) async {
+        await _pump(tester, await _userScreen(handler), code, height: 1800);
+        expect(textFaults(tester, find.byType(UserScreen)), isEmpty);
+      });
+
+      testWidgets('$code: no word of account details is broken, KYC $status', (tester) async {
+        await _pump(tester, await _accountDetails(handler), code, height: 1800);
+        expect(textFaults(tester, find.byType(AccountDetailsScreen)), isEmpty);
+      });
+    }
   }
 
   testWidgets('the account menu names the app language and follows a new choice', (tester) async {

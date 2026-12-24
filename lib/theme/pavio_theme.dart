@@ -80,7 +80,10 @@ class PavioTheme {
         fillColor: PavioColors.white,
         contentPadding: const EdgeInsets.symmetric(horizontal: PavioSpacing.s16),
         labelStyle: PavioText.label,
-        hintStyle: const TextStyle(fontFamily: 'Noto Sans', fontFamilyFallback: pavioFontFallback, fontSize: 16, color: PavioColors.ink400),
+        // Longer languages wrap; with no limit set, both are cut to one line.
+        errorMaxLines: 3,
+        hintMaxLines: 2,
+        hintStyle: const TextStyle(fontFamily: 'Noto Sans', fontFamilyFallback: pavioFontFallback, fontSize: 16, height: 1.25, color: PavioColors.ink400),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(PavioRadius.input),
           borderSide: const BorderSide(color: PavioColors.line, width: 1.5),

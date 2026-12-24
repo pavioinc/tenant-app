@@ -1,7 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -17,6 +16,7 @@ import 'package:pavio_tenant_app/features/rental/rental_repository.dart';
 import 'package:pavio_tenant_app/theme/pavio_theme.dart';
 
 import '../../helpers/l10n.dart';
+import '../../helpers/layout.dart';
 
 class _InMemorySecureStore implements SecureStore {
   final _values = <String, String>{};
@@ -201,29 +201,27 @@ Future<void> _scrollTo(WidgetTester tester, Finder finder) async {
   await tester.pumpAndSettle();
 }
 
-/// The test font draws every code point a full em wide, which leaves the shared offline banner's
-/// text a few letters per line and overflows the screen. The fonts the app ships show what a phone
-/// does.
-Future<void> _loadAppFonts() async {
-  for (final (family, file) in [
-    ('Noto Sans', 'NotoSans'),
-    ('Noto Sans Mono', 'NotoSansMono'),
-    ('Noto Sans Malayalam', 'NotoSansMalayalam'),
-    ('Noto Sans Tamil', 'NotoSansTamil'),
-    ('Noto Sans Telugu', 'NotoSansTelugu'),
-  ]) {
-    final bytes = File('assets/fonts/$file-Variable.ttf').readAsBytesSync();
-    final loader = FontLoader(family)
-      ..addFont(Future.value(ByteData.sublistView(bytes)));
-    await loader.load();
-  }
-}
-
 /// The offline banner's time keeps intl's AM and PM, in Latin letters, in these languages.
 final _amPm = RegExp(r'\b(AM|PM|am|pm)\b');
 
 void main() {
-  setUpAll(_loadAppFonts);
+  setUpAll(loadAppFonts);
+
+  for (final code in ['en', 'ml', 'ta', 'hi', 'te']) {
+    for (final cycle in ['monthly', null]) {
+      testWidgets('$code: no word is broken, billing $cycle', (tester) async {
+        await _show(
+          tester,
+          code,
+          _client(rental: _rental('signed'), requests: _history, cycle: cycle),
+        );
+        // Tall, so that the whole screen is built.
+        tester.view.physicalSize = const Size(360, 2400);
+        await tester.pumpAndSettle();
+        expect(textFaults(tester, find.byType(LeaseScreen)), isEmpty);
+      });
+    }
+  }
 
   for (final code in ['ml', 'ta', 'hi', 'te']) {
     group(code, () {

@@ -847,6 +847,12 @@ class AppLocalizationsTa extends AppLocalizations {
   String get foodAwayDays => 'நீங்கள் வெளியில் இருக்கும் நாட்கள்';
 
   @override
+  String get foodFirstDayAway => 'வெளியில் முதல் நாள்';
+
+  @override
+  String get foodLastDayAway => 'வெளியில் கடைசி நாள்';
+
+  @override
   String foodCancelItemTitle(String item) {
     return '$item ரத்துசெய்யவா?';
   }

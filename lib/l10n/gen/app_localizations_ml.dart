@@ -842,6 +842,12 @@ class AppLocalizationsMl extends AppLocalizations {
   String get foodAwayDays => 'നിങ്ങൾ ഇല്ലാത്ത ദിവസങ്ങൾ';
 
   @override
+  String get foodFirstDayAway => 'ഇല്ലാത്ത ആദ്യ ദിവസം';
+
+  @override
+  String get foodLastDayAway => 'ഇല്ലാത്ത അവസാന ദിവസം';
+
+  @override
   String foodCancelItemTitle(String item) {
     return '$item റദ്ദാക്കണോ?';
   }

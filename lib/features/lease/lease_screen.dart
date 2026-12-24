@@ -816,12 +816,23 @@ class _FactRow extends StatelessWidget {
         horizontal: PavioSpacing.s16,
         vertical: 14,
       ),
-      child: Row(
-        children: [
-          SizedBox(width: 118, child: Text(label, style: _factLabelStyle)),
-          Expanded(child: value),
-        ],
-      ),
+      // Beside each other in English. The other languages' words are too long for the label's
+      // column, or for what it leaves the value, so the value goes underneath.
+      child: context.l10n.localeName == 'en'
+          ? Row(
+              children: [
+                SizedBox(width: 118, child: Text(label, style: _factLabelStyle)),
+                Expanded(child: value),
+              ],
+            )
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(label, style: _factLabelStyle),
+                const SizedBox(height: PavioSpacing.s4),
+                value,
+              ],
+            ),
     );
   }
 }

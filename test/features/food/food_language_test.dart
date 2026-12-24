@@ -1,7 +1,5 @@
 import 'dart:convert';
-import 'dart:io';
 
-import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -17,6 +15,7 @@ import 'package:pavio_tenant_app/l10n/l10n.dart';
 import 'package:pavio_tenant_app/theme/pavio_theme.dart';
 
 import '../../helpers/l10n.dart';
+import '../../helpers/layout.dart';
 
 class _Store implements SecureStore {
   final _values = <String, String>{};
@@ -217,6 +216,9 @@ class _Server {
   bool changesFail = false;
   String? refusal;
 
+  /// The body of the last change asked for.
+  String? sent;
+
   FoodRepository get repository => FoodRepository(
     apiClient: ApiClient(
       httpClient: MockClient((request) async {
@@ -224,6 +226,7 @@ class _Server {
           if (offline) throw const FormatException('offline');
           return _json(overview);
         }
+        sent = request.body;
         if (changesFail) throw const FormatException('offline');
         if (refusal != null) {
           return _json({'error': 'x', 'message': refusal}, 409);
@@ -322,20 +325,8 @@ Future<void> _said(WidgetTester tester, String words) async {
   await _dismiss(tester);
 }
 
-/// The app's own fonts. Flutter's date range header does not wrap, and the test font, a square
-/// for every letter, is too wide for it even in English.
-Future<void> _loadFonts() async {
-  for (final script in ['', 'Malayalam', 'Tamil', 'Telugu']) {
-    final family = script.isEmpty ? 'Noto Sans' : 'Noto Sans $script';
-    final file = File('assets/fonts/NotoSans$script-Variable.ttf');
-    await (FontLoader(family)
-          ..addFont(Future.value(ByteData.sublistView(file.readAsBytesSync()))))
-        .load();
-  }
-}
-
 void main() {
-  setUpAll(_loadFonts);
+  setUpAll(loadAppFonts);
 
   test('English words for times and lists are as before', () {
     expect(mealTime('19:30'), '7:30 PM');
@@ -411,11 +402,16 @@ void main() {
       await _said(tester, l10n.foodPauseEnded);
 
       await _tap(tester, find.text(l10n.foodPauseSomeDays));
-      expect(find.text(l10n.foodAwayDays), findsOneWidget);
-      expect(find.text(l10n.foodPause), findsOneWidget);
+      expect(find.text(l10n.foodFirstDayAway), findsOneWidget);
       _clean(tester);
       await tester.tap(find.text('20').first);
       await tester.pumpAndSettle();
+      final ok = MaterialLocalizations.of(tester.element(find.byType(Dialog))).okButtonLabel;
+      await tester.tap(find.text(ok));
+      await tester.pumpAndSettle();
+      expect(find.text(l10n.foodLastDayAway), findsOneWidget);
+      expect(find.text(l10n.foodPause), findsOneWidget);
+      _clean(tester);
       await tester.tap(find.text('22').first);
       await tester.pumpAndSettle();
       _clean(tester);
@@ -547,6 +543,36 @@ void main() {
       expect(find.text(l10n.amenitiesLoadFailed), findsOneWidget);
       expect(find.text(l10n.amenitiesTryAgain), findsOneWidget);
       _clean(tester);
+    });
+  }
+
+  // Flutter's date pickers give their header one line for each part.
+  for (final code in ['en', 'ml', 'ta', 'hi', 'te']) {
+    testWidgets('$code: every word of the pause date picking is whole', (tester) async {
+      final l10n = lookupAppLocalizations(Locale(code));
+      final server = _Server(_overview(plan: _plan()));
+      await _show(tester, server, code);
+      void whole() => expect(textFaults(tester, find.byType(Dialog)), isEmpty);
+      Future<void> press(Finder finder) async {
+        await tester.tap(finder);
+        await tester.pumpAndSettle();
+      }
+
+      await _tap(tester, find.text(l10n.foodPauseSomeDays));
+      whole();
+      await press(find.text('20').first);
+      whole();
+      // English picks both days in one range picker. The other languages pick one day at a time,
+      // as the range picker's header has no room for their words.
+      if (code != 'en') {
+        final ok = MaterialLocalizations.of(tester.element(find.byType(Dialog))).okButtonLabel;
+        await press(find.text(ok));
+        whole();
+      }
+      await press(find.text('22').first);
+      whole();
+      await press(find.text(l10n.foodPause));
+      expect(jsonDecode(server.sent!), {'from': '2027-01-20', 'to': '2027-01-22'});
     });
   }
 }

@@ -234,6 +234,8 @@
   "documentsUploading": "అప్‌లోడ్ అవుతోంది…",
   "documentsVisibility": "మీరు అప్‌లోడ్ చేసే పత్రాలు మీ ప్రాపర్టీ మేనేజర్‌కు కనిపిస్తాయి.",
   "foodAwayDays": "మీరు లేని రోజులు",
+  "foodFirstDayAway": "మీరు లేని మొదటి రోజు",
+  "foodLastDayAway": "మీరు లేని చివరి రోజు",
   "foodCancelItemTitle": "{item} రద్దు చేయాలా?",
   "foodCancelOrder": "ఆర్డర్ రద్దు చేయండి",
   "foodCancelPause": "విరామం రద్దు చేయండి",

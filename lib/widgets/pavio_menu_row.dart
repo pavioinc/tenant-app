@@ -14,6 +14,7 @@ class PavioMenuRow extends StatelessWidget {
     required this.label,
     this.iconColor,
     this.labelColor,
+    this.badge,
     this.trailing,
     this.onTap,
     this.showCard = true,
@@ -23,6 +24,9 @@ class PavioMenuRow extends StatelessWidget {
   final String label;
   final Color? iconColor;
   final Color? labelColor;
+
+  /// Shown at the end of the label, or under it where the two do not fit on one line.
+  final Widget? badge;
   final Widget? trailing;
   final VoidCallback? onTap;
 
@@ -45,7 +49,18 @@ class PavioMenuRow extends StatelessWidget {
           children: [
             Icon(icon, color: iconColor ?? PavioColors.ink500),
             const SizedBox(width: PavioSpacing.s12),
-            Expanded(child: Text(label, style: PavioText.body.copyWith(color: labelColor))),
+            Expanded(
+              child: badge == null
+                  ? Text(label, style: PavioText.body.copyWith(color: labelColor))
+                  : Wrap(
+                      alignment: WrapAlignment.spaceBetween,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      spacing: PavioSpacing.s8,
+                      runSpacing: PavioSpacing.s4,
+                      children: [Text(label, style: PavioText.body.copyWith(color: labelColor)), badge!],
+                    ),
+            ),
+            if (badge != null) const SizedBox(width: PavioSpacing.s8),
             trailing ?? Icon(Icons.chevron_right, color: PavioColors.ink500),
           ],
         ),

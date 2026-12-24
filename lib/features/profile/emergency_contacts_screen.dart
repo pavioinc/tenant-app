@@ -477,6 +477,7 @@ class _ContactSheetState extends State<_ContactSheet> {
               style: PavioText.body,
               decoration: InputDecoration(
                 hintText: l10n.profileRelationshipHint,
+                maintainHintSize: false,
                 errorText: _error?.call(l10n),
               ),
             ),

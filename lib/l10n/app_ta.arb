@@ -234,6 +234,8 @@
   "documentsUploading": "பதிவேற்றுகிறது…",
   "documentsVisibility": "நீங்கள் பதிவேற்றும் ஆவணங்களை உங்கள் சொத்து மேலாளர் பார்க்க முடியும்.",
   "foodAwayDays": "நீங்கள் வெளியில் இருக்கும் நாட்கள்",
+  "foodFirstDayAway": "வெளியில் முதல் நாள்",
+  "foodLastDayAway": "வெளியில் கடைசி நாள்",
   "foodCancelItemTitle": "{item} ரத்துசெய்யவா?",
   "foodCancelOrder": "ஆர்டரை ரத்துசெய்",
   "foodCancelPause": "நிறுத்தத்தை ரத்துசெய்",

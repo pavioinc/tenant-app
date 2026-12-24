@@ -336,7 +336,11 @@ class _TimeTile extends StatelessWidget {
                     decoration: full ? TextDecoration.lineThrough : null,
                   ),
                 ),
-                if (note != null) Text(note, style: PavioText.caption),
+                // "Yours" is one word, shrunk rather than broken where the tile is too narrow.
+                if (note != null)
+                  slot.mine
+                      ? FittedBox(fit: BoxFit.scaleDown, child: Text(note, style: PavioText.caption))
+                      : Text(note, style: PavioText.caption),
               ],
             ),
           ),

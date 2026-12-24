@@ -31,6 +31,8 @@ class _PavioPasswordFieldState extends State<PavioPasswordField> {
       onSubmitted: widget.onSubmitted,
       decoration: InputDecoration(
         hintText: widget.hintText,
+        // A wrapped hint must not leave the typed words above the middle of the field.
+        maintainHintSize: false,
         errorText: widget.errorText,
         suffixIcon: IconButton(
           icon: Icon(_obscure ? Icons.visibility_outlined : Icons.visibility_off_outlined),

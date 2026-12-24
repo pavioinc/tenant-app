@@ -317,7 +317,7 @@ class _UserScreenState extends State<UserScreen> {
                                 icon: Icons.badge_outlined,
                                 label: l10n.profileAccountDetails,
                                 showCard: false,
-                                trailing: _KycBadge(status: _kycStatus),
+                                badge: _KycBadge.shownFor(_kycStatus) ? _KycBadge(status: _kycStatus) : null,
                                 onTap: () => Navigator.of(context).push(
                                   MaterialPageRoute(
                                     builder: (_) => AccountDetailsScreen(
@@ -638,14 +638,12 @@ class _KycBadge extends StatelessWidget {
 
   final KycStatus? status;
 
+  /// No pill where the property does not offer verification: there is nothing for the
+  /// resident to go and do. A verified resident still sees "Verified".
+  static bool shownFor(KycStatus? kyc) => kyc == null || kyc.available || kyc.isVerified;
+
   @override
   Widget build(BuildContext context) {
-    // No pill where the property does not offer verification: there is nothing for the
-    // resident to go and do. A verified resident still sees "Verified".
-    final kyc = status;
-    if (kyc != null && !kyc.available && !kyc.isVerified) {
-      return const Icon(Icons.chevron_right, color: PavioColors.ink500);
-    }
     final (fg, tint) = switch (status?.status) {
       'verified' => (PavioColors.positiveTextOnTint, PavioColors.positiveTint),
       'pending' => (PavioColors.warningTextOnTint, PavioColors.warningTint),
@@ -653,28 +651,19 @@ class _KycBadge extends StatelessWidget {
       'expired' => (PavioColors.negativeTextOnTint, PavioColors.negativeTint),
       _ => (PavioColors.offlineTextOnTint, PavioColors.offlineTint),
     };
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Container(
-          // A long word in another language wraps instead of squeezing the row's label.
-          constraints: const BoxConstraints(maxWidth: 160),
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-          decoration: BoxDecoration(
-            color: tint,
-            borderRadius: BorderRadius.circular(PavioRadius.pill),
-          ),
-          child: Text(
-            _kycBadgeLabel(status?.status, context.l10n),
-            style: PavioText.caption.copyWith(
-              color: fg,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      decoration: BoxDecoration(
+        color: tint,
+        borderRadius: BorderRadius.circular(PavioRadius.pill),
+      ),
+      child: Text(
+        _kycBadgeLabel(status?.status, context.l10n),
+        style: PavioText.caption.copyWith(
+          color: fg,
+          fontWeight: FontWeight.w600,
         ),
-        const SizedBox(width: PavioSpacing.s8),
-        const Icon(Icons.chevron_right, color: PavioColors.ink500),
-      ],
+      ),
     );
   }
 }

@@ -220,24 +220,17 @@ class _FoodScreenState extends State<FoodScreen> {
     final last = plan.endsOn == null
         ? first.add(const Duration(days: 180))
         : DateTime.parse(plan.endsOn!);
-    final range = await showDateRangePicker(
-      context: context,
-      firstDate: first,
-      lastDate: last,
-      helpText: l10n.foodAwayDays,
-      saveText: l10n.foodPause,
-      // "Start date – End date" does not wrap, and is wider than a phone in some languages.
-      builder: l10n.localeName == 'en'
-          ? null
-          : (context, child) => Theme(
-              data: Theme.of(context).copyWith(
-                datePickerTheme: Theme.of(context).datePickerTheme.copyWith(
-                  rangePickerHeaderHeadlineStyle: PavioText.sectionTitle,
-                ),
-              ),
-              child: child!,
-            ),
-    );
+    // The range picker's header has one line for both days, too little for the words of the
+    // other languages. They pick one day at a time.
+    final range = l10n.localeName == 'en'
+        ? await showDateRangePicker(
+            context: context,
+            firstDate: first,
+            lastDate: last,
+            helpText: l10n.foodAwayDays,
+            saveText: l10n.foodPause,
+          )
+        : await _pickDayByDay(first, last);
     if (range == null || !mounted) return;
     String day(DateTime date) => date.toIso8601String().substring(0, 10);
     await _change(
@@ -245,6 +238,24 @@ class _FoodScreenState extends State<FoodScreen> {
           widget.repository.pause(token, day(range.start), day(range.end)),
       l10n.foodMealsPaused(dayRange(day(range.start), day(range.end))),
     );
+  }
+
+  Future<DateTimeRange?> _pickDayByDay(DateTime first, DateTime last) async {
+    final l10n = context.l10n;
+    Future<DateTime?> pick(DateTime from, String help, [String? confirm]) => showDatePicker(
+      context: context,
+      initialDate: from,
+      firstDate: from,
+      lastDate: last,
+      // Typing a date has labels of its own that do not fit either.
+      initialEntryMode: DatePickerEntryMode.calendarOnly,
+      helpText: help,
+      confirmText: confirm,
+    );
+    final start = await pick(first, l10n.foodFirstDayAway);
+    if (start == null || !mounted) return null;
+    final end = await pick(start, l10n.foodLastDayAway, l10n.foodPause);
+    return end == null ? null : DateTimeRange(start: start, end: end);
   }
 
   Future<void> _endPause(Pause pause) => _change(

@@ -404,38 +404,33 @@ class _KycStatusCard extends StatelessWidget {
         border: Border.all(color: border),
         borderRadius: BorderRadius.circular(PavioRadius.card),
       ),
-      child: Row(
+      // The button goes under the status where the two do not fit side by side.
+      child: Wrap(
+        alignment: WrapAlignment.spaceBetween,
+        crossAxisAlignment: WrapCrossAlignment.center,
         children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  label,
-                  style: PavioText.body.copyWith(
-                    color: fg,
-                    fontWeight: FontWeight.w600,
-                  ),
+          Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                label,
+                style: PavioText.body.copyWith(
+                  color: fg,
+                  fontWeight: FontWeight.w600,
                 ),
-                if (verified && status?.aadhaarLast4 != null) ...[
-                  const SizedBox(height: PavioSpacing.s4),
-                  Text(
-                    'Aadhaar •••• ${status!.aadhaarLast4}', // l10n-ok
-                    style: PavioText.bodySmall.copyWith(color: fg),
-                  ),
-                ],
+              ),
+              if (verified && status?.aadhaarLast4 != null) ...[
+                const SizedBox(height: PavioSpacing.s4),
+                Text(
+                  'Aadhaar •••• ${status!.aadhaarLast4}', // l10n-ok
+                  style: PavioText.bodySmall.copyWith(color: fg),
+                ),
               ],
-            ),
+            ],
           ),
           if (!verified)
-            // A long label wraps here instead of pushing past the card.
-            ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 130),
-              child: TextButton(
-                onPressed: onVerify,
-                child: Text(l10n.profileVerifyNow, textAlign: TextAlign.center),
-              ),
-            ),
+            TextButton(onPressed: onVerify, child: Text(l10n.profileVerifyNow)),
         ],
       ),
     );

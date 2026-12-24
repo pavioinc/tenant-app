@@ -630,6 +630,10 @@ class _NewComplaintSheetState extends State<_NewComplaintSheet> {
             const SizedBox(height: PavioSpacing.s8),
             DropdownButtonFormField<String>(
               initialValue: _category,
+              // As wide and as tall as the words need: a dense one is one line of English high.
+              isExpanded: true,
+              isDense: false,
+              itemHeight: null,
               items: [
                 for (final c in complaintCategories)
                   DropdownMenuItem(

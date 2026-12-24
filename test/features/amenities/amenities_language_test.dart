@@ -17,6 +17,7 @@ import 'package:pavio_tenant_app/l10n/l10n.dart';
 import 'package:pavio_tenant_app/theme/pavio_theme.dart';
 
 import '../../helpers/l10n.dart';
+import '../../helpers/layout.dart';
 
 class _Store implements SecureStore {
   final _values = <String, String>{};
@@ -359,6 +360,19 @@ Future<void> _back(WidgetTester tester) async {
 }
 
 void main() {
+  setUpAll(loadAppFonts);
+
+  for (final code in ['en', 'ml', 'ta', 'hi', 'te']) {
+    testWidgets('$code: no word on a time tile is broken', (tester) async {
+      final l10n = lookupAppLocalizations(Locale(code));
+      await _show(tester, _Server(), code);
+      await _tap(tester, find.text('Washing machine'));
+      for (final note in [l10n.amenitiesSlotYours, l10n.amenitiesSlotFull, l10n.amenitiesSlotFree(2)]) {
+        expect(textFaults(tester, find.text(note)), isEmpty);
+      }
+    });
+  }
+
   test('English words for days and lengths of time are as before', () {
     expect(dayLabel('2027-01-11', _now), 'Mon 11');
     expect(dayInWords('2027-01-09', _now), 'today');

@@ -234,6 +234,7 @@ class _ComplaintDetailScreenState extends State<ComplaintDetailScreen> {
                       textCapitalization: TextCapitalization.sentences,
                       decoration: InputDecoration(
                         hintText: l10n.complaintsAddUpdate,
+                        maintainHintSize: false,
                       ),
                       onSubmitted: (_) => _send(),
                     ),

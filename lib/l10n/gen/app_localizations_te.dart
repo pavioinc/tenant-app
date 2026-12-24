@@ -836,6 +836,12 @@ class AppLocalizationsTe extends AppLocalizations {
   String get foodAwayDays => 'మీరు లేని రోజులు';
 
   @override
+  String get foodFirstDayAway => 'మీరు లేని మొదటి రోజు';
+
+  @override
+  String get foodLastDayAway => 'మీరు లేని చివరి రోజు';
+
+  @override
   String foodCancelItemTitle(String item) {
     return '$item రద్దు చేయాలా?';
   }

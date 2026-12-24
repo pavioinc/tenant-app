@@ -625,6 +625,8 @@
   "documentsUploading": "Uploading…",
   "documentsVisibility": "Documents you upload are visible to your property manager.",
   "foodAwayDays": "Days you will be away",
+  "foodFirstDayAway": "First day away",
+  "foodLastDayAway": "Last day away",
   "foodCancelItemTitle": "Cancel {item}?",
   "@foodCancelItemTitle": {
     "placeholders": {

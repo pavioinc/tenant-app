@@ -234,6 +234,8 @@
   "documentsUploading": "अपलोड हो रहा है…",
   "documentsVisibility": "आपके अपलोड किए दस्तावेज़ आपका प्रॉपर्टी मैनेजर देख सकता है।",
   "foodAwayDays": "जिन दिनों आप बाहर रहेंगे",
+  "foodFirstDayAway": "बाहर रहने का पहला दिन",
+  "foodLastDayAway": "बाहर रहने का आखिरी दिन",
   "foodCancelItemTitle": "{item} रद्द करें?",
   "foodCancelOrder": "ऑर्डर रद्द करें",
   "foodCancelPause": "रोक रद्द करें",

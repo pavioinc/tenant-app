@@ -17,6 +17,7 @@ import 'package:pavio_tenant_app/l10n/l10n.dart';
 import 'package:pavio_tenant_app/theme/pavio_theme.dart';
 
 import '../../helpers/l10n.dart';
+import '../../helpers/layout.dart';
 
 const _codes = ['ml', 'ta', 'hi', 'te'];
 
@@ -194,6 +195,37 @@ Future<void> _noEnglishInList(WidgetTester tester) async {
 }
 
 void main() {
+  setUpAll(loadAppFonts);
+
+  for (final code in ['en', ..._codes]) {
+    final l10n = lookupAppLocalizations(Locale(code));
+
+    testWidgets('$code: the chosen category is shown whole', (tester) async {
+      _phone(tester);
+      await pumpInLanguage(tester, await _list(_server([])), code);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(l10n.complaintsNewRequest));
+      await tester.pumpAndSettle();
+      final field = find.byType(DropdownButtonFormField<String>);
+      for (final category in complaintCategories) {
+        final label = complaintCategoryLabel(l10n, category);
+        await tester.tap(field);
+        await tester.pumpAndSettle();
+        await tester.tap(find.text(label).last);
+        await tester.pumpAndSettle();
+        expect(textFaults(tester, find.descendant(of: field, matching: find.text(label))), isEmpty);
+      }
+    });
+
+    testWidgets('$code: the hint of the reply field is whole', (tester) async {
+      _phone(tester);
+      final client = MockClient((_) async => _json({'notes': <Object>[]}));
+      await pumpInLanguage(tester, await _detail(client), code);
+      await tester.pumpAndSettle();
+      expect(textFaults(tester, find.text(l10n.complaintsAddUpdate)), isEmpty);
+    });
+  }
+
   for (final code in _codes) {
     final l10n = lookupAppLocalizations(Locale(code));
 
