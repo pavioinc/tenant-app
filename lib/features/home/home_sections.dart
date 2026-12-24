@@ -113,14 +113,20 @@ class _DayRow extends StatelessWidget {
               width: timeWidth,
               child: Padding(
                 padding: const EdgeInsets.only(top: PavioSpacing.s12),
-                child: Text(
-                  item.now ? context.l10n.homeNow : clockTime(item.at),
-                  textAlign: TextAlign.right,
-                  style: PavioText.mono.copyWith(
-                    color: item.now
-                        ? PavioColors.primary700
-                        : PavioColors.ink700,
-                    fontWeight: item.now ? FontWeight.w600 : FontWeight.w500,
+                // "Now" is one word in every language, but a long one in some: shrink it to fit
+                // rather than break it in the middle.
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.topRight,
+                  child: Text(
+                    item.now ? context.l10n.homeNow : clockTime(item.at),
+                    textAlign: TextAlign.right,
+                    style: PavioText.mono.copyWith(
+                      color: item.now
+                          ? PavioColors.primary700
+                          : PavioColors.ink700,
+                      fontWeight: item.now ? FontWeight.w600 : FontWeight.w500,
+                    ),
                   ),
                 ),
               ),
