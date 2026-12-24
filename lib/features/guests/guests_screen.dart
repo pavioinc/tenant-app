@@ -175,6 +175,8 @@ class _GuestsScreenState extends State<GuestsScreen> {
       ScaffoldMessenger.of(
         context,
       ).showSnackBar(SnackBar(content: Text(e.message)));
+      // The front desk may have acted since this list was loaded.
+      _load();
     } catch (_) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
@@ -292,9 +294,7 @@ class _GuestCard extends StatelessWidget {
             child: Center(
               child: Text(
                 _initials(guest.name),
-                style: PavioText.badge.copyWith(
-                  color: PavioColors.primary700,
-                ),
+                style: PavioText.badge.copyWith(color: PavioColors.primary700),
               ),
             ),
           ),
@@ -346,11 +346,13 @@ class _GuestCard extends StatelessWidget {
               ],
             ),
           ),
-          IconButton(
-            icon: Icon(Icons.delete_outline, color: PavioColors.negativeFg),
-            tooltip: 'Delete',
-            onPressed: onDelete,
-          ),
+          // Once the front desk has acted on a visit, it stays on record.
+          if (guest.status == 'expected')
+            IconButton(
+              icon: Icon(Icons.delete_outline, color: PavioColors.negativeFg),
+              tooltip: 'Delete',
+              onPressed: onDelete,
+            ),
         ],
       ),
     );

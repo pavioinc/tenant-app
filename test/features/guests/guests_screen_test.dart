@@ -179,6 +179,8 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.textContaining('Inside since'), findsOneWidget);
+      // A visit the front desk has acted on cannot be removed.
+      expect(find.byIcon(Icons.delete_outline), findsNothing);
     },
   );
 
