@@ -218,6 +218,7 @@ void main() {
       await _pump(tester, await _userScreen((_) async => throw Exception('offline')), code);
       expect(find.text(words.profileLoadFailedRetry), findsOneWidget);
       expect(find.text(words.profileTryAgain), findsOneWidget);
+      expect(find.text(words.languageLabel), findsOneWidget);
       _expectTranslated(tester);
     });
 

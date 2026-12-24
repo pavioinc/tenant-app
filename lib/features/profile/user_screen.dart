@@ -237,6 +237,8 @@ class _UserScreenState extends State<UserScreen> {
             ? _ErrorState(
                 message: _error?.call(l10n) ?? l10n.profileLoadFailed,
                 onRetry: _load,
+                // The app language is kept on this phone, so it can still be changed offline.
+                footer: const _AppLanguageRow(),
               )
             : Column(
                 children: [
@@ -645,10 +647,7 @@ class _KycBadge extends StatelessWidget {
       return const Icon(Icons.chevron_right, color: PavioColors.ink500);
     }
     final (fg, tint) = switch (status?.status) {
-      'verified' => (
-        PavioColors.positiveTextOnTint,
-        PavioColors.positiveTint,
-      ),
+      'verified' => (PavioColors.positiveTextOnTint, PavioColors.positiveTint),
       'pending' => (PavioColors.warningTextOnTint, PavioColors.warningTint),
       'failed' ||
       'expired' => (PavioColors.negativeTextOnTint, PavioColors.negativeTint),
@@ -760,15 +759,20 @@ class _PropertyRow extends StatelessWidget {
 }
 
 class _ErrorState extends StatelessWidget {
-  const _ErrorState({required this.message, required this.onRetry});
+  const _ErrorState({
+    required this.message,
+    required this.onRetry,
+    this.footer,
+  });
 
   final String message;
   final VoidCallback onRetry;
+  final Widget? footer;
 
   @override
   Widget build(BuildContext context) {
     return Center(
-      child: Padding(
+      child: SingleChildScrollView(
         padding: const EdgeInsets.all(PavioSpacing.s24),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -783,6 +787,10 @@ class _ErrorState extends StatelessWidget {
               onPressed: onRetry,
               child: Text(context.l10n.profileTryAgain),
             ),
+            if (footer != null) ...[
+              const SizedBox(height: PavioSpacing.s24),
+              footer!,
+            ],
           ],
         ),
       ),
