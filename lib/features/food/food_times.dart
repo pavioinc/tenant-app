@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../core/date_utils.dart';
 import '../../theme/pavio_spacing.dart';
 import '../amenities/slot_times.dart';

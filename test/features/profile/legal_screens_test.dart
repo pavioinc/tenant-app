@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pavio_tenant_app/features/profile/legal_screens.dart';
 import 'package:pavio_tenant_app/theme/pavio_theme.dart';

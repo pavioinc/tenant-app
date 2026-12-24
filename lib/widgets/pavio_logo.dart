@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../theme/pavio_colors.dart';
 
 /// "Pavio mark is a rounded green square (#0F5C4A, radius 11) containing a gold

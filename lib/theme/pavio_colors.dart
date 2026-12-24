@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Ported 1:1 from design_handoff_pavio/README.md's Design Tokens section — the same
 /// source owner-dashboard/app/tokens.css encodes for the web. Keep both in sync by hand;
