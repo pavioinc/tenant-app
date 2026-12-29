@@ -1116,6 +1116,96 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get guestsAdd => 'Add';
+
+  @override
+  String get guestsAddAGuest => 'Add a guest';
+
+  @override
+  String get guestsAddFailed => 'Could not add — try again';
+
+  @override
+  String get guestsAddTitle => 'Add guest';
+
+  @override
+  String get guestsAdding => 'Adding…';
+
+  @override
+  String get guestsDelete => 'Delete';
+
+  @override
+  String get guestsDenied => 'Denied entry';
+
+  @override
+  String get guestsDeparted => 'Departed';
+
+  @override
+  String guestsDepartedAt(String time) {
+    return 'Departed $time';
+  }
+
+  @override
+  String get guestsEmptyMessage =>
+      'Add your visitor here and the front desk will know they\'re coming. Only you and your property manager can see this list.';
+
+  @override
+  String get guestsEmptyTitle => 'Expecting someone?';
+
+  @override
+  String get guestsEnterName => 'Enter a name';
+
+  @override
+  String get guestsInside => 'Inside';
+
+  @override
+  String guestsInsideSince(String time) {
+    return 'Inside since $time';
+  }
+
+  @override
+  String get guestsLoadFailed => 'Could not load your guests — try again';
+
+  @override
+  String get guestsName => 'Name';
+
+  @override
+  String get guestsNotArrived => 'Not arrived yet';
+
+  @override
+  String get guestsNotesOptional => 'Notes (optional)';
+
+  @override
+  String get guestsPhoneOptional => 'Phone (optional)';
+
+  @override
+  String get guestsPickDate => 'Pick a visit date';
+
+  @override
+  String get guestsRemove => 'Remove';
+
+  @override
+  String guestsRemoveBody(String name) {
+    return '\"$name\" will be removed from your guest list. This can\'t be undone.';
+  }
+
+  @override
+  String get guestsRemoveFailed => 'Could not remove — try again';
+
+  @override
+  String get guestsRemoveTitle => 'Remove guest?';
+
+  @override
+  String get guestsTitle => 'Guests';
+
+  @override
+  String get guestsTryAgain => 'Try again';
+
+  @override
+  String guestsVisitDate(String date) {
+    return 'Visit date: $date';
+  }
+
+  @override
   String get homeAccount => 'Account';
 
   @override

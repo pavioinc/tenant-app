@@ -1125,6 +1125,97 @@ class AppLocalizationsMl extends AppLocalizations {
   }
 
   @override
+  String get guestsAdd => 'ചേർക്കുക';
+
+  @override
+  String get guestsAddAGuest => 'അതിഥിയെ ചേർക്കുക';
+
+  @override
+  String get guestsAddFailed => 'ചേർക്കാനായില്ല — വീണ്ടും ശ്രമിക്കുക';
+
+  @override
+  String get guestsAddTitle => 'അതിഥിയെ ചേർക്കുക';
+
+  @override
+  String get guestsAdding => 'ചേർക്കുന്നു…';
+
+  @override
+  String get guestsDelete => 'നീക്കം ചെയ്യുക';
+
+  @override
+  String get guestsDenied => 'പ്രവേശനം നിഷേധിച്ചു';
+
+  @override
+  String get guestsDeparted => 'പോയി';
+
+  @override
+  String guestsDepartedAt(String time) {
+    return 'പോയ സമയം: $time';
+  }
+
+  @override
+  String get guestsEmptyMessage =>
+      'നിങ്ങളുടെ സന്ദർശകനെ ഇവിടെ ചേർക്കുക; അവർ വരുന്ന കാര്യം ഫ്രണ്ട് ഡെസ്ക് അറിയും. ഈ പട്ടിക നിങ്ങൾക്കും നിങ്ങളുടെ പ്രോപ്പർട്ടി മാനേജർക്കും മാത്രമേ കാണാനാകൂ.';
+
+  @override
+  String get guestsEmptyTitle => 'ആരെങ്കിലും വരാനുണ്ടോ?';
+
+  @override
+  String get guestsEnterName => 'പേര് നൽകുക';
+
+  @override
+  String get guestsInside => 'അകത്ത്';
+
+  @override
+  String guestsInsideSince(String time) {
+    return '$time മുതൽ അകത്തുണ്ട്';
+  }
+
+  @override
+  String get guestsLoadFailed =>
+      'നിങ്ങളുടെ അതിഥികളുടെ പട്ടിക ലോഡ് ചെയ്യാനായില്ല — വീണ്ടും ശ്രമിക്കുക';
+
+  @override
+  String get guestsName => 'പേര്';
+
+  @override
+  String get guestsNotArrived => 'എത്തിയിട്ടില്ല';
+
+  @override
+  String get guestsNotesOptional => 'കുറിപ്പുകൾ (നിർബന്ധമില്ല)';
+
+  @override
+  String get guestsPhoneOptional => 'ഫോൺ (നിർബന്ധമില്ല)';
+
+  @override
+  String get guestsPickDate => 'സന്ദർശന തീയതി തിരഞ്ഞെടുക്കുക';
+
+  @override
+  String get guestsRemove => 'നീക്കം ചെയ്യുക';
+
+  @override
+  String guestsRemoveBody(String name) {
+    return '\"$name\" നിങ്ങളുടെ അതിഥി പട്ടികയിൽ നിന്ന് നീക്കം ചെയ്യും. ഇത് പഴയപടിയാക്കാനാകില്ല.';
+  }
+
+  @override
+  String get guestsRemoveFailed => 'നീക്കം ചെയ്യാനായില്ല — വീണ്ടും ശ്രമിക്കുക';
+
+  @override
+  String get guestsRemoveTitle => 'അതിഥിയെ നീക്കം ചെയ്യണോ?';
+
+  @override
+  String get guestsTitle => 'അതിഥികൾ';
+
+  @override
+  String get guestsTryAgain => 'വീണ്ടും ശ്രമിക്കുക';
+
+  @override
+  String guestsVisitDate(String date) {
+    return 'സന്ദർശന തീയതി: $date';
+  }
+
+  @override
   String get homeAccount => 'അക്കൗണ്ട്';
 
   @override

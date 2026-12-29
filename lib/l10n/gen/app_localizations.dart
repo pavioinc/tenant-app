@@ -1949,6 +1949,168 @@ abstract class AppLocalizations {
   /// **'You are on {name}'**
   String foodYouAreOn(String name);
 
+  /// No description provided for @guestsAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get guestsAdd;
+
+  /// No description provided for @guestsAddAGuest.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a guest'**
+  String get guestsAddAGuest;
+
+  /// No description provided for @guestsAddFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not add — try again'**
+  String get guestsAddFailed;
+
+  /// No description provided for @guestsAddTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add guest'**
+  String get guestsAddTitle;
+
+  /// No description provided for @guestsAdding.
+  ///
+  /// In en, this message translates to:
+  /// **'Adding…'**
+  String get guestsAdding;
+
+  /// No description provided for @guestsDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get guestsDelete;
+
+  /// No description provided for @guestsDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Denied entry'**
+  String get guestsDenied;
+
+  /// No description provided for @guestsDeparted.
+  ///
+  /// In en, this message translates to:
+  /// **'Departed'**
+  String get guestsDeparted;
+
+  /// No description provided for @guestsDepartedAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Departed {time}'**
+  String guestsDepartedAt(String time);
+
+  /// No description provided for @guestsEmptyMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Add your visitor here and the front desk will know they\'re coming. Only you and your property manager can see this list.'**
+  String get guestsEmptyMessage;
+
+  /// No description provided for @guestsEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Expecting someone?'**
+  String get guestsEmptyTitle;
+
+  /// No description provided for @guestsEnterName.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a name'**
+  String get guestsEnterName;
+
+  /// No description provided for @guestsInside.
+  ///
+  /// In en, this message translates to:
+  /// **'Inside'**
+  String get guestsInside;
+
+  /// No description provided for @guestsInsideSince.
+  ///
+  /// In en, this message translates to:
+  /// **'Inside since {time}'**
+  String guestsInsideSince(String time);
+
+  /// No description provided for @guestsLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load your guests — try again'**
+  String get guestsLoadFailed;
+
+  /// No description provided for @guestsName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get guestsName;
+
+  /// No description provided for @guestsNotArrived.
+  ///
+  /// In en, this message translates to:
+  /// **'Not arrived yet'**
+  String get guestsNotArrived;
+
+  /// No description provided for @guestsNotesOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes (optional)'**
+  String get guestsNotesOptional;
+
+  /// No description provided for @guestsPhoneOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone (optional)'**
+  String get guestsPhoneOptional;
+
+  /// No description provided for @guestsPickDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a visit date'**
+  String get guestsPickDate;
+
+  /// No description provided for @guestsRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get guestsRemove;
+
+  /// No description provided for @guestsRemoveBody.
+  ///
+  /// In en, this message translates to:
+  /// **'\"{name}\" will be removed from your guest list. This can\'t be undone.'**
+  String guestsRemoveBody(String name);
+
+  /// No description provided for @guestsRemoveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not remove — try again'**
+  String get guestsRemoveFailed;
+
+  /// No description provided for @guestsRemoveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove guest?'**
+  String get guestsRemoveTitle;
+
+  /// No description provided for @guestsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Guests'**
+  String get guestsTitle;
+
+  /// No description provided for @guestsTryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get guestsTryAgain;
+
+  /// No description provided for @guestsVisitDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Visit date: {date}'**
+  String guestsVisitDate(String date);
+
   /// No description provided for @homeAccount.
   ///
   /// In en, this message translates to:

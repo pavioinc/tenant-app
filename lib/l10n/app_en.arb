@@ -935,6 +935,61 @@
       }
     }
   },
+  "guestsAdd": "Add",
+  "guestsAddAGuest": "Add a guest",
+  "guestsAddFailed": "Could not add — try again",
+  "guestsAddTitle": "Add guest",
+  "guestsAdding": "Adding…",
+  "guestsDelete": "Delete",
+  "guestsDenied": "Denied entry",
+  "guestsDeparted": "Departed",
+  "guestsDepartedAt": "Departed {time}",
+  "@guestsDepartedAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "guestsEmptyMessage": "Add your visitor here and the front desk will know they're coming. Only you and your property manager can see this list.",
+  "guestsEmptyTitle": "Expecting someone?",
+  "guestsEnterName": "Enter a name",
+  "guestsInside": "Inside",
+  "guestsInsideSince": "Inside since {time}",
+  "@guestsInsideSince": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "guestsLoadFailed": "Could not load your guests — try again",
+  "guestsName": "Name",
+  "guestsNotArrived": "Not arrived yet",
+  "guestsNotesOptional": "Notes (optional)",
+  "guestsPhoneOptional": "Phone (optional)",
+  "guestsPickDate": "Pick a visit date",
+  "guestsRemove": "Remove",
+  "guestsRemoveBody": "\"{name}\" will be removed from your guest list. This can't be undone.",
+  "@guestsRemoveBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "guestsRemoveFailed": "Could not remove — try again",
+  "guestsRemoveTitle": "Remove guest?",
+  "guestsTitle": "Guests",
+  "guestsTryAgain": "Try again",
+  "guestsVisitDate": "Visit date: {date}",
+  "@guestsVisitDate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "homeAccount": "Account",
   "homeAcrossBills": "{count, plural, one{Across {count} bill} other{Across {count} bills}}",
   "@homeAcrossBills": {

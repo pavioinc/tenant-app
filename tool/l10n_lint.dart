@@ -40,9 +40,6 @@ void main() {
     final path = file.path;
     // The messages themselves, and the legal texts, which stay in English on purpose.
     if (!path.endsWith('.dart') || path.startsWith('lib/l10n/') || path.endsWith('legal_screens.dart')) continue;
-    // The Guests screen is converted in its own pull request, stacked on the other guest screen work.
-    // Remove this skip when the Guests screen is converted.
-    if (path == 'lib/features/guests/guests_screen.dart') continue;
     final source = file.readAsStringSync();
     final lines = source.split('\n');
     for (final pattern in _patterns) {
