@@ -17,6 +17,7 @@ import '../auth/auth_repository.dart';
 import '../rental/agreement_sign_screen.dart';
 import '../rental/rental_repository.dart';
 import '../renewal/renewal_repository.dart';
+import '../../widgets/pavio_fit.dart';
 
 String _cycleLabel(AppLocalizations l10n, String cycleType) =>
     switch (cycleType) {
@@ -272,7 +273,7 @@ class _LeaseScreenState extends State<LeaseScreen> {
     final rental = _rental;
     final l10n = context.l10n;
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.leaseTitle)),
+      appBar: AppBar(title: PavioAppBarTitle(l10n.leaseTitle)),
       body: SafeArea(
         child: _loading
             ? const _LeaseLoadingSkeleton()
@@ -410,7 +411,7 @@ class _LeaseScreenState extends State<LeaseScreen> {
                                 child: Row(
                                   children: [
                                     Expanded(
-                                      child: Text(
+                                      child: PavioWholeWords(
                                         r.requestedEndDate != null
                                             ? l10n.renewalRequestedEndDate(
                                                 formatDisplayDate(
@@ -856,6 +857,16 @@ class _PreferredDateField extends StatelessWidget {
         : formatDisplayDate(
             '${value.year.toString().padLeft(4, '0')}-${value.month.toString().padLeft(2, '0')}-${value.day.toString().padLeft(2, '0')}',
           );
+    final name = Text(
+      label,
+      style: PavioText.body.copyWith(
+        color: value == null ? PavioColors.ink500 : PavioColors.ink900,
+      ),
+    );
+    final action = Text(
+      value == null ? l10n.renewalDateOptional : l10n.renewalDateChange,
+      style: _factLabelStyle.copyWith(color: PavioColors.primary700),
+    );
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(PavioRadius.button),
@@ -873,18 +884,24 @@ class _PreferredDateField extends StatelessWidget {
             Icon(Icons.event_outlined, size: 19, color: PavioColors.ink500),
             const SizedBox(width: PavioSpacing.s12),
             Expanded(
-              child: Text(
-                label,
-                style: PavioText.body.copyWith(
-                  color: value == null
-                      ? PavioColors.ink500
-                      : PavioColors.ink900,
-                ),
-              ),
-            ),
-            Text(
-              value == null ? l10n.renewalDateOptional : l10n.renewalDateChange,
-              style: _factLabelStyle.copyWith(color: PavioColors.primary700),
+              // Beside each other in English. In other languages the second word goes under
+              // the first where the two do not fit on one line.
+              child: l10n.localeName == 'en'
+                  ? Row(
+                      children: [
+                        Expanded(child: name),
+                        action,
+                      ],
+                    )
+                  : Padding(
+                      padding: const EdgeInsets.symmetric(vertical: PavioSpacing.s8),
+                      child: Wrap(
+                        alignment: WrapAlignment.spaceBetween,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        spacing: PavioSpacing.s8,
+                        children: [name, action],
+                      ),
+                    ),
             ),
           ],
         ),

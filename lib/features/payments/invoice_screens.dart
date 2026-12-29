@@ -8,6 +8,7 @@ import '../../theme/pavio_spacing.dart';
 import '../../theme/pavio_text_styles.dart';
 import 'billing_repository.dart';
 import 'money.dart';
+import '../../widgets/pavio_fit.dart';
 
 String _statusLabel(AppLocalizations l10n, String status) => switch (status) {
   'pending' => l10n.paymentsStatusToPay,
@@ -83,7 +84,7 @@ class InvoiceListScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(context.l10n.paymentsInvoices)),
+      appBar: AppBar(title: PavioAppBarTitle(context.l10n.paymentsInvoices)),
       body: _Loaded<List<InvoiceSummary>>(
         load: () => billing.invoices(token),
         builder: (invoices) => invoices.isEmpty
@@ -188,7 +189,7 @@ class InvoiceDetailScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(context.l10n.paymentsInvoice)),
+      appBar: AppBar(title: PavioAppBarTitle(context.l10n.paymentsInvoice)),
       body: _Loaded<InvoiceDetail>(
         load: () => billing.invoice(token, invoiceId),
         builder: (invoice) => ListView(

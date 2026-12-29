@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import '../l10n/l10n.dart';
 import '../theme/pavio_text_styles.dart';
+import 'pavio_fit.dart';
 
 /// Obscured by default with a show/hide toggle — was previously a plain permanent
 /// `obscureText: true` duplicated identically in both Login and Signup, with no way to
@@ -30,7 +31,7 @@ class _PavioPasswordFieldState extends State<PavioPasswordField> {
       style: PavioText.body,
       onSubmitted: widget.onSubmitted,
       decoration: InputDecoration(
-        hintText: widget.hintText,
+        hint: widget.hintText == null ? null : PavioHint(widget.hintText!),
         errorText: widget.errorText,
         suffixIcon: IconButton(
           icon: Icon(_obscure ? Icons.visibility_outlined : Icons.visibility_off_outlined),

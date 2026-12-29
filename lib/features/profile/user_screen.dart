@@ -21,6 +21,7 @@ import 'emergency_contacts_screen.dart';
 import 'legal_screens.dart';
 import 'notifications_screen.dart';
 import 'profile_repository.dart';
+import '../../widgets/pavio_fit.dart';
 
 /// Reached from HomeScreen's header person icon (2026-08-27 redesign, replacing the old
 /// ProfileScreen/SettingsScreen split) — one menu for identity, property, and app-level
@@ -196,6 +197,7 @@ class _UserScreenState extends State<UserScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
+        scrollable: true,
         title: Text(context.l10n.profileSignOutTitle),
         content: Text(context.l10n.profileSignOutBody),
         actions: [
@@ -223,7 +225,7 @@ class _UserScreenState extends State<UserScreen> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.profileAccountTitle)),
+      appBar: AppBar(title: PavioAppBarTitle(l10n.profileAccountTitle)),
       body: SafeArea(
         child: _loading
             ? const _UserScreenLoadingSkeleton()
@@ -657,11 +659,15 @@ class _KycBadge extends StatelessWidget {
         color: tint,
         borderRadius: BorderRadius.circular(PavioRadius.pill),
       ),
-      child: Text(
-        _kycBadgeLabel(status?.status, context.l10n),
-        style: PavioText.caption.copyWith(
-          color: fg,
-          fontWeight: FontWeight.w600,
+      // One word in some languages, and wider than the row leaves on a narrow phone.
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Text(
+          _kycBadgeLabel(status?.status, context.l10n),
+          style: PavioText.caption.copyWith(
+            color: fg,
+            fontWeight: FontWeight.w600,
+          ),
         ),
       ),
     );

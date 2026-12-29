@@ -24,6 +24,7 @@ import 'package:pavio_tenant_app/features/profile/profile_repository.dart';
 import 'package:pavio_tenant_app/features/rental/agreement_sign_screen.dart';
 import 'package:pavio_tenant_app/features/rental/rental_repository.dart';
 import 'package:pavio_tenant_app/theme/pavio_theme.dart';
+import 'package:pavio_tenant_app/widgets/pavio_fit.dart';
 
 import '../helpers/l10n.dart';
 import '../helpers/layout.dart';
@@ -166,6 +167,8 @@ Future<void> _show(WidgetTester tester, String name, String code, double width, 
 
 bool _multiline(TextField field) => field.maxLines != 1;
 
+String? _hint(TextField field) => field.decoration?.hintText ?? (field.decoration?.hint as PavioHint?)?.text;
+
 void main() {
   setUpAll(loadAppFonts);
 
@@ -176,7 +179,7 @@ void main() {
       for (final name in _screens().keys) {
         await _show(tester, name, code, 360, 1);
         for (final field in tester.widgetList<TextField>(find.byType(TextField))) {
-          final hint = field.decoration?.hintText;
+          final hint = _hint(field);
           if (hint == null || _multiline(field)) continue;
           seen++;
           faults.addAll(textFaults(tester, find.text(hint)).map((fault) => '$name: $fault'));
@@ -196,7 +199,7 @@ void main() {
         for (final name in _screens().keys) {
           await _show(tester, name, code, width, scale);
           for (final field in tester.widgetList<TextField>(find.byType(TextField))) {
-            final hint = field.decoration?.hintText;
+            final hint = _hint(field);
             if (hint == null || !_multiline(field)) continue;
             seen++;
             faults.addAll([
@@ -218,12 +221,12 @@ void main() {
           final fields = find.byType(TextField);
           for (var i = 0; i < fields.evaluate().length; i++) {
             final field = tester.widget<TextField>(fields.at(i));
-            if (field.decoration?.hintText == null || _multiline(field)) continue;
+            if (_hint(field) == null || _multiline(field)) continue;
             final height = tester.getSize(fields.at(i)).height;
             field.controller!.text = 'abc';
             await tester.pumpAndSettle();
             final typed = tester.getSize(fields.at(i)).height;
-            if (typed != height) faults.add('$name x$scale ${field.decoration!.hintText}: $height to $typed');
+            if (typed != height) faults.add('$name x$scale ${_hint(field)}: $height to $typed');
           }
         }
       }

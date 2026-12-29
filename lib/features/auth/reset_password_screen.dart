@@ -9,6 +9,7 @@ import '../../widgets/pavio_language_picker.dart';
 import '../../widgets/pavio_password_field.dart';
 import 'auth_repository.dart';
 import 'login_screen.dart';
+import '../../widgets/pavio_fit.dart';
 
 /// Second half of the forgot-password flow — [ForgotPasswordScreen] pushes here after
 /// requesting a reset code. No deep-link handling yet (see auth-service's
@@ -86,7 +87,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.authResetPassword)),
+      appBar: AppBar(title: PavioAppBarTitle(l10n.authResetPassword)),
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(PavioSpacing.s24, PavioSpacing.s8, PavioSpacing.s24, PavioSpacing.s24),
@@ -108,7 +109,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
               TextField(
                 controller: _tokenController,
                 style: PavioText.body,
-                decoration: InputDecoration(hintText: l10n.authResetCodeHint, errorText: _tokenError?.call(l10n)),
+                decoration: InputDecoration(hint: PavioHint(l10n.authResetCodeHint), errorText: _tokenError?.call(l10n)),
               ),
               const SizedBox(height: PavioSpacing.s16),
               Text(l10n.authNewPassword, style: PavioText.label),

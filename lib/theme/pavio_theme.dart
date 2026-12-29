@@ -10,7 +10,11 @@ import 'pavio_text_styles.dart';
 class PavioTheme {
   PavioTheme._();
 
-  static ThemeData light() {
+  static const _longDates = {'ml', 'ta', 'te'};
+
+  /// [language] is the app's: some languages write a date too long for the date picker's
+  /// header, which keeps to one line.
+  static ThemeData light({String language = 'en'}) {
     final colorScheme = ColorScheme.fromSeed(
       seedColor: PavioColors.primary700,
       brightness: Brightness.light,
@@ -80,10 +84,10 @@ class PavioTheme {
         fillColor: PavioColors.white,
         contentPadding: const EdgeInsets.symmetric(horizontal: PavioSpacing.s16),
         labelStyle: PavioText.label,
-        // Longer languages wrap; with no limit set, an error is cut to one line. Four lines keep
+        // Longer languages wrap; with no limit set, an error is cut to one line. Six lines keep
         // every error whole with larger text on a narrow phone. No limit for hints here: it would
         // also override the multiline fields, which show as many lines of hint as they have.
-        errorMaxLines: 4,
+        errorMaxLines: 6,
         hintStyle: const TextStyle(fontFamily: 'Noto Sans', fontFamilyFallback: pavioFontFallback, fontSize: 16, color: PavioColors.ink400),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(PavioRadius.input),
@@ -106,6 +110,9 @@ class PavioTheme {
           borderSide: const BorderSide(color: PavioColors.surface, width: 1.5),
         ),
       ),
+      datePickerTheme: _longDates.contains(language)
+          ? DatePickerThemeData(headerHeadlineStyle: PavioText.h1.copyWith(fontSize: 20))
+          : null,
       cardTheme: CardThemeData(
         color: PavioColors.white,
         elevation: 0,

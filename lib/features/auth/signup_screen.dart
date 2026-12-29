@@ -10,6 +10,7 @@ import '../../widgets/pavio_password_field.dart';
 import '../home/home_screen.dart';
 import 'auth_repository.dart';
 import 'login_screen.dart';
+import '../../widgets/pavio_fit.dart';
 
 /// General, standalone Pavio platform signup for renters — first/last name, email,
 /// password, and an optional birthdate, independent of any org/property (see
@@ -129,7 +130,7 @@ class _SignupScreenState extends State<SignupScreen> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     return Scaffold(
-      appBar: AppBar(leading: const BackButton(), title: Text(l10n.authCreateAccountTitle)),
+      appBar: AppBar(leading: const BackButton(), title: PavioAppBarTitle(l10n.authCreateAccountTitle)),
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(PavioSpacing.s24, PavioSpacing.s8, PavioSpacing.s24, PavioSpacing.s24),
@@ -181,7 +182,7 @@ class _SignupScreenState extends State<SignupScreen> {
                 controller: _firstNameController,
                 autofillHints: const [AutofillHints.givenName],
                 style: PavioText.body,
-                decoration: InputDecoration(hintText: l10n.authFirstNameExample),
+                decoration: InputDecoration(hint: PavioHint(l10n.authFirstNameExample)),
               ),
               const SizedBox(height: PavioSpacing.s16),
               Text(l10n.authLastName, style: PavioText.label),
@@ -190,7 +191,7 @@ class _SignupScreenState extends State<SignupScreen> {
                 controller: _lastNameController,
                 autofillHints: const [AutofillHints.familyName],
                 style: PavioText.body,
-                decoration: InputDecoration(hintText: l10n.authLastNameExample),
+                decoration: InputDecoration(hint: PavioHint(l10n.authLastNameExample)),
               ),
               const SizedBox(height: PavioSpacing.s16),
               Text(l10n.authBirthdate, style: PavioText.label),
@@ -201,7 +202,7 @@ class _SignupScreenState extends State<SignupScreen> {
                 style: PavioText.body,
                 controller: _birthdateController,
                 decoration: InputDecoration(
-                  hintText: l10n.authBirthdateFormat,
+                  hint: PavioHint(l10n.authBirthdateFormat),
                   suffixIcon: const Icon(Icons.calendar_today_outlined, size: 20),
                 ),
               ),

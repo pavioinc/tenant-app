@@ -6,6 +6,7 @@ import '../../theme/pavio_text_styles.dart';
 import '../../widgets/pavio_button.dart';
 import '../../widgets/pavio_password_field.dart';
 import '../auth/auth_repository.dart';
+import '../../widgets/pavio_fit.dart';
 
 class ChangePasswordScreen extends StatefulWidget {
   const ChangePasswordScreen({super.key, this.authRepository});
@@ -72,7 +73,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.profileChangePassword)),
+      appBar: AppBar(title: PavioAppBarTitle(l10n.profileChangePassword)),
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(PavioSpacing.s24),

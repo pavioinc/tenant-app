@@ -15,6 +15,7 @@ import '../../widgets/pavio_stale_banner.dart';
 import '../auth/auth_repository.dart';
 import '../payments/money.dart';
 import 'vehicles_repository.dart';
+import '../../widgets/pavio_fit.dart';
 
 const _vehicleTypeIcons = {
   'bike': Icons.two_wheeler,
@@ -135,6 +136,7 @@ class _VehiclesScreenState extends State<VehiclesScreen> {
       await showDialog<bool>(
         context: context,
         builder: (context) => AlertDialog(
+          scrollable: true,
           title: Text(title),
           content: Text(body),
           actions: [
@@ -230,6 +232,7 @@ class _VehiclesScreenState extends State<VehiclesScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
+        scrollable: true,
         title: Text(context.l10n.vehiclesRemoveTitle),
         content: Text(context.l10n.vehiclesRemoveBody(vehicle.plateNumber)),
         actions: [
@@ -317,7 +320,7 @@ class _VehiclesScreenState extends State<VehiclesScreen> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.vehiclesTitle)),
+      appBar: AppBar(title: PavioAppBarTitle(l10n.vehiclesTitle)),
       body: SafeArea(
         child: _loading
             ? const PavioSkeletonList()

@@ -5,6 +5,7 @@ import '../../theme/pavio_colors.dart';
 import '../../theme/pavio_spacing.dart';
 import '../../theme/pavio_text_styles.dart';
 import '../../widgets/pavio_button.dart';
+import '../../widgets/pavio_fit.dart';
 
 const supportEmail = 'support@pavio.tech';
 
@@ -65,7 +66,7 @@ class _AppFeedbackScreenState extends State<AppFeedbackScreen> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.profileAppFeedback)),
+      appBar: AppBar(title: PavioAppBarTitle(l10n.profileAppFeedback)),
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(PavioSpacing.s24),

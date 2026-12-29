@@ -6,6 +6,7 @@ import '../../theme/pavio_text_styles.dart';
 import '../amenities/slot_times.dart';
 import '../food/veg_mark.dart';
 import 'home_agenda.dart';
+import '../../widgets/pavio_fit.dart';
 
 /// Something the resident should act on, with no particular time on it.
 class HomeNotice extends StatelessWidget {
@@ -34,7 +35,7 @@ class HomeNotice extends StatelessWidget {
         child: ListTile(
           shape: RoundedRectangleBorder(borderRadius: radius),
           leading: Icon(icon, color: PavioColors.warningTextOnTint),
-          title: Text(
+          title: PavioWholeWords(
             text,
             style: PavioText.body.copyWith(fontWeight: FontWeight.w600),
           ),
@@ -256,7 +257,8 @@ class StayRow extends StatelessWidget {
                     if (status != null)
                       Text(
                         status!,
-                        maxLines: 2,
+                        // Three, so that a date stays whole with larger text.
+                        maxLines: 3,
                         overflow: TextOverflow.ellipsis,
                         style: PavioText.bodySmall.copyWith(
                           color: PavioColors.ink500,
@@ -288,7 +290,7 @@ class ShortcutRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final perRow =
         context.l10n.localeName != 'en' ||
-            MediaQuery.textScalerOf(context).scale(13) > 17
+            MediaQuery.textScalerOf(context).scale(13) > 16
         ? 2
         : shortcuts.length;
     return Column(

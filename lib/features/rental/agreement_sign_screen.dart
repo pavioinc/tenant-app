@@ -7,6 +7,7 @@ import '../../theme/pavio_text_styles.dart';
 import '../../widgets/pavio_button.dart';
 import '../auth/auth_repository.dart';
 import 'rental_repository.dart';
+import '../../widgets/pavio_fit.dart';
 
 String _formatInr(int amountMinor) => '₹${(amountMinor / 100).toStringAsFixed(0)}';
 
@@ -76,14 +77,14 @@ class _AgreementSignScreenState extends State<AgreementSignScreen> {
     final clauses = agreement.terms.split('\n').where((line) => line.trim().isNotEmpty).toList();
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.leaseReviewSign)),
+      appBar: AppBar(title: PavioAppBarTitle(l10n.leaseReviewSign)),
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(PavioSpacing.s24),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(l10n.leaseAgreementTitle, style: PavioText.h2),
+              PavioWholeWords(l10n.leaseAgreementTitle, style: PavioText.h2),
               const SizedBox(height: PavioSpacing.s16),
               Text(l10n.leaseMonthlyRent, style: PavioText.label.copyWith(color: PavioColors.ink500)),
               const SizedBox(height: PavioSpacing.s4),
@@ -115,7 +116,7 @@ class _AgreementSignScreenState extends State<AgreementSignScreen> {
               TextField(
                 controller: _nameController,
                 style: PavioText.body,
-                decoration: InputDecoration(hintText: l10n.leaseFullNameHint),
+                decoration: InputDecoration(hint: PavioHint(l10n.leaseFullNameHint)),
                 onChanged: (_) => setState(() {}),
               ),
               const SizedBox(height: PavioSpacing.s16),

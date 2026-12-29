@@ -194,7 +194,9 @@ class _ServiceRequestSheetState extends State<ServiceRequestSheet> {
               TextField(
                 controller: _note,
                 maxLength: 300,
-                decoration: InputDecoration(labelText: l10n.amenitiesNoteLabel),
+                decoration: InputDecoration(
+                  label: FittedBox(fit: BoxFit.scaleDown, child: Text(l10n.amenitiesNoteLabel)),
+                ),
               ),
               if (failure != null) ...[
                 Text(

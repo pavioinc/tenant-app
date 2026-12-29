@@ -27,7 +27,7 @@ class PavioTenantApp extends StatelessWidget {
       valueListenable: AppLanguage.instance,
       builder: (context, locale, _) => MaterialApp(
         title: 'Pavio',
-        theme: PavioTheme.light(),
+        theme: PavioTheme.light(language: locale.languageCode),
         locale: locale,
         supportedLocales: AppLocalizations.supportedLocales,
         // Built-in widgets (date pickers, tooltips) come from material_ui's own translations, which

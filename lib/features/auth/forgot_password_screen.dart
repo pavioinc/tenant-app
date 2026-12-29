@@ -8,6 +8,7 @@ import '../../widgets/pavio_button.dart';
 import '../../widgets/pavio_language_picker.dart';
 import 'auth_repository.dart';
 import 'reset_password_screen.dart';
+import '../../widgets/pavio_fit.dart';
 
 /// First half of the forgot-password flow, reached from LoginScreen — see
 /// ResetPasswordScreen for the code-entry half. auth-service's POST /password/forgot
@@ -68,7 +69,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.authForgotPasswordTitle)),
+      appBar: AppBar(title: PavioAppBarTitle(l10n.authForgotPasswordTitle)),
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(PavioSpacing.s24, PavioSpacing.s8, PavioSpacing.s24, PavioSpacing.s24),

@@ -15,6 +15,7 @@ import '../kyc/kyc_repository.dart';
 import '../kyc/kyc_screen.dart';
 import 'change_password_screen.dart';
 import 'profile_repository.dart';
+import '../../widgets/pavio_fit.dart';
 
 /// UserScreen's "Account Details" row — the identity/editable-contact half of what used
 /// to be the single ProfileScreen (see 2026-08-27 redesign). Name and account email stay
@@ -168,7 +169,7 @@ class _AccountDetailsScreenState extends State<AccountDetailsScreen> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.profileAccountDetails)),
+      appBar: AppBar(title: PavioAppBarTitle(l10n.profileAccountDetails)),
       body: SafeArea(
         child: _loading
             ? const _AccountDetailsLoadingSkeleton()

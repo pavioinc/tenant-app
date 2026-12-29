@@ -3,6 +3,7 @@ import '../../l10n/l10n.dart';
 import '../../theme/pavio_colors.dart';
 import '../../theme/pavio_spacing.dart';
 import '../../theme/pavio_text_styles.dart';
+import '../../widgets/pavio_fit.dart';
 
 /// UserScreen's "Notifications" row. Deliberately read-only — notification-service only
 /// has a device-token register/unregister API (see push_notifications.dart); there is no
@@ -16,7 +17,7 @@ class NotificationsScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.profileNotifications)),
+      appBar: AppBar(title: PavioAppBarTitle(l10n.profileNotifications)),
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.all(PavioSpacing.s24),

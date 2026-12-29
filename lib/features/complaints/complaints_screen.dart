@@ -15,6 +15,7 @@ import '../auth/auth_repository.dart';
 import '../rental/rental_repository.dart';
 import 'complaint_detail_screen.dart';
 import 'complaints_repository.dart';
+import '../../widgets/pavio_fit.dart';
 
 const _cardTitleStyle = TextStyle(
   fontFamily: 'Noto Sans',
@@ -168,7 +169,7 @@ class _ComplaintsScreenState extends State<ComplaintsScreen> {
         : resolvedItems;
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.complaintsTitle)),
+      appBar: AppBar(title: PavioAppBarTitle(l10n.complaintsTitle)),
       body: SafeArea(
         child: _loading
             ? const PavioSkeletonList()
@@ -536,8 +537,8 @@ class _NewRequestBar extends StatelessWidget {
         color: PavioColors.white,
         border: Border(top: BorderSide(color: PavioColors.line)),
       ),
-      child: SizedBox(
-        height: 52,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 52),
         child: ElevatedButton.icon(
           onPressed: onPressed,
           icon: const Icon(Icons.add, size: 20),

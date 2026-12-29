@@ -11,6 +11,7 @@ import '../../widgets/pavio_skeleton.dart';
 import '../../widgets/pavio_stale_banner.dart';
 import '../auth/auth_repository.dart';
 import 'contacts_repository.dart';
+import '../../widgets/pavio_fit.dart';
 
 const _avatarColors = [
   PavioColors.primary700,
@@ -131,7 +132,7 @@ class _ContactsScreenState extends State<ContactsScreen> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.contactsTitle)),
+      appBar: AppBar(title: PavioAppBarTitle(l10n.contactsTitle)),
       body: SafeArea(
         child: _loading
             ? const PavioSkeletonList()
@@ -333,15 +334,17 @@ class _OutlinedLabelAction extends StatelessWidget {
             Icon(icon, size: 18, color: PavioColors.primary700),
             const SizedBox(width: PavioSpacing.s4 + 3),
             Flexible(
-              child: Text(
-                label,
-                style: PavioText.body.copyWith(
-                  color: PavioColors.primary700,
-                  fontWeight: FontWeight.w600,
-                  fontSize: 14,
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  label,
+                  style: PavioText.body.copyWith(
+                    color: PavioColors.primary700,
+                    fontWeight: FontWeight.w600,
+                    fontSize: 14,
+                  ),
+                  maxLines: 1,
                 ),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
               ),
             ),
           ],

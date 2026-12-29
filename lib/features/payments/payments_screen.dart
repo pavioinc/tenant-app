@@ -17,6 +17,7 @@ import 'billing_repository.dart';
 import 'invoice_screens.dart';
 import 'money.dart';
 import 'payments_repository.dart';
+import '../../widgets/pavio_fit.dart';
 
 /// Indian digit grouping (last 3 digits, then pairs: ₹1,03,000) — the mock's own "₹3,300"
 /// needs it and no screen in this app has ever grouped digits at all (every other
@@ -82,6 +83,9 @@ String _paymentSubtitle(AppLocalizations l10n, TenantTransaction transaction) {
   final method = transaction.subtitle;
   return method != null ? '$paidOn · ${_methodLabel(l10n, method)}' : paidOn;
 }
+
+/// Below the width the app is designed for.
+bool _narrow(BuildContext context) => MediaQuery.sizeOf(context).width < 340;
 
 /// Redesigned (doc option "1c") from a single bordered box stacking a summary, a CTA and
 /// a nav row (IA-8) into: a gold hero that's the one place money-colour appears (amount +
@@ -378,13 +382,21 @@ class _PaymentsScreenState extends State<PaymentsScreen> {
                         ),
                         const SizedBox(width: PavioSpacing.s8),
                         ConstrainedBox(
-                          constraints: const BoxConstraints(maxWidth: 160),
+                          // Less on a narrow phone, to leave the words beside it whole.
+                          constraints: BoxConstraints(
+                            maxWidth: _narrow(sheetContext) ? 136 : 160,
+                          ),
                           child: OutlinedButton(
                             style: OutlinedButton.styleFrom(
                               minimumSize: const Size(
                                 100,
                                 PavioSpacing.buttonHeightMobile,
                               ),
+                              padding: _narrow(sheetContext)
+                                  ? const EdgeInsets.symmetric(
+                                      horizontal: PavioSpacing.s12,
+                                    )
+                                  : null,
                             ),
                             onPressed: () {
                               Navigator.pop(sheetContext);
@@ -420,7 +432,7 @@ class _PaymentsScreenState extends State<PaymentsScreen> {
     final canPay = _totalDue > 0 && primaryInvoice != null;
     final l10n = context.l10n;
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.paymentsTitle)),
+      appBar: AppBar(title: PavioAppBarTitle(l10n.paymentsTitle)),
       body: SafeArea(
         child: _loading
             ? const _PaymentsLoadingSkeleton()
@@ -861,8 +873,8 @@ class _PayBar extends StatelessWidget {
         color: PavioColors.white,
         border: Border(top: BorderSide(color: PavioColors.line)),
       ),
-      child: SizedBox(
-        height: 52,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 52),
         child: ElevatedButton(
           style: ElevatedButton.styleFrom(
             backgroundColor: PavioColors.gold500,

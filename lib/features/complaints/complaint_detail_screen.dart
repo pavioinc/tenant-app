@@ -8,6 +8,7 @@ import '../../theme/pavio_text_styles.dart';
 import '../../widgets/pavio_skeleton.dart';
 import '../auth/auth_repository.dart';
 import 'complaints_repository.dart';
+import '../../widgets/pavio_fit.dart';
 
 /// Answers the design review's IA-9 finding — Maintenance cards weren't tappable, so a
 /// renter could see a status badge change color but never what a manager actually said
@@ -116,7 +117,7 @@ class _ComplaintDetailScreenState extends State<ComplaintDetailScreen> {
     final (badgeBg, badgeFg) = complaintStatusColors(widget.complaint.status);
     return Scaffold(
       appBar: AppBar(
-        title: Text(complaintCategoryLabel(l10n, widget.complaint.category)),
+        title: PavioAppBarTitle(complaintCategoryLabel(l10n, widget.complaint.category)),
       ),
       body: SafeArea(
         child: Column(

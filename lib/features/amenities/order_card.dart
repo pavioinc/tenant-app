@@ -1,9 +1,12 @@
+import 'dart:math';
+
 import 'package:material_ui/material_ui.dart';
 import '../../core/date_utils.dart';
 import '../../l10n/l10n.dart';
 import '../../theme/pavio_colors.dart';
 import '../../theme/pavio_spacing.dart';
 import '../../theme/pavio_text_styles.dart';
+import '../../widgets/pavio_fit.dart';
 import '../payments/money.dart';
 import 'amenities_repository.dart';
 import 'slot_times.dart';
@@ -102,41 +105,7 @@ class OrderCard extends StatelessWidget {
               steps.length,
             ),
             excludeSemantics: true,
-            child: Column(
-              children: [
-                Row(
-                  children: [
-                    for (var i = 0; i < steps.length; i++)
-                      Expanded(
-                        child: Container(
-                          height: PavioSpacing.s8,
-                          margin: const EdgeInsets.only(right: 2),
-                          decoration: BoxDecoration(
-                            color: i <= step
-                                ? PavioColors.primary700
-                                : PavioColors.primary100,
-                            borderRadius: BorderRadius.circular(PavioRadius.sm),
-                          ),
-                        ),
-                      ),
-                  ],
-                ),
-                const SizedBox(height: PavioSpacing.s4),
-                Row(
-                  children: [
-                    for (var i = 0; i < steps.length; i++)
-                      Expanded(
-                        child: Text(
-                          steps[i],
-                          style: i == step
-                              ? PavioText.label
-                              : PavioText.caption,
-                        ),
-                      ),
-                  ],
-                ),
-              ],
-            ),
+            child: _Steps(names: steps, step: step),
           ),
           const SizedBox(height: PavioSpacing.s12),
           Text(_state(l10n), style: PavioText.sectionTitle),
@@ -178,6 +147,84 @@ class OrderCard extends StatelessWidget {
             ),
         ],
       ),
+    );
+  }
+}
+
+/// How far the order has got: a bar in four parts with a name under each.
+class _Steps extends StatelessWidget {
+  const _Steps({required this.names, required this.step});
+
+  final List<String> names;
+  final int step;
+
+  /// Between one name and the next.
+  static const _gap = PavioSpacing.s4;
+
+  @override
+  Widget build(BuildContext context) {
+    // As Text draws them: the theme adds spacing between letters, which counts in a width.
+    final styles = [
+      for (var i = 0; i < names.length; i++)
+        DefaultTextStyle.of(context).style.merge(i == step ? PavioText.label : PavioText.caption),
+    ];
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        // Four equal parts, unless a word of some name is wider than its quarter. Then each
+        // part is as wide as its longest word, and the names are smaller if that is still too
+        // much, so that no word is broken.
+        final words = [
+          for (var i = 0; i < names.length; i++) widestWordWidth(context, names[i], styles[i]),
+        ];
+        final quarter = constraints.maxWidth / names.length;
+        final equal = words.every((w) => w + _gap < quarter);
+        final room = constraints.maxWidth - names.length * _gap - 1;
+        final shrink = equal ? 1.0 : min(1.0, room / words.reduce((a, b) => a + b));
+        int flex(int i) => equal ? 1 : ((words[i] * shrink + _gap) * 100).floor();
+        return Column(
+          children: [
+            Row(
+              children: [
+                for (var i = 0; i < names.length; i++)
+                  Expanded(
+                    flex: flex(i),
+                    child: Container(
+                      height: PavioSpacing.s8,
+                      margin: const EdgeInsets.only(right: 2),
+                      decoration: BoxDecoration(
+                        color: i <= step
+                            ? PavioColors.primary700
+                            : PavioColors.primary100,
+                        borderRadius: BorderRadius.circular(PavioRadius.sm),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+            const SizedBox(height: PavioSpacing.s4),
+            Row(
+              children: [
+                for (var i = 0; i < names.length; i++)
+                  Expanded(
+                    flex: flex(i),
+                    child: Padding(
+                      padding: const EdgeInsets.only(right: _gap),
+                      child: Text(
+                        names[i],
+                        style: shrink < 1
+                            ? styles[i].copyWith(
+                                fontSize: styles[i].fontSize! * shrink,
+                                letterSpacing: (styles[i].letterSpacing ?? 0) * shrink,
+                              )
+                            : styles[i],
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ],
+        );
+      },
     );
   }
 }

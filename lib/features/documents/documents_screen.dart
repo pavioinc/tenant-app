@@ -14,6 +14,7 @@ import '../../widgets/pavio_skeleton.dart';
 import '../../widgets/pavio_stale_banner.dart';
 import '../auth/auth_repository.dart';
 import 'documents_repository.dart';
+import '../../widgets/pavio_fit.dart';
 
 const _fileTypeLabels = {
   'application/pdf': 'PDF',
@@ -203,6 +204,7 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
+        scrollable: true,
         title: Text(context.l10n.documentsRemoveTitle),
         content: Text(context.l10n.documentsRemoveBody(document.label)),
         actions: [
@@ -254,7 +256,7 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.documentsTitle)),
+      appBar: AppBar(title: PavioAppBarTitle(l10n.documentsTitle)),
       body: SafeArea(
         child: _loading
             ? const PavioSkeletonList()
@@ -486,8 +488,8 @@ class _UploadBar extends StatelessWidget {
         color: PavioColors.white,
         border: Border(top: BorderSide(color: PavioColors.line)),
       ),
-      child: SizedBox(
-        height: 52,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 52),
         child: ElevatedButton.icon(
           onPressed: onPressed,
           icon: uploading

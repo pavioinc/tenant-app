@@ -8,6 +8,7 @@ import '../../theme/pavio_spacing.dart';
 import '../../theme/pavio_text_styles.dart';
 import '../auth/auth_repository.dart';
 import 'amenities_repository.dart';
+import '../../widgets/pavio_fit.dart';
 
 /// How long a code is shown before a new one is fetched. A little short of the server's
 /// two minutes, so that what is on screen always still works.
@@ -93,7 +94,7 @@ class _CodeScreenState extends State<CodeScreen> {
     final code = _code;
     final left = _until?.difference(widget.clock());
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.amenitiesMyCode)),
+      appBar: AppBar(title: PavioAppBarTitle(l10n.amenitiesMyCode)),
       backgroundColor: PavioColors.white,
       body: ListView(
         padding: const EdgeInsets.all(PavioSpacing.s24),

@@ -18,6 +18,7 @@ import 'scan_screen.dart';
 import 'service_request_sheet.dart';
 import 'slot_times.dart';
 import 'slots_screen.dart';
+import '../../widgets/pavio_fit.dart';
 
 /// A past booking's status in words; one this app does not know is shown as it came.
 String _statusLabel(AppLocalizations l10n, String status) => switch (status) {
@@ -173,6 +174,7 @@ class _AmenitiesScreenState extends State<AmenitiesScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
+        scrollable: true,
         title: Text(context.l10n.amenitiesCancelBookingTitle),
         content: Text(
           booking.cancelFee > 0
@@ -205,6 +207,7 @@ class _AmenitiesScreenState extends State<AmenitiesScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
+        scrollable: true,
         title: Text(context.l10n.amenitiesCancelRequestTitle),
         content: Text(context.l10n.amenitiesNoCharge),
         actions: [
@@ -285,7 +288,7 @@ class _AmenitiesScreenState extends State<AmenitiesScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(context.l10n.amenitiesTitle)),
+      appBar: AppBar(title: PavioAppBarTitle(context.l10n.amenitiesTitle)),
       body: RefreshIndicator(onRefresh: _load, child: _body()),
     );
   }

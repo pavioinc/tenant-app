@@ -16,6 +16,7 @@ import '../../widgets/pavio_stale_banner.dart';
 import '../amenities/slot_times.dart' show formatClock;
 import '../auth/auth_repository.dart';
 import 'guests_repository.dart';
+import '../../widgets/pavio_fit.dart';
 
 /// "2026-08-24T14:05:00Z" → "2:05 PM", device-local time — matches the format
 /// owner-dashboard's own Guests view (CLO-231) uses for "Inside since {time}".
@@ -151,6 +152,7 @@ class _GuestsScreenState extends State<GuestsScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
+        scrollable: true,
         title: Text(context.l10n.guestsRemoveTitle),
         content: Text(context.l10n.guestsRemoveBody(guest.name)),
         actions: [
@@ -204,7 +206,7 @@ class _GuestsScreenState extends State<GuestsScreen> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.guestsTitle)),
+      appBar: AppBar(title: PavioAppBarTitle(l10n.guestsTitle)),
       body: SafeArea(
         child: _loading
             ? const PavioSkeletonList()
@@ -386,8 +388,8 @@ class _AddGuestBar extends StatelessWidget {
         color: PavioColors.white,
         border: Border(top: BorderSide(color: PavioColors.line)),
       ),
-      child: SizedBox(
-        height: 52,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 52),
         child: ElevatedButton.icon(
           onPressed: onPressed,
           icon: const Icon(Icons.add, size: 20),

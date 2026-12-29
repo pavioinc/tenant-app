@@ -11,6 +11,7 @@ import '../../widgets/pavio_skeleton.dart';
 import '../../widgets/pavio_stale_banner.dart';
 import '../auth/auth_repository.dart';
 import 'emergency_contacts_repository.dart';
+import '../../widgets/pavio_fit.dart';
 
 /// UserScreen's "Emergency Contacts" row (2026-08-27 redesign) — a real add/update/delete
 /// list backed by tenant-service's `/tenant/me/emergency-contacts`, replacing the old
@@ -162,7 +163,7 @@ class _EmergencyContactsScreenState extends State<EmergencyContactsScreen> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.profileEmergencyContacts)),
+      appBar: AppBar(title: PavioAppBarTitle(l10n.profileEmergencyContacts)),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _openAddSheet,
         label: Text(l10n.profileAddContact),
@@ -476,7 +477,7 @@ class _ContactSheetState extends State<_ContactSheet> {
               controller: _relationshipController,
               style: PavioText.body,
               decoration: InputDecoration(
-                hintText: l10n.profileRelationshipHint,
+                hint: PavioHint(l10n.profileRelationshipHint),
                 errorText: _error?.call(l10n),
               ),
             ),

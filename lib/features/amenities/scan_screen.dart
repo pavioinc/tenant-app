@@ -3,6 +3,7 @@ import 'package:mobile_scanner/mobile_scanner.dart';
 import '../../l10n/l10n.dart';
 import '../../theme/pavio_spacing.dart';
 import '../../theme/pavio_text_styles.dart';
+import '../../widgets/pavio_fit.dart';
 
 /// The camera, until it reads a QR code. Pops with the code's text.
 class ScanScreen extends StatefulWidget {
@@ -30,7 +31,7 @@ class _ScanScreenState extends State<ScanScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(context.l10n.amenitiesScanTitle)),
+      appBar: AppBar(title: PavioAppBarTitle(context.l10n.amenitiesScanTitle)),
       body: MobileScanner(
         onDetect: _onDetect,
         errorBuilder: (context, error) => Center(

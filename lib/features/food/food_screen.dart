@@ -14,6 +14,7 @@ import 'food_repository.dart';
 import 'food_times.dart';
 import 'meal_row.dart';
 import 'plan_cards.dart';
+import '../../widgets/pavio_fit.dart';
 
 /// The week's meals a day at a time, and the resident's plan.
 class FoodScreen extends StatefulWidget {
@@ -111,6 +112,7 @@ class _FoodScreenState extends State<FoodScreen> {
       await showDialog<bool>(
         context: context,
         builder: (context) => AlertDialog(
+          scrollable: true,
           title: Text(title),
           content: Text(body),
           actions: [
@@ -303,7 +305,7 @@ class _FoodScreenState extends State<FoodScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: Text(context.l10n.foodTitle)),
+    appBar: AppBar(title: PavioAppBarTitle(context.l10n.foodTitle)),
     body: RefreshIndicator(onRefresh: _load, child: _body()),
   );
 

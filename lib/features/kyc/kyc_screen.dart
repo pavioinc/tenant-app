@@ -7,6 +7,7 @@ import '../../theme/pavio_text_styles.dart';
 import '../../widgets/pavio_button.dart';
 import '../auth/auth_repository.dart';
 import 'kyc_repository.dart';
+import '../../widgets/pavio_fit.dart';
 
 enum _KycStep { enterAadhaar, enterOtp }
 
@@ -129,7 +130,7 @@ class _KycScreenState extends State<KycScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(context.l10n.kycTitle)),
+      appBar: AppBar(title: PavioAppBarTitle(context.l10n.kycTitle)),
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(PavioSpacing.s24),
@@ -149,7 +150,7 @@ class _KycScreenState extends State<KycScreen> {
   List<Widget> _aadhaarStep() {
     final l10n = context.l10n;
     return [
-      Text(l10n.kycVerifyWithAadhaar, style: PavioText.h1),
+      PavioWholeWords(l10n.kycVerifyWithAadhaar, style: PavioText.h1),
       const SizedBox(height: PavioSpacing.s8),
       Text(
         l10n.kycIntro,
@@ -167,7 +168,6 @@ class _KycScreenState extends State<KycScreen> {
         decoration: InputDecoration(
           hintText: '123456789012',
           errorText: _error?.call(l10n),
-          errorMaxLines: 3,
           counterText: '',
         ),
         onSubmitted: (_) => _requestOtp(),
@@ -180,7 +180,7 @@ class _KycScreenState extends State<KycScreen> {
   List<Widget> _otpStep() {
     final l10n = context.l10n;
     return [
-      Text(l10n.kycEnterOtp, style: PavioText.h1),
+      PavioWholeWords(l10n.kycEnterOtp, style: PavioText.h1),
       const SizedBox(height: PavioSpacing.s8),
       Text(l10n.kycOtpIntro, style: PavioText.body.copyWith(color: PavioColors.ink500)),
       const SizedBox(height: PavioSpacing.s24),
@@ -195,7 +195,6 @@ class _KycScreenState extends State<KycScreen> {
         decoration: InputDecoration(
           hintText: '123456',
           errorText: _error?.call(l10n),
-          errorMaxLines: 3,
           counterText: '',
         ),
         onSubmitted: (_) => _verifyOtp(),

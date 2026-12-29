@@ -23,6 +23,7 @@ class _ReportDialogState extends State<_ReportDialog> {
 
   @override
   Widget build(BuildContext context) => AlertDialog(
+    scrollable: true,
     title: Text(context.l10n.amenitiesWhatIsWrong),
     content: TextField(
       controller: _message,

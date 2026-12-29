@@ -12,6 +12,7 @@ import '../home/home_screen.dart';
 import 'auth_repository.dart';
 import 'forgot_password_screen.dart';
 import 'signup_screen.dart';
+import '../../widgets/pavio_fit.dart';
 
 /// Entry point for a returning renter — email + password against the general Pavio
 /// platform account (see auth_repository.dart). New renters use [SignupScreen] instead;
@@ -89,7 +90,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 ],
               ),
               const SizedBox(height: PavioSpacing.s32),
-              Text(l10n.authWelcomeBack, style: PavioText.h1),
+              PavioWholeWords(l10n.authWelcomeBack, style: PavioText.h1),
               const SizedBox(height: PavioSpacing.s8),
               Text(l10n.authLoginSubtitle, style: PavioText.body.copyWith(color: PavioColors.ink500)),
               const SizedBox(height: PavioSpacing.s24),

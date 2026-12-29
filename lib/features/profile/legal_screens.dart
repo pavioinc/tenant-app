@@ -4,6 +4,7 @@ import '../../l10n/l10n.dart';
 import '../../theme/pavio_colors.dart';
 import '../../theme/pavio_spacing.dart';
 import '../../theme/pavio_text_styles.dart';
+import '../../widgets/pavio_fit.dart';
 
 /// Bundled placeholder legal copy, not fetched from a backend — no CMS/static-content
 /// endpoint exists anywhere in the platform (checked 2026-08-27). This text has not been
@@ -20,7 +21,7 @@ class _LegalScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(title)),
+      appBar: AppBar(title: PavioAppBarTitle(title)),
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(PavioSpacing.s24),
