@@ -45,7 +45,7 @@ class AppLocalizationsMl extends AppLocalizations {
   String get amenitiesBooked => 'ബുക്ക് ചെയ്തു';
 
   @override
-  String get amenitiesBooking => 'ബുക്കാകുന്നു…';
+  String get amenitiesBooking => 'ബുക്ക് ചെയ്യുന്നു…';
 
   @override
   String get amenitiesBookingCancelled => 'ബുക്കിംഗ് റദ്ദാക്കി';
@@ -95,7 +95,7 @@ class AppLocalizationsMl extends AppLocalizations {
 
   @override
   String amenitiesCredited(String amount) {
-    return '$amount തിരികെ വരവുവെച്ചു.';
+    return '$amount ക്രെഡിറ്റ് ചെയ്തു.';
   }
 
   @override
@@ -175,11 +175,11 @@ class AppLocalizationsMl extends AppLocalizations {
 
   @override
   String get amenitiesLimitSemantics =>
-      'അധിക ഇനങ്ങൾക്കുള്ള പരിധിയിൽ ഉപയോഗിച്ചത്';
+      'അധിക സേവനങ്ങൾക്കുള്ള പരിധിയിൽ ഉപയോഗിച്ചത്';
 
   @override
   String amenitiesLimitUsed(String owed, String limit) {
-    return 'അധിക ഇനങ്ങൾക്കുള്ള $limit പരിധിയിൽ $owed ഉപയോഗത്തിലാണ്';
+    return 'അധിക സേവനങ്ങൾക്കുള്ള $limit പരിധിയിൽ $owed ഉപയോഗത്തിലാണ്';
   }
 
   @override
@@ -194,7 +194,7 @@ class AppLocalizationsMl extends AppLocalizations {
 
   @override
   String amenitiesLineKg(String quantity, String name) {
-    return '$quantity കി.ഗ്രാം $name';
+    return '$quantity കിലോ $name';
   }
 
   @override
@@ -240,7 +240,7 @@ class AppLocalizationsMl extends AppLocalizations {
   String get amenitiesNotOpenYet => 'ബുക്കിംഗ് ഇനിയും തുടങ്ങിയിട്ടില്ല';
 
   @override
-  String get amenitiesNoteLabel => 'അറിയിക്കാനുള്ളത് (നിർബന്ധമില്ല)';
+  String get amenitiesNoteLabel => 'അറിയിക്കാനുള്ളത് (ഓപ്ഷണൽ)';
 
   @override
   String get amenitiesNothingLeftToday =>
@@ -375,7 +375,7 @@ class AppLocalizationsMl extends AppLocalizations {
 
   @override
   String amenitiesSlotsNoCharge(String length) {
-    return 'ചാർജ് ഇല്ല. ഓരോ സമയവും $length.';
+    return 'ചാർജ് ഇല്ല. ഓരോ തവണയും $length.';
   }
 
   @override
@@ -397,13 +397,13 @@ class AppLocalizationsMl extends AppLocalizations {
   String get amenitiesStatusCancelledLate => 'വൈകി റദ്ദാക്കി';
 
   @override
-  String get amenitiesStatusMissed => 'നഷ്ടമായി';
+  String get amenitiesStatusMissed => 'പാഴായി';
 
   @override
   String get amenitiesStatusUsed => 'ഉപയോഗിച്ചു';
 
   @override
-  String get amenitiesStepAsked => 'അപേക്ഷ';
+  String get amenitiesStepAsked => 'ചോദിച്ചു';
 
   @override
   String get amenitiesStepReady => 'തയ്യാർ';
@@ -456,7 +456,7 @@ class AppLocalizationsMl extends AppLocalizations {
   String get amenitiesYourQrCode => 'നിങ്ങളുടെ QR കോഡ്';
 
   @override
-  String get authBirthdate => 'ജനനത്തീയതി (നിർബന്ധമില്ല)';
+  String get authBirthdate => 'ജനനത്തീയതി (ഓപ്ഷണൽ)';
 
   @override
   String get authBirthdateFormat => 'മാസം/ദിവസം/വർഷം';
@@ -465,17 +465,17 @@ class AppLocalizationsMl extends AppLocalizations {
   String get authConfirmNewPassword => 'പുതിയ പാസ്‌വേഡ് സ്ഥിരീകരിക്കുക';
 
   @override
-  String get authCreateAccount => 'അക്കൗണ്ട് ഉണ്ടാക്കുക';
+  String get authCreateAccount => 'അക്കൗണ്ട് സൃഷ്ടിക്കുക';
 
   @override
   String get authCreateAccountLink =>
-      'Pavio-യിൽ പുതിയ ആളാണോ? അക്കൗണ്ട് ഉണ്ടാക്കുക';
+      'Pavio-യിൽ പുതിയ ആളാണോ? അക്കൗണ്ട് സൃഷ്ടിക്കുക';
 
   @override
-  String get authCreateAccountTitle => 'അക്കൗണ്ട് ഉണ്ടാക്കുക';
+  String get authCreateAccountTitle => 'അക്കൗണ്ട് സൃഷ്ടിക്കുക';
 
   @override
-  String get authCreating => 'ഉണ്ടാക്കുന്നു…';
+  String get authCreating => 'സൃഷ്ടിക്കുന്നു…';
 
   @override
   String get authEmail => 'ഇമെയിൽ';
@@ -503,7 +503,7 @@ class AppLocalizationsMl extends AppLocalizations {
 
   @override
   String get authForgotIntro =>
-      'രജിസ്റ്റർ ചെയ്യാൻ ഉപയോഗിച്ച ഇമെയിൽ നൽകുക. അതിൽ അക്കൗണ്ട് ഉണ്ടെങ്കിൽ, ഞങ്ങൾ ഒരു റീസെറ്റ് കോഡ് അയക്കും.';
+      'രജിസ്റ്റർ ചെയ്യാൻ ഉപയോഗിച്ച ഇമെയിൽ നൽകുക. അതിൽ അക്കൗണ്ട് ഉണ്ടെങ്കിൽ, ഞങ്ങൾ ഒരു റീസെറ്റ് കോഡ് അയയ്ക്കും.';
 
   @override
   String get authForgotPasswordLink => 'പാസ്‌വേഡ് മറന്നോ?';
@@ -568,7 +568,7 @@ class AppLocalizationsMl extends AppLocalizations {
   String get authPasswordHint => 'നിങ്ങളുടെ പാസ്‌വേഡ്';
 
   @override
-  String get authPasswordMismatch => 'പാസ്‌വേഡുകൾ ഒരുപോലെയല്ല';
+  String get authPasswordMismatch => 'പാസ്‌വേഡുകൾ ഒത്തുപോകുന്നില്ല';
 
   @override
   String get authPasswordResetDone =>
@@ -585,7 +585,7 @@ class AppLocalizationsMl extends AppLocalizations {
   String get authResetCode => 'റീസെറ്റ് കോഡ്';
 
   @override
-  String get authResetCodeHint => 'ഇമെയിൽ കോഡ് ഒട്ടിക്കുക';
+  String get authResetCodeHint => 'ഇമെയിലിലെ കോഡ് ഒട്ടിക്കുക';
 
   @override
   String get authResetCodeSent =>
@@ -602,10 +602,10 @@ class AppLocalizationsMl extends AppLocalizations {
   String get authResetting => 'റീസെറ്റ് ചെയ്യുന്നു…';
 
   @override
-  String get authSendResetCode => 'റീസെറ്റ് കോഡ് അയക്കുക';
+  String get authSendResetCode => 'റീസെറ്റ് കോഡ് അയയ്ക്കുക';
 
   @override
-  String get authSending => 'അയക്കുന്നു…';
+  String get authSending => 'അയയ്ക്കുന്നു…';
 
   @override
   String get authWeakPassword =>
@@ -686,7 +686,7 @@ class AppLocalizationsMl extends AppLocalizations {
 
   @override
   String get complaintsEmptyOpen =>
-      'തീർപ്പാകാത്ത പരാതികളില്ല — പരാതി നൽകാൻ \"പുതിയ പരാതി\" അമർത്തുക.';
+      'തുറന്ന പരാതികളില്ല — പരാതി നൽകാൻ \"പുതിയ പരാതി\" അമർത്തുക.';
 
   @override
   String get complaintsEmptyResolved => 'പരിഹരിച്ച പരാതികൾ ഇതുവരെ ഇല്ല.';
@@ -707,7 +707,7 @@ class AppLocalizationsMl extends AppLocalizations {
 
   @override
   String complaintsOpenTab(int count) {
-    return 'തീർപ്പാകാത്തവ · $count';
+    return 'തുറന്നവ · $count';
   }
 
   @override
@@ -725,7 +725,7 @@ class AppLocalizationsMl extends AppLocalizations {
   String get complaintsStatusInProgress => 'പുരോഗതിയിൽ';
 
   @override
-  String get complaintsStatusOpen => 'തീർപ്പാകാത്തത്';
+  String get complaintsStatusOpen => 'തുറന്നത്';
 
   @override
   String get complaintsStatusResolved => 'പരിഹരിച്ചു';
@@ -738,7 +738,7 @@ class AppLocalizationsMl extends AppLocalizations {
       'സമർപ്പിക്കാനായില്ല — വീണ്ടും ശ്രമിക്കുക';
 
   @override
-  String get complaintsSubmitting => 'അയയ്ക്കുന്നു…';
+  String get complaintsSubmitting => 'സമർപ്പിക്കുന്നു…';
 
   @override
   String get complaintsTitle => 'പരാതികൾ';
@@ -809,7 +809,7 @@ class AppLocalizationsMl extends AppLocalizations {
 
   @override
   String documentsRemoveBody(String name) {
-    return '\"$name\" സ്ഥിരമായി നീക്കം ചെയ്യും. ഇത് പിന്നീട് തിരിച്ചെടുക്കാനാകില്ല.';
+    return '\"$name\" സ്ഥിരമായി നീക്കം ചെയ്യും. ഇത് പഴയപടിയാക്കാനാകില്ല.';
   }
 
   @override
@@ -848,7 +848,7 @@ class AppLocalizationsMl extends AppLocalizations {
   String get foodLastDayAway => 'ഇല്ലാത്ത അവസാന ദിവസം';
 
   @override
-  String get foodNotPaused => 'ഭക്ഷണം നിർത്തിവെച്ചിട്ടില്ല';
+  String get foodNotPaused => 'ഭക്ഷണം നിർത്തിവച്ചിട്ടില്ല';
 
   @override
   String foodCancelItemTitle(String item) {
@@ -986,7 +986,7 @@ class AppLocalizationsMl extends AppLocalizations {
 
   @override
   String foodMealsPaused(String days) {
-    return '$days ഭക്ഷണം നിർത്തിവെച്ചു';
+    return 'ഭക്ഷണം നിർത്തിവച്ചു: $days';
   }
 
   @override
@@ -1023,20 +1023,20 @@ class AppLocalizationsMl extends AppLocalizations {
   String get foodOrdered => 'ഓർഡർ ചെയ്തു';
 
   @override
-  String get foodOrdering => 'ഓർഡറാകുന്നു…';
+  String get foodOrdering => 'ഓർഡർ ചെയ്യുന്നു…';
 
   @override
-  String get foodPause => 'നിർത്തുക';
+  String get foodPause => 'നിർത്തിവയ്ക്കുക';
 
   @override
   String get foodPauseEnded => 'ഇടവേള അവസാനിപ്പിച്ചു';
 
   @override
-  String get foodPauseSomeDays => 'കുറച്ച് ദിവസത്തേക്ക് നിർത്തുക';
+  String get foodPauseSomeDays => 'കുറച്ച് ദിവസത്തേക്ക് നിർത്തിവയ്ക്കുക';
 
   @override
   String foodPausedRange(String days) {
-    return '$days നിർത്തിവെച്ചു';
+    return 'നിർത്തിവച്ചു: $days';
   }
 
   @override
@@ -1046,7 +1046,7 @@ class AppLocalizationsMl extends AppLocalizations {
 
   @override
   String get foodRemindMe =>
-      'ഭക്ഷണ സമയം അടയ്ക്കുന്നതിന് മുമ്പ് ഓർമ്മിപ്പിക്കുക';
+      'ഭക്ഷണ ഓർഡർ അവസാനിക്കുന്നതിന് മുമ്പ് ഓർമ്മിപ്പിക്കുക';
 
   @override
   String get foodRemindersOff => 'ഓർമ്മപ്പെടുത്തലുകൾ ഓഫാക്കി';
@@ -1095,7 +1095,7 @@ class AppLocalizationsMl extends AppLocalizations {
   String get foodStandingOnPlan => 'നിങ്ങളുടെ പ്ലാനിലുണ്ട്';
 
   @override
-  String get foodStandingPaused => 'നിർത്തിവെച്ചു';
+  String get foodStandingPaused => 'നിർത്തിവച്ചു';
 
   @override
   String get foodStandingSkipped => 'ഒഴിവാക്കി';
@@ -1182,10 +1182,10 @@ class AppLocalizationsMl extends AppLocalizations {
   String get guestsNotArrived => 'എത്തിയിട്ടില്ല';
 
   @override
-  String get guestsNotesOptional => 'കുറിപ്പുകൾ (നിർബന്ധമില്ല)';
+  String get guestsNotesOptional => 'കുറിപ്പുകൾ (ഓപ്ഷണൽ)';
 
   @override
-  String get guestsPhoneOptional => 'ഫോൺ (നിർബന്ധമില്ല)';
+  String get guestsPhoneOptional => 'ഫോൺ (ഓപ്ഷണൽ)';
 
   @override
   String get guestsPickDate => 'സന്ദർശന തീയതി തിരഞ്ഞെടുക്കുക';
@@ -1237,11 +1237,11 @@ class AppLocalizationsMl extends AppLocalizations {
 
   @override
   String homeAlmostThereBody(String who) {
-    return 'നിങ്ങളുടെ അക്കൗണ്ട് തയ്യാറാണ്. $who നിങ്ങളുടെ മുറിയിൽ ചേർക്കാൻ പ്രോപ്പർട്ടി മാനേജറോട് ആവശ്യപ്പെടുക — ചേർത്തയുടൻ ഇവിടെയുള്ളതെല്ലാം തനിയെ തുറക്കും. കോഡ് ഒന്നും നൽകേണ്ടതില്ല.';
+    return 'നിങ്ങളുടെ അക്കൗണ്ട് തയ്യാറാണ്. നിങ്ങളെ മുറിയിൽ ചേർക്കാൻ പ്രോപ്പർട്ടി മാനേജറോട് ആവശ്യപ്പെടുക, ഈ ഇമെയിൽ നൽകുക: $who. ചേർത്തയുടൻ ഇവിടെയുള്ളതെല്ലാം തനിയെ തുറക്കും. കോഡ് ഒന്നും നൽകേണ്ടതില്ല.';
   }
 
   @override
-  String get homeAlmostThereYou => 'നിങ്ങൾ സൈൻ അപ്പ് ചെയ്ത ഇമെയിൽ വഴി നിങ്ങളെ';
+  String get homeAlmostThereYou => 'നിങ്ങൾ സൈൻ അപ്പ് ചെയ്തത്';
 
   @override
   String get homeAmenities => 'സൗകര്യങ്ങൾ';
@@ -1338,7 +1338,7 @@ class AppLocalizationsMl extends AppLocalizations {
 
   @override
   String get homeLeaseAwaitingSignature =>
-      'നിങ്ങളുടെ കരാർ നിങ്ങളുടെ ഒപ്പിനായി കാത്തിരിക്കുന്നു';
+      'കരാർ നിങ്ങളുടെ ഒപ്പിനായി കാത്തിരിക്കുന്നു';
 
   @override
   String get homeLeaseDraft => 'കരട്';
@@ -1375,7 +1375,7 @@ class AppLocalizationsMl extends AppLocalizations {
   String get homeNoFiles => 'ഇതുവരെ ഫയലുകളില്ല';
 
   @override
-  String get homeNoOpenRequests => 'തീർപ്പാകാത്ത പരാതികളില്ല';
+  String get homeNoOpenRequests => 'തുറന്ന പരാതികളില്ല';
 
   @override
   String get homeNotConnectedYet =>
@@ -1389,8 +1389,8 @@ class AppLocalizationsMl extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count തീർപ്പാകാത്ത പരാതികൾ',
-      one: '$count തീർപ്പാകാത്ത പരാതി',
+      other: '$count തുറന്ന പരാതികൾ',
+      one: '$count തുറന്ന പരാതി',
     );
     return '$_temp0';
   }
@@ -1460,7 +1460,7 @@ class AppLocalizationsMl extends AppLocalizations {
 
   @override
   String get kycIntro =>
-      'നിങ്ങളുടെ തിരിച്ചറിയൽ സ്ഥിരീകരിക്കാൻ ഞങ്ങൾ ഒരു OTP അയയ്ക്കും. നിങ്ങളുടെ മുഴുവൻ Aadhaar നമ്പർ ഒരിക്കലും സൂക്ഷിക്കില്ല — അവസാനത്തെ 4 അക്കങ്ങൾ മാത്രം.';
+      'നിങ്ങളുടെ തിരിച്ചറിയൽ സ്ഥിരീകരിക്കാൻ ഞങ്ങൾ ഒരു ഒറ്റത്തവണ കോഡ് അയയ്ക്കും. നിങ്ങളുടെ മുഴുവൻ Aadhaar നമ്പർ ഒരിക്കലും സൂക്ഷിക്കില്ല — അവസാനത്തെ 4 അക്കങ്ങൾ മാത്രമേ സൂക്ഷിക്കൂ.';
 
   @override
   String get kycOtpIntro => 'Aadhaar സ്ഥിരീകരിക്കാൻ അയച്ച 6 അക്ക കോഡ് നൽകുക.';
@@ -1523,7 +1523,7 @@ class AppLocalizationsMl extends AppLocalizations {
   String get leaseEnded => 'കരാർ അവസാനിച്ചു';
 
   @override
-  String get leaseFullName => 'ഔദ്യോഗികമായ മുഴുവൻ പേര്';
+  String get leaseFullName => 'നിയമപരമായ മുഴുവൻ പേര്';
 
   @override
   String get leaseFullNameHint => 'ഐഡിയിൽ ഉള്ളതുപോലെ';
@@ -1556,10 +1556,10 @@ class AppLocalizationsMl extends AppLocalizations {
   String get leaseNoAgreement => 'ഇതുവരെ കരാർ ഒന്നും ഇല്ല';
 
   @override
-  String get leaseNoBed => 'ഇതുവരെ ബെഡ് അനുവദിച്ചിട്ടില്ല';
+  String get leaseNoBed => 'ഇതുവരെ ബെഡ് നൽകിയിട്ടില്ല';
 
   @override
-  String get leaseNoBilling => 'ബില്ലിംഗ് ഇതുവരെ ക്രമീകരിച്ചിട്ടില്ല';
+  String get leaseNoBilling => 'ബില്ലിംഗ് ഇതുവരെ സജ്ജമാക്കിയിട്ടില്ല';
 
   @override
   String get leaseNotCheckedIn => 'ഇതുവരെ ചെക്ക് ഇൻ ചെയ്തിട്ടില്ല';
@@ -1665,12 +1665,12 @@ class AppLocalizationsMl extends AppLocalizations {
 
   @override
   String paymentsDueDate(String date) {
-    return 'അവസാന തീയതി: $date';
+    return 'അടയ്ക്കേണ്ട തീയതി: $date';
   }
 
   @override
   String paymentsDueDateStatus(String date, String status) {
-    return 'അവസാന തീയതി: $date · $status';
+    return 'അടയ്ക്കേണ്ട തീയതി: $date · $status';
   }
 
   @override
@@ -1714,7 +1714,7 @@ class AppLocalizationsMl extends AppLocalizations {
 
   @override
   String get paymentsLoadFailed =>
-      'അടയ്ക്കാനുള്ള തുക ലോഡ് ചെയ്യാനായില്ല — വീണ്ടും ശ്രമിക്കുക';
+      'നിങ്ങളുടെ കുടിശ്ശിക ലോഡ് ചെയ്യാനായില്ല — വീണ്ടും ശ്രമിക്കുക';
 
   @override
   String get paymentsMethodBankTransfer => 'ബാങ്ക് ട്രാൻസ്ഫർ';
@@ -1764,13 +1764,13 @@ class AppLocalizationsMl extends AppLocalizations {
   String get paymentsPdfOpenFailed => 'PDF തുറക്കാനായില്ല';
 
   @override
-  String get paymentsRecent => 'സമീപകാല പേയ്‌മെന്റ്';
+  String get paymentsRecent => 'സമീപകാല പേയ്‌മെന്റുകൾ';
 
   @override
   String get paymentsReconnect => 'വീണ്ടും കണക്ട് ചെയ്യുക';
 
   @override
-  String get paymentsSeeDetails => 'വിശദാംശങ്ങൾ';
+  String get paymentsSeeDetails => 'വിശദാംശങ്ങൾ കാണുക';
 
   @override
   String paymentsSeeInvoices(int count) {
@@ -1887,11 +1887,11 @@ class AppLocalizationsMl extends AppLocalizations {
 
   @override
   String profileFeedbackSentAs(String email) {
-    return '$email എന്ന വിലാസത്തിലേക്ക് ഇമെയിലായി അയക്കും';
+    return '$email എന്ന വിലാസത്തിലേക്ക് ഇമെയിലായി അയയ്ക്കും';
   }
 
   @override
-  String get profileIdentityVerification => 'തിരിച്ചറിയൽ പരിശോധന';
+  String get profileIdentityVerification => 'തിരിച്ചറിയൽ സ്ഥിരീകരണം';
 
   @override
   String get profileLanguageEnglish => 'ഇംഗ്ലീഷ്';
@@ -1904,7 +1904,7 @@ class AppLocalizationsMl extends AppLocalizations {
 
   @override
   String profileLanguageRow(String language) {
-    return 'ഇഷ്ട ഭാഷ: $language';
+    return 'ഭാഷ: $language';
   }
 
   @override
@@ -1953,7 +1953,7 @@ class AppLocalizationsMl extends AppLocalizations {
   String get profileNoProperty => 'പ്രോപ്പർട്ടി വിവരം ഇല്ല';
 
   @override
-  String get profileNotVerified => 'സ്ഥിരീകരിച്ചില്ല';
+  String get profileNotVerified => 'സ്ഥിരീകരിച്ചിട്ടില്ല';
 
   @override
   String get profileNotifications => 'അറിയിപ്പുകൾ';
@@ -1966,7 +1966,7 @@ class AppLocalizationsMl extends AppLocalizations {
   String get profileOpeningEmail => 'നിങ്ങളുടെ ഇമെയിൽ ആപ്പ് തുറക്കുന്നു…';
 
   @override
-  String get profileOptional => 'നിർബന്ധമില്ല';
+  String get profileOptional => 'ഓപ്ഷണൽ';
 
   @override
   String get profileOtpExpired => 'OTP കാലാവധി കഴിഞ്ഞു — വീണ്ടും ശ്രമിക്കുക';
@@ -2003,16 +2003,16 @@ class AppLocalizationsMl extends AppLocalizations {
 
   @override
   String get profilePushBody =>
-      'ഇൻസ്റ്റാൾ ചെയ്തപ്പോൾ അനുമതി നൽകിയിട്ടുണ്ടെങ്കിൽ, പ്രോപ്പർട്ടി മാനേജർക്കോ ആപ്പിനോ നിങ്ങളെ അറിയിക്കാൻ എന്തെങ്കിലും ഉള്ളപ്പോൾ ഈ ഫോണിലേക്ക് അയക്കും.';
+      'ഇൻസ്റ്റാൾ ചെയ്തപ്പോൾ അനുമതി നൽകിയിട്ടുണ്ടെങ്കിൽ, പ്രോപ്പർട്ടി മാനേജർക്കോ ആപ്പിനോ നിങ്ങളെ അറിയിക്കാൻ എന്തെങ്കിലും ഉള്ളപ്പോൾ ഈ ഫോണിലേക്ക് അയയ്ക്കും.';
 
   @override
   String get profilePushTitle => 'പുഷ് അറിയിപ്പുകൾ';
 
   @override
-  String get profileRelationship => 'ബന്ധം (നിർബന്ധമില്ല)';
+  String get profileRelationship => 'ബന്ധം (ഓപ്ഷണൽ)';
 
   @override
-  String get profileRelationshipHint => 'ഉദാ. അമ്മ, പങ്കാളി, സഹോദരി';
+  String get profileRelationshipHint => 'ഉദാ. രക്ഷിതാവ്, പങ്കാളി';
 
   @override
   String get profileRemoveFailed => 'നീക്കം ചെയ്യാനായില്ല — വീണ്ടും ശ്രമിക്കുക';
@@ -2028,13 +2028,13 @@ class AppLocalizationsMl extends AppLocalizations {
   String get profileSectionLegal => 'നിയമപരം';
 
   @override
-  String get profileSectionPreferences => 'മുൻഗണനകൾ';
+  String get profileSectionPreferences => 'താൽപ്പര്യങ്ങൾ';
 
   @override
   String get profileSectionProfile => 'പ്രൊഫൈൽ';
 
   @override
-  String get profileSend => 'അയക്കുക';
+  String get profileSend => 'അയയ്ക്കുക';
 
   @override
   String get profileSetPrimary => 'പ്രധാനമാക്കുക';
@@ -2074,16 +2074,16 @@ class AppLocalizationsMl extends AppLocalizations {
 
   @override
   String get profileVerificationFailed =>
-      'പരിശോധന പരാജയപ്പെട്ടു — വീണ്ടും ശ്രമിക്കുക';
+      'സ്ഥിരീകരണം പരാജയപ്പെട്ടു — വീണ്ടും ശ്രമിക്കുക';
 
   @override
-  String get profileVerificationInProgress => 'പരിശോധന നടക്കുന്നു';
+  String get profileVerificationInProgress => 'സ്ഥിരീകരണം നടക്കുന്നു';
 
   @override
   String get profileVerified => 'സ്ഥിരീകരിച്ചു';
 
   @override
-  String get profileVerifyNow => 'ഇപ്പോൾ പരിശോധിക്കുക';
+  String get profileVerifyNow => 'ഇപ്പോൾ സ്ഥിരീകരിക്കുക';
 
   @override
   String profileVersion(String version, String build) {
@@ -2091,7 +2091,7 @@ class AppLocalizationsMl extends AppLocalizations {
   }
 
   @override
-  String get profileWriteMessage => 'അയക്കുന്നതിന് മുമ്പ് ഒരു സന്ദേശം എഴുതുക';
+  String get profileWriteMessage => 'അയയ്ക്കുന്നതിന് മുമ്പ് ഒരു സന്ദേശം എഴുതുക';
 
   @override
   String get profileYourFeedback => 'നിങ്ങളുടെ അഭിപ്രായം';
@@ -2104,7 +2104,7 @@ class AppLocalizationsMl extends AppLocalizations {
   String get renewalDateChange => 'മാറ്റുക';
 
   @override
-  String get renewalDateOptional => 'ഐച്ഛികം';
+  String get renewalDateOptional => 'ഓപ്ഷണൽ';
 
   @override
   String get renewalHistory => 'അഭ്യർത്ഥനകളുടെ ചരിത്രം';
@@ -2130,7 +2130,7 @@ class AppLocalizationsMl extends AppLocalizations {
 
   @override
   String get renewalReconnectToRequest =>
-      'പുതുക്കാൻ അഭ്യർത്ഥിക്കാൻ വീണ്ടും കണക്ട് ചെയ്യുക';
+      'പുതുക്കൽ അഭ്യർത്ഥിക്കാൻ വീണ്ടും കണക്ട് ചെയ്യുക';
 
   @override
   String get renewalRequest => 'പുതുക്കാൻ അഭ്യർത്ഥിക്കുക';
@@ -2190,7 +2190,7 @@ class AppLocalizationsMl extends AppLocalizations {
   String get vehiclesAdding => 'ചേർക്കുന്നു…';
 
   @override
-  String get vehiclesColorOptional => 'നിറം (ഐച്ഛികം)';
+  String get vehiclesColorOptional => 'നിറം (ഓപ്ഷണൽ)';
 
   @override
   String get vehiclesEmpty =>
@@ -2234,7 +2234,7 @@ class AppLocalizationsMl extends AppLocalizations {
 
   @override
   String get vehiclesParkingRequested =>
-      'പാർക്കിംഗ് അഭ്യർത്ഥിച്ചു · ഹോസ്റ്റലിന്റെ മറുപടി കാത്തിരിക്കുന്നു';
+      'പാർക്കിംഗ് അഭ്യർത്ഥിച്ചു · ഹോസ്റ്റലിന്റെ മറുപടിക്കായി കാത്തിരിക്കുന്നു';
 
   @override
   String vehiclesParkingUntil(String date) {

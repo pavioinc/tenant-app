@@ -18,10 +18,10 @@ class AppLocalizationsTe extends AppLocalizations {
   String get amenitiesAlreadyOnBill => 'ఇది ఇప్పటికే మీ బిల్లులో ఉంది.';
 
   @override
-  String get amenitiesAskForADropOff => 'ఇవ్వడానికి అభ్యర్థించండి';
+  String get amenitiesAskForADropOff => 'ఇవ్వడానికి కోరండి';
 
   @override
-  String get amenitiesAskForDropOff => 'ఇవ్వడానికి అభ్యర్థించండి';
+  String get amenitiesAskForDropOff => 'ఇవ్వడానికి కోరండి';
 
   @override
   String get amenitiesAsked =>
@@ -48,7 +48,7 @@ class AppLocalizationsTe extends AppLocalizations {
   String get amenitiesBooking => 'బుక్ అవుతోంది…';
 
   @override
-  String get amenitiesBookingCancelled => 'బుకింగ్ రద్దు చేయబడింది';
+  String get amenitiesBookingCancelled => 'బుకింగ్ రద్దయింది';
 
   @override
   String get amenitiesCameraFailed =>
@@ -147,7 +147,7 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String amenitiesFreeLeftThisMonth(int count) {
-    return 'ఈ నెలలో $count ఉచితం మిగిలి ఉంది';
+    return 'ఈ నెలలో మిగిలిన ఉచితాలు: $count';
   }
 
   @override
@@ -187,7 +187,7 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String amenitiesLineBags(String quantity, String name) {
-    return '$quantity బ్యాగులు $name';
+    return '$quantity బ్యాగ్‌లు $name';
   }
 
   @override
@@ -235,10 +235,10 @@ class AppLocalizationsTe extends AppLocalizations {
   String get amenitiesNotNow => 'ఇప్పుడు వద్దు';
 
   @override
-  String get amenitiesNotOpenYet => 'బుకింగ్ ఇంకా తెరవలేదు';
+  String get amenitiesNotOpenYet => 'బుకింగ్ ఇంకా మొదలుకాలేదు';
 
   @override
-  String get amenitiesNoteLabel => 'తెలపాల్సింది (ఐచ్ఛికం)';
+  String get amenitiesNoteLabel => 'ఏదైనా చెప్పాలంటే (ఐచ్ఛికం)';
 
   @override
   String get amenitiesNothingLeftToday =>
@@ -310,7 +310,7 @@ class AppLocalizationsTe extends AppLocalizations {
   String get amenitiesReportSent => 'కౌంటర్‌కు పంపబడింది';
 
   @override
-  String get amenitiesRequestCancelled => 'అభ్యర్థన రద్దు చేయబడింది';
+  String get amenitiesRequestCancelled => 'అభ్యర్థన రద్దయింది';
 
   @override
   String amenitiesRuleCancel(int minutes, String fee) {
@@ -354,7 +354,7 @@ class AppLocalizationsTe extends AppLocalizations {
   String get amenitiesSending => 'పంపుతోంది…';
 
   @override
-  String get amenitiesShowMyCode => 'నా కోడ్ చూపించు';
+  String get amenitiesShowMyCode => 'నా కోడ్ చూపండి';
 
   @override
   String amenitiesSlotFree(int count) {
@@ -392,13 +392,13 @@ class AppLocalizationsTe extends AppLocalizations {
   }
 
   @override
-  String get amenitiesStatusCancelledLate => 'ఆలస్యంగా రద్దు';
+  String get amenitiesStatusCancelledLate => 'ఆలస్యంగా రద్దయింది';
 
   @override
-  String get amenitiesStatusMissed => 'తప్పిపోయింది';
+  String get amenitiesStatusMissed => 'తప్పింది';
 
   @override
-  String get amenitiesStatusUsed => 'ఉపయోగించారు';
+  String get amenitiesStatusUsed => 'వాడారు';
 
   @override
   String get amenitiesStepAsked => 'కోరారు';
@@ -506,7 +506,7 @@ class AppLocalizationsTe extends AppLocalizations {
   String get authForgotPasswordLink => 'పాస్‌వర్డ్ మర్చిపోయారా?';
 
   @override
-  String get authForgotPasswordTitle => 'పాస్‌వర్డ్ మర్చిపోయారు';
+  String get authForgotPasswordTitle => 'మర్చిపోయిన పాస్‌వర్డ్';
 
   @override
   String get authHaveAccount => 'ఇప్పటికే ఖాతా ఉందా?';
@@ -576,7 +576,7 @@ class AppLocalizationsTe extends AppLocalizations {
       'కనీసం 8 అక్షరాలు, 1 ఇంగ్లీష్ చిన్న అక్షరం, 1 ఇంగ్లీష్ పెద్ద అక్షరం, 1 అంకె, 1 ప్రత్యేక గుర్తు';
 
   @override
-  String get authReenterPasswordHint => 'పాస్‌వర్డ్ మళ్లీ ఇవ్వండి';
+  String get authReenterPasswordHint => 'కొత్త పాస్‌వర్డ్ మళ్లీ ఇవ్వండి';
 
   @override
   String get authResetCode => 'రీసెట్ కోడ్';
@@ -621,7 +621,7 @@ class AppLocalizationsTe extends AppLocalizations {
   }
 
   @override
-  String get commonHidePassword => 'పాస్‌వర్డ్ దాచు';
+  String get commonHidePassword => 'పాస్‌వర్డ్ దాచండి';
 
   @override
   String get commonRequestFailed => 'అభ్యర్థన విఫలమైంది';
@@ -633,7 +633,7 @@ class AppLocalizationsTe extends AppLocalizations {
   String get commonSave => 'సేవ్ చేయండి';
 
   @override
-  String get commonShowPassword => 'పాస్‌వర్డ్ చూపించు';
+  String get commonShowPassword => 'పాస్‌వర్డ్ చూపించండి';
 
   @override
   String get commonToday => 'ఈ రోజు';
@@ -645,7 +645,7 @@ class AppLocalizationsTe extends AppLocalizations {
   String get complaintsAddUpdate => 'అప్‌డేట్ రాయండి…';
 
   @override
-  String get complaintsCategoryCleaning => 'శుభ్రపరచడం';
+  String get complaintsCategoryCleaning => 'శుభ్రత';
 
   @override
   String get complaintsCategoryElectrical => 'విద్యుత్';
@@ -681,7 +681,7 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String get complaintsEmptyOpen =>
-      'పెండింగ్ ఫిర్యాదులు లేవు — ఫిర్యాదు చేయడానికి \"కొత్త ఫిర్యాదు\" నొక్కండి.';
+      'తెరిచిన ఫిర్యాదులు లేవు — ఫిర్యాదు చేయడానికి \"కొత్త ఫిర్యాదు\" నొక్కండి.';
 
   @override
   String get complaintsEmptyResolved => 'ఇంకా పరిష్కరించిన ఫిర్యాదులు లేవు.';
@@ -702,7 +702,7 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String complaintsOpenTab(int count) {
-    return 'పెండింగ్ · $count';
+    return 'తెరిచినవి · $count';
   }
 
   @override
@@ -720,7 +720,7 @@ class AppLocalizationsTe extends AppLocalizations {
   String get complaintsStatusInProgress => 'పని జరుగుతోంది';
 
   @override
-  String get complaintsStatusOpen => 'పెండింగ్';
+  String get complaintsStatusOpen => 'తెరిచి ఉంది';
 
   @override
   String get complaintsStatusResolved => 'పరిష్కరించబడింది';
@@ -748,11 +748,11 @@ class AppLocalizationsTe extends AppLocalizations {
   String get contactsCall => 'కాల్ చేయండి';
 
   @override
-  String get contactsEmpty => 'ఇంకా పరిచయాలు లేవు';
+  String get contactsEmpty => 'ఇంకా సంప్రదింపులు లేవు';
 
   @override
   String get contactsLoadFailed =>
-      'మీ ప్రాపర్టీ పరిచయాలు లోడ్ కాలేదు — మళ్లీ ప్రయత్నించండి';
+      'మీ ప్రాపర్టీ సంప్రదింపులు లోడ్ కాలేదు — మళ్లీ ప్రయత్నించండి';
 
   @override
   String contactsNoEmailApp(String email) {
@@ -771,7 +771,7 @@ class AppLocalizationsTe extends AppLocalizations {
   String get contactsRoleOwner => 'యజమాని';
 
   @override
-  String get contactsTitle => 'పరిచయాలు';
+  String get contactsTitle => 'సంప్రదింపులు';
 
   @override
   String get documentsDelete => 'తొలగించండి…';
@@ -799,15 +799,15 @@ class AppLocalizationsTe extends AppLocalizations {
   }
 
   @override
-  String get documentsRemove => 'తొలగించండి';
+  String get documentsRemove => 'తీసివేయండి';
 
   @override
   String documentsRemoveBody(String name) {
-    return '\"$name\" శాశ్వతంగా తొలగించబడుతుంది. దీన్ని వెనక్కి తీసుకోలేరు.';
+    return '\"$name\" శాశ్వతంగా తీసివేయబడుతుంది. దీన్ని వెనక్కి తీసుకోలేరు.';
   }
 
   @override
-  String get documentsRemoveTitle => 'పత్రాన్ని తొలగించాలా?';
+  String get documentsRemoveTitle => 'పత్రాన్ని తీసివేయాలా?';
 
   @override
   String get documentsShare => 'షేర్ చేయండి';
@@ -998,7 +998,7 @@ class AppLocalizationsTe extends AppLocalizations {
   String get foodOneMore => 'ఒకటి పెంచండి';
 
   @override
-  String get foodOrderCancelled => 'ఆర్డర్ రద్దు చేయబడింది';
+  String get foodOrderCancelled => 'ఆర్డర్ రద్దయింది';
 
   @override
   String get foodOrderExtra => 'అదనంగా ఆర్డర్ చేయండి';
@@ -1019,13 +1019,13 @@ class AppLocalizationsTe extends AppLocalizations {
   String get foodOrdering => 'ఆర్డర్ అవుతోంది…';
 
   @override
-  String get foodPause => 'ఆపండి';
+  String get foodPause => 'నిలిపివేయండి';
 
   @override
   String get foodPauseEnded => 'విరామం ముగిసింది';
 
   @override
-  String get foodPauseSomeDays => 'కొన్ని రోజులు ఆపండి';
+  String get foodPauseSomeDays => 'కొన్ని రోజులు నిలిపివేయండి';
 
   @override
   String foodPausedRange(String days) {
@@ -1038,7 +1038,7 @@ class AppLocalizationsTe extends AppLocalizations {
   }
 
   @override
-  String get foodRemindMe => 'భోజన మార్పుల గడువు ముగిసేముందు గుర్తుచేయండి';
+  String get foodRemindMe => 'భోజనం ముగిసే ముందు గుర్తు చేయండి';
 
   @override
   String get foodRemindersOff => 'రిమైండర్‌లు ఆఫ్ అయ్యాయి';
@@ -1229,12 +1229,11 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String homeAlmostThereBody(String who) {
-    return 'మీ ఖాతా సిద్ధంగా ఉంది. $who మీ గదికి చేర్చమని మీ ప్రాపర్టీ మేనేజర్‌ను అడగండి — వారు చేర్చిన వెంటనే ఇక్కడ అన్నీ వాటంతట అవే తెరుచుకుంటాయి. ఏ కోడ్ నమోదు చేయనవసరం లేదు.';
+    return 'మీ ఖాతా సిద్ధంగా ఉంది. $who‌తో మిమ్మల్ని మీ గదికి జోడించమని మీ ప్రాపర్టీ మేనేజర్‌ను అడగండి — వారు జోడించిన వెంటనే ఇక్కడ అన్నీ వాటంతట అవే తెరుచుకుంటాయి. ఏ కోడ్ నమోదు చేయనవసరం లేదు.';
   }
 
   @override
-  String get homeAlmostThereYou =>
-      'మీరు సైన్ అప్ చేసిన ఇమెయిల్ ద్వారా మిమ్మల్ని';
+  String get homeAlmostThereYou => 'మీరు సైన్ అప్ చేసిన ఇమెయిల్';
 
   @override
   String get homeAmenities => 'సౌకర్యాలు';
@@ -1264,7 +1263,7 @@ class AppLocalizationsTe extends AppLocalizations {
       'కనెక్షన్‌ను తనిఖీ చేయలేకపోయాం — మళ్లీ ప్రయత్నించండి';
 
   @override
-  String get homeContacts => 'కాంటాక్ట్‌లు';
+  String get homeContacts => 'సంప్రదింపులు';
 
   @override
   String get homeCopyEmail => 'నా ఇమెయిల్ చిరునామాను కాపీ చేయండి';
@@ -1318,7 +1317,7 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String homeLastChecked(String when) {
-    return 'చివరిగా తనిఖీ చేసింది: $when. అప్‌డేట్ కాలేదు.';
+    return 'చివరిగా తనిఖీ చేసింది: $when. నవీకరించలేకపోయాం.';
   }
 
   @override
@@ -1358,7 +1357,7 @@ class AppLocalizationsTe extends AppLocalizations {
   }
 
   @override
-  String get homeLeaseTerminated => 'రద్దు చేయబడింది';
+  String get homeLeaseTerminated => 'రద్దయింది';
 
   @override
   String get homeMenuAndPlans => 'మెనూ, భోజన ప్లాన్‌లు';
@@ -1367,11 +1366,11 @@ class AppLocalizationsTe extends AppLocalizations {
   String get homeNoFiles => 'ఇంకా ఫైల్‌లు లేవు';
 
   @override
-  String get homeNoOpenRequests => 'పెండింగ్ ఫిర్యాదులు లేవు';
+  String get homeNoOpenRequests => 'తెరిచిన ఫిర్యాదులు లేవు';
 
   @override
   String get homeNotConnectedYet =>
-      'ఇంకా కనెక్ట్ కాలేదు — మేనేజర్ మిమ్మల్ని చేర్చిన తర్వాత మళ్లీ చూడండి.';
+      'ఇంకా కనెక్ట్ కాలేదు — మేనేజర్ మిమ్మల్ని జోడించిన తర్వాత మళ్లీ చూడండి.';
 
   @override
   String get homeNow => 'ఇప్పుడు';
@@ -1381,8 +1380,8 @@ class AppLocalizationsTe extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count పెండింగ్ ఫిర్యాదులు',
-      one: '$count పెండింగ్ ఫిర్యాదు',
+      other: '$count తెరిచిన ఫిర్యాదులు',
+      one: '$count తెరిచిన ఫిర్యాదు',
     );
     return '$_temp0';
   }
@@ -1430,7 +1429,7 @@ class AppLocalizationsTe extends AppLocalizations {
   String get homeUnlocksWhenConnected => 'కనెక్ట్ అయ్యాక ఇవి తెరుచుకుంటాయి';
 
   @override
-  String get homeUpdating => 'అప్‌డేట్ అవుతోంది…';
+  String get homeUpdating => 'నవీకరిస్తోంది…';
 
   @override
   String get homeYourAccount => 'మీ ఖాతా';
@@ -1493,7 +1492,7 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String get leaseAgreeConsent =>
-      'ఈ అద్దె ఒప్పందంలోని నిబంధనలను చదివాను, వాటికి అంగీకరిస్తున్నాను.';
+      'ఈ అద్దె ఒప్పందంలోని నిబంధనలను నేను చదివాను, వాటికి అంగీకరిస్తున్నాను.';
 
   @override
   String get leaseAgreementTitle => 'అద్దె ఒప్పందం';
@@ -1555,7 +1554,7 @@ class AppLocalizationsTe extends AppLocalizations {
   String get leaseNoBilling => 'బిల్లింగ్ ఇంకా సెటప్ చేయలేదు';
 
   @override
-  String get leaseNotCheckedIn => 'ఇంకా చెక్-ఇన్ కాలేదు';
+  String get leaseNotCheckedIn => 'ఇంకా చెక్ ఇన్ కాలేదు';
 
   @override
   String get leaseOpenAgreementFailed =>
@@ -1606,7 +1605,7 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String get leaseSignatureNotice =>
-      'పైన మీ పేరు టైప్ చేసి సమర్పించడం, ఇన్ఫర్మేషన్ టెక్నాలజీ చట్టం, 2000, సెక్షన్ 10A ప్రకారం చట్టపరంగా కట్టుబడి ఉండే ఎలక్ట్రానిక్ సంతకం.';
+      'పైన మీ పేరు టైప్ చేసి సమర్పించడం, ఇన్ఫర్మేషన్ టెక్నాలజీ చట్టం, 2000, సెక్షన్ 10A ప్రకారం చట్టపరంగా మిమ్మల్ని కట్టుబడేలా చేసే ఎలక్ట్రానిక్ సంతకం.';
 
   @override
   String leaseSince(String date) {
@@ -1711,7 +1710,7 @@ class AppLocalizationsTe extends AppLocalizations {
       'మీ బకాయిలను లోడ్ చేయలేకపోయాం — మళ్లీ ప్రయత్నించండి';
 
   @override
-  String get paymentsMethodBankTransfer => 'బ్యాంక్ బదిలీ';
+  String get paymentsMethodBankTransfer => 'బ్యాంకు బదిలీ';
 
   @override
   String get paymentsMethodCash => 'నగదు';
@@ -1730,7 +1729,7 @@ class AppLocalizationsTe extends AppLocalizations {
       'చెల్లింపు సౌకర్యం ఇంకా సెటప్ కాలేదు — తర్వాత ప్రయత్నించండి';
 
   @override
-  String get paymentsNotYetBilled => 'ఇంకా బిల్ కానివి';
+  String get paymentsNotYetBilled => 'ఇంకా బిల్లు చేయనివి';
 
   @override
   String get paymentsNothingRightNow => 'ఇప్పుడు చెల్లించాల్సినది ఏమీ లేదు';
@@ -1782,7 +1781,7 @@ class AppLocalizationsTe extends AppLocalizations {
       'చెల్లింపు ప్రారంభించలేకపోయాం — మళ్లీ ప్రయత్నించండి';
 
   @override
-  String get paymentsStatusCancelled => 'రద్దు చేయబడింది';
+  String get paymentsStatusCancelled => 'రద్దయింది';
 
   @override
   String get paymentsStatusPaid => 'చెల్లించబడింది';
@@ -1829,7 +1828,7 @@ class AppLocalizationsTe extends AppLocalizations {
   String get profileAdd => 'జోడించండి';
 
   @override
-  String get profileAddContact => 'పరిచయం జోడించండి';
+  String get profileAddContact => 'సంప్రదింపు జోడించండి';
 
   @override
   String get profileAdding => 'జోడిస్తోంది…';
@@ -1848,7 +1847,7 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String get profileContactsLoadFailed =>
-      'అత్యవసర పరిచయాలు లోడ్ కాలేదు — మళ్లీ ప్రయత్నించండి';
+      'అత్యవసర సంప్రదింపులు లోడ్ కాలేదు — మళ్లీ ప్రయత్నించండి';
 
   @override
   String get profileCurrentPassword => 'ప్రస్తుత పాస్‌వర్డ్';
@@ -1863,13 +1862,13 @@ class AppLocalizationsTe extends AppLocalizations {
   String get profileDelete => 'తొలగించండి';
 
   @override
-  String get profileDetailsSaved => 'ఖాతా వివరాలు అప్‌డేట్ అయ్యాయి';
+  String get profileDetailsSaved => 'ఖాతా వివరాలు నవీకరించబడ్డాయి';
 
   @override
-  String get profileEditContact => 'పరిచయం సవరించండి';
+  String get profileEditContact => 'సంప్రదింపు సవరించండి';
 
   @override
-  String get profileEmergencyContacts => 'అత్యవసర పరిచయాలు';
+  String get profileEmergencyContacts => 'అత్యవసర సంప్రదింపులు';
 
   @override
   String get profileEnterCurrentPassword =>
@@ -1898,7 +1897,7 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String profileLanguageRow(String language) {
-    return 'ప్రాధాన్య భాష: $language';
+    return 'భాష: $language';
   }
 
   @override
@@ -1912,7 +1911,7 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String profileLegalUpdated(String date) {
-    return 'చివరిగా అప్‌డేట్ చేసినది: $date';
+    return 'చివరిగా నవీకరించినది: $date';
   }
 
   @override
@@ -1940,7 +1939,7 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String get profileNoEmergencyContacts =>
-      'ఇంకా అత్యవసర పరిచయాలు లేవు — జోడించడానికి \"పరిచయం జోడించండి\" నొక్కండి.';
+      'ఇంకా అత్యవసర సంప్రదింపులు లేవు — జోడించడానికి \"సంప్రదింపు జోడించండి\" నొక్కండి.';
 
   @override
   String get profileNoProperty => 'ప్రాపర్టీ వివరాలు లేవు';
@@ -1971,7 +1970,7 @@ class AppLocalizationsTe extends AppLocalizations {
   String get profilePasswordTooShort => 'కనీసం 8 అక్షరాలు ఉండాలి';
 
   @override
-  String get profilePasswordUpdated => 'పాస్‌వర్డ్ అప్‌డేట్ అయింది';
+  String get profilePasswordUpdated => 'పాస్‌వర్డ్ నవీకరించబడింది';
 
   @override
   String get profilePending => 'పెండింగ్';
@@ -2005,10 +2004,10 @@ class AppLocalizationsTe extends AppLocalizations {
   String get profileRelationship => 'బంధుత్వం (ఐచ్ఛికం)';
 
   @override
-  String get profileRelationshipHint => 'ఉదా. అమ్మ, భాగస్వామి, సోదరి';
+  String get profileRelationshipHint => 'ఉదా. తల్లిదండ్రులు, భార్య/భర్త';
 
   @override
-  String get profileRemoveFailed => 'తొలగించలేకపోయాం — మళ్లీ ప్రయత్నించండి';
+  String get profileRemoveFailed => 'తీసివేయలేకపోయాం — మళ్లీ ప్రయత్నించండి';
 
   @override
   String get profileSaveFailed =>
@@ -2053,16 +2052,16 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String get profileUnconnected =>
-      'మీ ప్రాపర్టీ మేనేజర్ మిమ్మల్ని జోడించాక ఖాతా వివరాలు, అత్యవసర పరిచయాలు, మీ ప్రాపర్టీ ఇక్కడ కనిపిస్తాయి.';
+      'మీ ప్రాపర్టీ మేనేజర్ మిమ్మల్ని జోడించాక ఖాతా వివరాలు, అత్యవసర సంప్రదింపులు, మీ ప్రాపర్టీ ఇక్కడ కనిపిస్తాయి.';
 
   @override
-  String get profileUpdateFailed => 'అప్‌డేట్ కాలేదు — మళ్లీ ప్రయత్నించండి';
+  String get profileUpdateFailed => 'నవీకరించలేకపోయాం — మళ్లీ ప్రయత్నించండి';
 
   @override
-  String get profileUpdatePassword => 'పాస్‌వర్డ్ అప్‌డేట్ చేయండి';
+  String get profileUpdatePassword => 'పాస్‌వర్డ్ నవీకరించండి';
 
   @override
-  String get profileUpdating => 'అప్‌డేట్ అవుతోంది…';
+  String get profileUpdating => 'నవీకరిస్తోంది…';
 
   @override
   String get profileVerificationFailed =>
@@ -2167,29 +2166,29 @@ class AppLocalizationsTe extends AppLocalizations {
   }
 
   @override
-  String get vehiclesAdd => 'చేర్చండి';
+  String get vehiclesAdd => 'జోడించండి';
 
   @override
-  String get vehiclesAddFailed => 'చేర్చలేకపోయాం — మళ్లీ ప్రయత్నించండి';
+  String get vehiclesAddFailed => 'జోడించలేకపోయాం — మళ్లీ ప్రయత్నించండి';
 
   @override
-  String get vehiclesAddRow => 'వాహనం చేర్చండి';
+  String get vehiclesAddRow => 'వాహనం జోడించండి';
 
   @override
-  String get vehiclesAddTitle => 'వాహనం చేర్చండి';
+  String get vehiclesAddTitle => 'వాహనం జోడించండి';
 
   @override
-  String get vehiclesAdding => 'చేరుస్తోంది…';
+  String get vehiclesAdding => 'జోడిస్తోంది…';
 
   @override
   String get vehiclesColorOptional => 'రంగు (ఐచ్ఛికం)';
 
   @override
   String get vehiclesEmpty =>
-      'ఇంకా వాహనాలు లేవు — చేర్చడానికి కింద ఉన్న \"వాహనం చేర్చండి\" నొక్కండి.';
+      'ఇంకా వాహనాలు లేవు — జోడించడానికి కింద ఉన్న \"వాహనం జోడించండి\" నొక్కండి.';
 
   @override
-  String get vehiclesEnterPlate => 'వాహన నంబర్ నమోదు చేయండి';
+  String get vehiclesEnterPlate => 'ప్లేట్ నంబర్ నమోదు చేయండి';
 
   @override
   String get vehiclesLoadFailed =>
@@ -2234,7 +2233,7 @@ class AppLocalizationsTe extends AppLocalizations {
   }
 
   @override
-  String get vehiclesPlateNumber => 'వాహన నంబర్';
+  String get vehiclesPlateNumber => 'ప్లేట్ నంబర్';
 
   @override
   String get vehiclesPriceFree => 'ఉచితం';
@@ -2245,18 +2244,18 @@ class AppLocalizationsTe extends AppLocalizations {
   }
 
   @override
-  String get vehiclesRemove => 'తొలగించండి';
+  String get vehiclesRemove => 'తీసివేయండి';
 
   @override
   String vehiclesRemoveBody(String plate) {
-    return '\"$plate\" శాశ్వతంగా తొలగించబడుతుంది. దీన్ని రద్దు చేయలేరు.';
+    return '\"$plate\" శాశ్వతంగా తీసివేయబడుతుంది. దీన్ని వెనక్కి తీసుకోలేరు.';
   }
 
   @override
-  String get vehiclesRemoveFailed => 'తొలగించలేకపోయాం — మళ్లీ ప్రయత్నించండి';
+  String get vehiclesRemoveFailed => 'తీసివేయలేకపోయాం — మళ్లీ ప్రయత్నించండి';
 
   @override
-  String get vehiclesRemoveTitle => 'వాహనాన్ని తొలగించాలా?';
+  String get vehiclesRemoveTitle => 'వాహనాన్ని తీసివేయాలా?';
 
   @override
   String get vehiclesRequestBodyFree =>

@@ -9,7 +9,7 @@ class AppLocalizationsHi extends AppLocalizations {
   AppLocalizationsHi([String locale = 'hi']) : super(locale);
 
   @override
-  String get amenitiesActionFailed => 'यह नहीं हो पाया। फिर कोशिश करें';
+  String get amenitiesActionFailed => 'यह नहीं हो पाया। फिर से कोशिश करें';
 
   @override
   String get amenitiesAfternoon => 'दोपहर';
@@ -18,10 +18,10 @@ class AppLocalizationsHi extends AppLocalizations {
   String get amenitiesAlreadyOnBill => 'यह पहले से आपके बिल में है।';
 
   @override
-  String get amenitiesAskForADropOff => 'सामान देने का अनुरोध करें';
+  String get amenitiesAskForADropOff => 'सामान जमा करने का अनुरोध करें';
 
   @override
-  String get amenitiesAskForDropOff => 'देने का अनुरोध करें';
+  String get amenitiesAskForDropOff => 'जमा करने का अनुरोध करें';
 
   @override
   String get amenitiesAsked => 'अनुरोध हो गया। अपना सामान काउंटर पर ले जाएँ।';
@@ -30,7 +30,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get amenitiesBook => 'बुक करें';
 
   @override
-  String get amenitiesBookFailed => 'बुक नहीं हो सका। फिर कोशिश करें';
+  String get amenitiesBookFailed => 'बुक नहीं हो सका। फिर से कोशिश करें';
 
   @override
   String amenitiesBookFor(String price) {
@@ -93,7 +93,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String amenitiesCredited(String amount) {
-    return '$amount आपके खाते में जमा किए गए।';
+    return '$amount का क्रेडिट दिया गया।';
   }
 
   @override
@@ -109,11 +109,11 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String amenitiesDropOffAbout(String day, int count) {
-    return '$day सामान दें, लगभग $count नग';
+    return '$day सामान जमा करें, लगभग $count नग';
   }
 
   @override
-  String get amenitiesDropOffOn => 'किस दिन देंगे';
+  String get amenitiesDropOffOn => 'किस दिन जमा करेंगे';
 
   @override
   String amenitiesDurationDays(int days) {
@@ -197,7 +197,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get amenitiesLoadFailed =>
-      'लोड नहीं हो सका। दोबारा कोशिश के लिए नीचे खींचें';
+      'लोड नहीं हो सका। फिर से कोशिश के लिए नीचे खींचें';
 
   @override
   String amenitiesMinutesLeftToScan(int minutes) {
@@ -278,12 +278,12 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String amenitiesReadyAboutAfterDropOff(int hours) {
-    return 'देने के लगभग $hours घंटे बाद तैयार';
+    return 'जमा करने के लगभग $hours घंटे बाद तैयार';
   }
 
   @override
   String amenitiesReadyAboutAfterYouDropOff(int hours) {
-    return 'आपके देने के लगभग $hours घंटे बाद तैयार होगा।';
+    return 'आपके जमा करने के लगभग $hours घंटे बाद तैयार होगा।';
   }
 
   @override
@@ -327,12 +327,12 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String amenitiesRuleScan(int minutes) {
-    return 'शुरू होने के $minutes मिनट के अंदर मशीन पर लगा कोड स्कैन करें, वरना यह समय छोड़ दिया जाएगा।';
+    return 'शुरू होने के $minutes मिनट के अंदर मशीन पर लगा कोड स्कैन करें, वरना यह स्लॉट खाली कर दिया जाएगा।';
   }
 
   @override
   String amenitiesRuleScanFee(int minutes, String fee) {
-    return 'शुरू होने के $minutes मिनट के अंदर मशीन पर लगा कोड स्कैन करें, वरना यह समय छोड़ दिया जाएगा और $fee शुल्क लगेगा।';
+    return 'शुरू होने के $minutes मिनट के अंदर मशीन पर लगा कोड स्कैन करें, वरना यह स्लॉट खाली कर दिया जाएगा और $fee शुल्क लगेगा।';
   }
 
   @override
@@ -351,7 +351,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get amenitiesSend => 'भेजें';
 
   @override
-  String get amenitiesSending => 'भेज रहे हैं…';
+  String get amenitiesSending => 'भेजा जा रहा है…';
 
   @override
   String get amenitiesShowMyCode => 'मेरा कोड दिखाएँ';
@@ -368,16 +368,17 @@ class AppLocalizationsHi extends AppLocalizations {
   String get amenitiesSlotYours => 'आपका';
 
   @override
-  String get amenitiesSlotsLoadFailed => 'समय लोड नहीं हो सके। फिर कोशिश करें';
+  String get amenitiesSlotsLoadFailed =>
+      'समय लोड नहीं हो सके। फिर से कोशिश करें';
 
   @override
   String amenitiesSlotsNoCharge(String length) {
-    return 'कोई शुल्क नहीं। हर बार $length।';
+    return 'कोई शुल्क नहीं। हर स्लॉट $length का।';
   }
 
   @override
   String amenitiesSlotsPrice(String price, String length) {
-    return 'हर बार $price, अगले बिल में जुड़ेगा। हर समय $length का।';
+    return 'हर स्लॉट $price का, अगले बिल में जुड़ेगा। अवधि $length।';
   }
 
   @override
@@ -394,10 +395,10 @@ class AppLocalizationsHi extends AppLocalizations {
   String get amenitiesStatusCancelledLate => 'देर से रद्द';
 
   @override
-  String get amenitiesStatusMissed => 'छूट गई';
+  String get amenitiesStatusMissed => 'छूट गया';
 
   @override
-  String get amenitiesStatusUsed => 'इस्तेमाल हुई';
+  String get amenitiesStatusUsed => 'इस्तेमाल हुआ';
 
   @override
   String get amenitiesStepAsked => 'अनुरोध';
@@ -431,7 +432,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get amenitiesTomorrow => 'कल';
 
   @override
-  String get amenitiesTryAgain => 'फिर कोशिश करें';
+  String get amenitiesTryAgain => 'फिर से कोशिश करें';
 
   @override
   String amenitiesUntilDate(String time, String date) {
@@ -549,7 +550,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get authNetworkError =>
-      'नेटवर्क में दिक्कत — अपना कनेक्शन जाँचें और फिर कोशिश करें';
+      'नेटवर्क में दिक्कत — अपना कनेक्शन जाँचें और फिर से कोशिश करें';
 
   @override
   String get authNewPassword => 'नया पासवर्ड';
@@ -627,7 +628,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get commonRequestFailed => 'अनुरोध विफल रहा';
 
   @override
-  String get commonRetry => 'फिर कोशिश करें';
+  String get commonRetry => 'फिर से कोशिश करें';
 
   @override
   String get commonSave => 'सहेजें';
@@ -688,7 +689,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get complaintsLoadFailed =>
-      'आपकी शिकायतें लोड नहीं हो सकीं — फिर कोशिश करें';
+      'आपकी शिकायतें लोड नहीं हो सकीं — फिर से कोशिश करें';
 
   @override
   String get complaintsNewRequest => 'नई शिकायत';
@@ -714,32 +715,32 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
-  String get complaintsSendFailed => 'भेजा नहीं जा सका — फिर कोशिश करें';
+  String get complaintsSendFailed => 'भेजा नहीं जा सका — फिर से कोशिश करें';
 
   @override
-  String get complaintsStatusInProgress => 'काम जारी है';
+  String get complaintsStatusInProgress => 'काम जारी';
 
   @override
   String get complaintsStatusOpen => 'खुली';
 
   @override
-  String get complaintsStatusResolved => 'हल हो गई';
+  String get complaintsStatusResolved => 'हल हुई';
 
   @override
-  String get complaintsSubmit => 'सबमिट करें';
+  String get complaintsSubmit => 'भेजें';
 
   @override
-  String get complaintsSubmitFailed => 'सबमिट नहीं हो सका — फिर कोशिश करें';
+  String get complaintsSubmitFailed => 'भेजा नहीं जा सका — फिर से कोशिश करें';
 
   @override
-  String get complaintsSubmitting => 'सबमिट हो रहा है…';
+  String get complaintsSubmitting => 'भेजा जा रहा है…';
 
   @override
   String get complaintsTitle => 'शिकायतें';
 
   @override
   String get complaintsUpdatesLoadFailed =>
-      'अपडेट लोड नहीं हो सके — फिर कोशिश करें';
+      'अपडेट लोड नहीं हो सके — फिर से कोशिश करें';
 
   @override
   String get complaintsYou => 'आप';
@@ -752,7 +753,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get contactsLoadFailed =>
-      'आपकी प्रॉपर्टी के संपर्क लोड नहीं हो सके — फिर कोशिश करें';
+      'आपकी प्रॉपर्टी के संपर्क लोड नहीं हो सके — फिर से कोशिश करें';
 
   @override
   String contactsNoEmailApp(String email) {
@@ -785,10 +786,10 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get documentsLoadFailed =>
-      'आपके दस्तावेज़ लोड नहीं हो सके — फिर कोशिश करें';
+      'आपके दस्तावेज़ लोड नहीं हो सके — फिर से कोशिश करें';
 
   @override
-  String get documentsOpenFailed => 'खोला नहीं जा सका — फिर कोशिश करें';
+  String get documentsOpenFailed => 'खोला नहीं जा सका — फिर से कोशिश करें';
 
   @override
   String get documentsRejected => 'अस्वीकृत';
@@ -813,7 +814,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get documentsShare => 'शेयर करें';
 
   @override
-  String get documentsShareFailed => 'शेयर नहीं हो सका — फिर कोशिश करें';
+  String get documentsShareFailed => 'शेयर नहीं हो सका — फिर से कोशिश करें';
 
   @override
   String get documentsTitle => 'दस्तावेज़';
@@ -822,7 +823,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get documentsUpload => 'दस्तावेज़ अपलोड करें';
 
   @override
-  String get documentsUploadFailed => 'अपलोड नहीं हो सका — फिर कोशिश करें';
+  String get documentsUploadFailed => 'अपलोड नहीं हो सका — फिर से कोशिश करें';
 
   @override
   String get documentsUploading => 'अपलोड हो रहा है…';
@@ -882,7 +883,7 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
-  String get foodEatAfterAll => 'खाना चाहिए';
+  String get foodEatAfterAll => 'अब खाना है';
 
   @override
   String get foodEndPause => 'रोक खत्म करें';
@@ -910,7 +911,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String foodJoinBody(String price, String date) {
-    return '$price प्रति माह, किराए के साथ बिल होगा। यह $date से शुरू होगा, और आप तब से आगे के दिनों का ही भुगतान करेंगे।';
+    return '$price प्रति माह, किराये के साथ बिल होगा। यह $date से शुरू होगा, और आप तब से आगे के दिनों का ही भुगतान करेंगे।';
   }
 
   @override
@@ -928,7 +929,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get foodLeaveBody =>
-      'जो खाना पहले से बन रहा है, वह मिलेगा। जिन दिनों का भुगतान हो चुका है और आप नहीं खाएँगे, उनकी रकम अगले बिल से कम होगी।';
+      'जो खाना पहले से बन रहा है, वह मिलेगा। जिन दिनों का भुगतान हो चुका है और आप नहीं खाएँगे, उनकी राशि अगले बिल से कम होगी।';
 
   @override
   String get foodLeavePlan => 'प्लान छोड़ें';
@@ -1001,11 +1002,11 @@ class AppLocalizationsHi extends AppLocalizations {
   String get foodOrderCancelled => 'ऑर्डर रद्द किया गया';
 
   @override
-  String get foodOrderExtra => 'अतिरिक्त ऑर्डर करें';
+  String get foodOrderExtra => 'अतिरिक्त चीज़ मँगाएँ';
 
   @override
   String get foodOrderFailed =>
-      'ऑर्डर नहीं हो सका। अपना कनेक्शन जाँचकर फिर कोशिश करें';
+      'ऑर्डर नहीं हो सका। अपना कनेक्शन जाँचकर फिर से कोशिश करें';
 
   @override
   String foodOrderFor(String price) {
@@ -1038,7 +1039,7 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
-  String get foodRemindMe => 'खाने की समय-सीमा बंद होने से पहले याद दिलाएँ';
+  String get foodRemindMe => 'भोजन बंद होने से पहले याद दिलाएँ';
 
   @override
   String get foodRemindersOff => 'रिमाइंडर बंद';
@@ -1123,7 +1124,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get guestsAddAGuest => 'मेहमान जोड़ें';
 
   @override
-  String get guestsAddFailed => 'जोड़ा नहीं जा सका — फिर कोशिश करें';
+  String get guestsAddFailed => 'जोड़ा नहीं जा सका — फिर से कोशिश करें';
 
   @override
   String get guestsAddTitle => 'मेहमान जोड़ें';
@@ -1132,7 +1133,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get guestsAdding => 'जोड़ा जा रहा है…';
 
   @override
-  String get guestsDelete => 'निकालें';
+  String get guestsDelete => 'हटाएँ';
 
   @override
   String get guestsDenied => 'प्रवेश से मना किया';
@@ -1165,7 +1166,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get guestsLoadFailed =>
-      'आपके मेहमानों की सूची लोड नहीं हो सकी — फिर कोशिश करें';
+      'आपके मेहमानों की सूची लोड नहीं हो सकी — फिर से कोशिश करें';
 
   @override
   String get guestsName => 'नाम';
@@ -1183,24 +1184,24 @@ class AppLocalizationsHi extends AppLocalizations {
   String get guestsPickDate => 'आने की तारीख चुनें';
 
   @override
-  String get guestsRemove => 'निकालें';
+  String get guestsRemove => 'हटाएँ';
 
   @override
   String guestsRemoveBody(String name) {
-    return '\"$name\" को आपकी मेहमान सूची से निकाल दिया जाएगा। इसे वापस नहीं लाया जा सकता।';
+    return '\"$name\" को आपकी मेहमान सूची से हटा दिया जाएगा। इसे वापस नहीं लाया जा सकता।';
   }
 
   @override
-  String get guestsRemoveFailed => 'निकाला नहीं जा सका — फिर कोशिश करें';
+  String get guestsRemoveFailed => 'हटाया नहीं जा सका — फिर से कोशिश करें';
 
   @override
-  String get guestsRemoveTitle => 'मेहमान को सूची से निकालें?';
+  String get guestsRemoveTitle => 'मेहमान को सूची से हटाएँ?';
 
   @override
   String get guestsTitle => 'मेहमान';
 
   @override
-  String get guestsTryAgain => 'फिर कोशिश करें';
+  String get guestsTryAgain => 'फिर से कोशिश करें';
 
   @override
   String guestsVisitDate(String date) {
@@ -1260,7 +1261,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get homeConnectionCheckFailed =>
-      'कनेक्शन जाँचा नहीं जा सका — फिर कोशिश करें';
+      'कनेक्शन जाँचा नहीं जा सका — फिर से कोशिश करें';
 
   @override
   String get homeContacts => 'संपर्क';
@@ -1317,7 +1318,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String homeLastChecked(String when) {
-    return 'पिछली जाँच: $when. अपडेट नहीं हो सका।';
+    return 'पिछली जाँच: $when। अपडेट नहीं हो सका।';
   }
 
   @override
@@ -1389,7 +1390,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String homeOverdueSince(String date) {
-    return 'देय तारीख निकल चुकी: $date';
+    return 'देर से बकाया: $date से';
   }
 
   @override
@@ -1424,7 +1425,7 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
-  String get homeTryAgain => 'फिर कोशिश करें';
+  String get homeTryAgain => 'फिर से कोशिश करें';
 
   @override
   String get homeUnlocksWhenConnected => 'जुड़ने के बाद ये खुलेंगे';
@@ -1436,10 +1437,10 @@ class AppLocalizationsHi extends AppLocalizations {
   String get homeYourAccount => 'आपका खाता';
 
   @override
-  String get homeYourStay => 'आपका प्रवास';
+  String get homeYourStay => 'आपका निवास';
 
   @override
-  String get kycAadhaarInvalid => 'अपना 12 अंकों का Aadhaar नंबर दर्ज करें';
+  String get kycAadhaarInvalid => 'अपना 12 अंकों का Aadhaar नंबर डालें';
 
   @override
   String get kycAadhaarNumber => 'Aadhaar नंबर';
@@ -1448,7 +1449,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get kycDifferentNumber => 'दूसरा Aadhaar नंबर इस्तेमाल करें';
 
   @override
-  String get kycEnterOtp => 'OTP दर्ज करें';
+  String get kycEnterOtp => 'OTP डालें';
 
   @override
   String get kycIntro =>
@@ -1456,11 +1457,11 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get kycOtpIntro =>
-      'आपके Aadhaar के सत्यापन के लिए भेजा गया 6 अंकों का कोड दर्ज करें।';
+      'आपके Aadhaar के सत्यापन के लिए भेजा गया 6 अंकों का कोड डालें।';
 
   @override
   String get kycSendFailed =>
-      'OTP नहीं भेजा जा सका — अपना कनेक्शन जाँचकर फिर कोशिश करें';
+      'OTP नहीं भेजा जा सका — अपना कनेक्शन जाँचकर फिर से कोशिश करें';
 
   @override
   String get kycSendOtp => 'OTP भेजें';
@@ -1480,7 +1481,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get kycVerifyFailed =>
-      'सत्यापन नहीं हो सका — अपना कनेक्शन जाँचकर फिर कोशिश करें';
+      'सत्यापन नहीं हो सका — अपना कनेक्शन जाँचकर फिर से कोशिश करें';
 
   @override
   String get kycVerifyWithAadhaar => 'Aadhaar से सत्यापन करें';
@@ -1522,11 +1523,11 @@ class AppLocalizationsHi extends AppLocalizations {
   String get leaseFullNameHint => 'जैसा आपके पहचान पत्र पर है';
 
   @override
-  String get leaseLoadFailed => 'आपके किराये का विवरण लोड नहीं हो सका';
+  String get leaseLoadFailed => 'आपके अनुबंध का विवरण लोड नहीं हो सका';
 
   @override
   String get leaseLoadFailedRetry =>
-      'आपके किराये का विवरण लोड नहीं हो सका — फिर कोशिश करें';
+      'आपके अनुबंध का विवरण लोड नहीं हो सका — फिर से कोशिश करें';
 
   @override
   String get leaseMonthlyRent => 'मासिक किराया';
@@ -1558,7 +1559,8 @@ class AppLocalizationsHi extends AppLocalizations {
   String get leaseNotCheckedIn => 'अभी चेक-इन नहीं हुआ';
 
   @override
-  String get leaseOpenAgreementFailed => 'अनुबंध नहीं खुल सका — फिर कोशिश करें';
+  String get leaseOpenAgreementFailed =>
+      'अनुबंध नहीं खुल सका — फिर से कोशिश करें';
 
   @override
   String get leaseOpening => 'खुल रहा है…';
@@ -1567,7 +1569,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get leasePerDay => '/ दिन';
 
   @override
-  String get leasePerMonth => '/ महीना';
+  String get leasePerMonth => '/ माह';
 
   @override
   String get leasePerWeek => '/ सप्ताह';
@@ -1598,7 +1600,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get leaseSignFailed =>
-      'अनुबंध पर हस्ताक्षर नहीं हो सका — फिर कोशिश करें';
+      'अनुबंध पर हस्ताक्षर नहीं हो सका — फिर से कोशिश करें';
 
   @override
   String get leaseSignSubmit => 'हस्ताक्षर करके जमा करें';
@@ -1613,7 +1615,7 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
-  String get leaseStatusDraft => 'मसौदा';
+  String get leaseStatusDraft => 'ड्राफ़्ट';
 
   @override
   String get leaseStatusSigned => 'हस्ताक्षरित';
@@ -1639,10 +1641,10 @@ class AppLocalizationsHi extends AppLocalizations {
   String get leaseTitle => 'किराया अनुबंध';
 
   @override
-  String get leaseTryAgain => 'फिर कोशिश करें';
+  String get leaseTryAgain => 'फिर से कोशिश करें';
 
   @override
-  String get leaseYourRental => 'आपका किराया';
+  String get leaseYourRental => 'आपका किराया विवरण';
 
   @override
   String get paymentsAllInvoices => 'सभी बिल';
@@ -1651,7 +1653,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get paymentsAmountDue => 'बकाया राशि';
 
   @override
-  String get paymentsCaughtUp => 'आपका सब चुकता है।';
+  String get paymentsCaughtUp => 'आपका कोई भुगतान बाकी नहीं है।';
 
   @override
   String get paymentsDownloadPdf => 'PDF डाउनलोड करें';
@@ -1682,7 +1684,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String paymentsInCredit(String amount) {
-    return 'आपके खाते में $amount जमा (क्रेडिट) है।';
+    return 'आपके खाते में $amount का क्रेडिट है।';
   }
 
   @override
@@ -1703,11 +1705,11 @@ class AppLocalizationsHi extends AppLocalizations {
   String get paymentsInvoices => 'बिल';
 
   @override
-  String get paymentsLoadError => 'लोड नहीं हो सका — फिर कोशिश करें';
+  String get paymentsLoadError => 'लोड नहीं हो सका — फिर से कोशिश करें';
 
   @override
   String get paymentsLoadFailed =>
-      'आपका बकाया लोड नहीं हो सका — फिर कोशिश करें';
+      'आपका बकाया लोड नहीं हो सका — फिर से कोशिश करें';
 
   @override
   String get paymentsMethodBankTransfer => 'बैंक ट्रांसफ़र';
@@ -1751,7 +1753,7 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
-  String get paymentsPdfGetFailed => 'PDF नहीं मिल सका — फिर कोशिश करें';
+  String get paymentsPdfGetFailed => 'PDF नहीं मिल सका — फिर से कोशिश करें';
 
   @override
   String get paymentsPdfOpenFailed => 'PDF नहीं खुल सका';
@@ -1777,7 +1779,8 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
-  String get paymentsStartFailed => 'भुगतान शुरू नहीं हो सका — फिर कोशिश करें';
+  String get paymentsStartFailed =>
+      'भुगतान शुरू नहीं हो सका — फिर से कोशिश करें';
 
   @override
   String get paymentsStatusCancelled => 'रद्द';
@@ -1802,7 +1805,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get paymentsTransactionsFailed => 'हाल के लेन-देन लोड नहीं हो सके';
 
   @override
-  String get paymentsTryAgain => 'फिर कोशिश करें';
+  String get paymentsTryAgain => 'फिर से कोशिश करें';
 
   @override
   String get paymentsUnbilledFailed =>
@@ -1841,11 +1844,12 @@ class AppLocalizationsHi extends AppLocalizations {
   String get profileChangePassword => 'पासवर्ड बदलें';
 
   @override
-  String get profileContactSaveFailed => 'सहेजा नहीं जा सका — फिर कोशिश करें';
+  String get profileContactSaveFailed =>
+      'सहेजा नहीं जा सका — फिर से कोशिश करें';
 
   @override
   String get profileContactsLoadFailed =>
-      'आपातकालीन संपर्क लोड नहीं हो सके — फिर कोशिश करें';
+      'आपातकालीन संपर्क लोड नहीं हो सके — फिर से कोशिश करें';
 
   @override
   String get profileCurrentPassword => 'मौजूदा पासवर्ड';
@@ -1894,7 +1898,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String profileLanguageRow(String language) {
-    return 'पसंदीदा भाषा: $language';
+    return 'भाषा: $language';
   }
 
   @override
@@ -1905,7 +1909,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get profileLanguageUpdateFailed =>
-      'भाषा बदली नहीं जा सकी — फिर कोशिश करें';
+      'भाषा बदली नहीं जा सकी — फिर से कोशिश करें';
 
   @override
   String profileLegalUpdated(String date) {
@@ -1917,7 +1921,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get profileLoadFailedRetry =>
-      'आपकी प्रोफ़ाइल लोड नहीं हो सकी — फिर कोशिश करें';
+      'आपकी प्रोफ़ाइल लोड नहीं हो सकी — फिर से कोशिश करें';
 
   @override
   String get profileMessagesBody =>
@@ -1959,7 +1963,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get profileOptional => 'वैकल्पिक';
 
   @override
-  String get profileOtpExpired => 'OTP की समय सीमा खत्म — फिर कोशिश करें';
+  String get profileOtpExpired => 'OTP की समय सीमा खत्म — फिर से कोशिश करें';
 
   @override
   String get profilePasswordMinHint => 'कम से कम 8 अक्षर';
@@ -2005,11 +2009,11 @@ class AppLocalizationsHi extends AppLocalizations {
   String get profileRelationshipHint => 'जैसे माता-पिता, पति/पत्नी, भाई-बहन';
 
   @override
-  String get profileRemoveFailed => 'हटाया नहीं जा सका — फिर कोशिश करें';
+  String get profileRemoveFailed => 'हटाया नहीं जा सका — फिर से कोशिश करें';
 
   @override
   String get profileSaveFailed =>
-      'सहेजा नहीं जा सका — कनेक्शन जाँचें और फिर कोशिश करें';
+      'सहेजा नहीं जा सका — कनेक्शन जाँचें और फिर से कोशिश करें';
 
   @override
   String get profileSaving => 'सहेजा जा रहा है…';
@@ -2046,14 +2050,14 @@ class AppLocalizationsHi extends AppLocalizations {
   String get profileTerms => 'नियम और शर्तें';
 
   @override
-  String get profileTryAgain => 'फिर कोशिश करें';
+  String get profileTryAgain => 'फिर से कोशिश करें';
 
   @override
   String get profileUnconnected =>
       'प्रॉपर्टी मैनेजर के आपको जोड़ते ही खाते की जानकारी, आपातकालीन संपर्क और आपकी प्रॉपर्टी यहाँ दिखेगी।';
 
   @override
-  String get profileUpdateFailed => 'अपडेट नहीं हो सका — फिर कोशिश करें';
+  String get profileUpdateFailed => 'अपडेट नहीं हो सका — फिर से कोशिश करें';
 
   @override
   String get profileUpdatePassword => 'पासवर्ड अपडेट करें';
@@ -2063,7 +2067,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get profileVerificationFailed =>
-      'सत्यापन नहीं हो सका — फिर कोशिश करें';
+      'सत्यापन नहीं हो सका — फिर से कोशिश करें';
 
   @override
   String get profileVerificationInProgress => 'सत्यापन जारी है';
@@ -2076,7 +2080,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String profileVersion(String version, String build) {
-    return 'वर्शन $version ($build)';
+    return 'वर्ज़न $version ($build)';
   }
 
   @override
@@ -2138,7 +2142,7 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
-  String get renewalSendFailed => 'अनुरोध नहीं भेजा जा सका — फिर कोशिश करें';
+  String get renewalSendFailed => 'अनुरोध नहीं भेजा जा सका — फिर से कोशिश करें';
 
   @override
   String get renewalSending => 'भेजा जा रहा है…';
@@ -2165,7 +2169,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get vehiclesAdd => 'जोड़ें';
 
   @override
-  String get vehiclesAddFailed => 'जोड़ा नहीं जा सका — फिर कोशिश करें';
+  String get vehiclesAddFailed => 'जोड़ा नहीं जा सका — फिर से कोशिश करें';
 
   @override
   String get vehiclesAddRow => 'वाहन जोड़ें';
@@ -2187,10 +2191,11 @@ class AppLocalizationsHi extends AppLocalizations {
   String get vehiclesEnterPlate => 'गाड़ी का नंबर डालें';
 
   @override
-  String get vehiclesLoadFailed => 'आपके वाहन लोड नहीं हो सके — फिर कोशिश करें';
+  String get vehiclesLoadFailed =>
+      'आपके वाहन लोड नहीं हो सके — फिर से कोशिश करें';
 
   @override
-  String get vehiclesMenuDelete => 'मिटाएँ…';
+  String get vehiclesMenuDelete => 'हटाएँ…';
 
   @override
   String get vehiclesMenuStop => 'पार्किंग बंद करें…';
@@ -2216,7 +2221,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get vehiclesParkingLoadFailed =>
-      'पार्किंग की जानकारी लोड नहीं हो सकी। फिर कोशिश के लिए नीचे खींचें।';
+      'पार्किंग की जानकारी लोड नहीं हो सकी। फिर से कोशिश के लिए नीचे खींचें।';
 
   @override
   String get vehiclesParkingRequested =>
@@ -2243,11 +2248,11 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String vehiclesRemoveBody(String plate) {
-    return '\"$plate\" हमेशा के लिए हट जाएगा। इसे वापस नहीं लाया जा सकता।';
+    return '\"$plate\" हमेशा के लिए हटा दिया जाएगा। इसे वापस नहीं लाया जा सकता।';
   }
 
   @override
-  String get vehiclesRemoveFailed => 'हटाया नहीं जा सका — फिर कोशिश करें';
+  String get vehiclesRemoveFailed => 'हटाया नहीं जा सका — फिर से कोशिश करें';
 
   @override
   String get vehiclesRemoveTitle => 'वाहन हटाएँ?';
@@ -2258,7 +2263,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String vehiclesRequestBodyPaid(String price) {
-    return 'हर महीने $price, आपके किराया बिल में जुड़ेगा। हॉस्टल की मंज़ूरी के बाद शुरू होगी।';
+    return '$price प्रति माह, आपके किराये के बिल में जुड़ेगा। हॉस्टल की मंज़ूरी के बाद शुरू होगी।';
   }
 
   @override
@@ -2273,7 +2278,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get vehiclesRequestTitle => 'पार्किंग का अनुरोध करें?';
 
   @override
-  String get vehiclesSendFailed => 'भेजा नहीं जा सका — फिर कोशिश करें';
+  String get vehiclesSendFailed => 'भेजा नहीं जा सका — फिर से कोशिश करें';
 
   @override
   String get vehiclesSendRequest => 'अनुरोध भेजें';

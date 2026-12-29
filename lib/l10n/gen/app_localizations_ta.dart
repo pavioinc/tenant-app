@@ -43,13 +43,13 @@ class AppLocalizationsTa extends AppLocalizations {
   String get amenitiesBookTimeHeading => 'நேரத்தை முன்பதிவு செய்';
 
   @override
-  String get amenitiesBooked => 'முன்பதிவு ஆனது';
+  String get amenitiesBooked => 'முன்பதிவானது';
 
   @override
-  String get amenitiesBooking => 'பதிவாகிறது…';
+  String get amenitiesBooking => 'முன்பதிவாகிறது…';
 
   @override
-  String get amenitiesBookingCancelled => 'முன்பதிவு ரத்து செய்யப்பட்டது';
+  String get amenitiesBookingCancelled => 'முன்பதிவு ரத்துசெய்யப்பட்டது';
 
   @override
   String get amenitiesCameraFailed =>
@@ -87,7 +87,7 @@ class AppLocalizationsTa extends AppLocalizations {
   }
 
   @override
-  String get amenitiesCollected => 'பெற்றது';
+  String get amenitiesCollected => 'பெறப்பட்டது';
 
   @override
   String amenitiesCollectedOn(String date) {
@@ -161,7 +161,7 @@ class AppLocalizationsTa extends AppLocalizations {
   }
 
   @override
-  String get amenitiesKeepIt => 'அப்படியே இருக்கட்டும்';
+  String get amenitiesKeepIt => 'அப்படியே விடு';
 
   @override
   String get amenitiesLast30Days => 'கடந்த 30 நாட்கள்';
@@ -313,7 +313,7 @@ class AppLocalizationsTa extends AppLocalizations {
   String get amenitiesReportSent => 'கவுன்ட்டருக்கு அனுப்பப்பட்டது';
 
   @override
-  String get amenitiesRequestCancelled => 'கோரிக்கை ரத்து செய்யப்பட்டது';
+  String get amenitiesRequestCancelled => 'கோரிக்கை ரத்துசெய்யப்பட்டது';
 
   @override
   String amenitiesRuleCancel(int minutes, String fee) {
@@ -354,7 +354,7 @@ class AppLocalizationsTa extends AppLocalizations {
   String get amenitiesSend => 'அனுப்பு';
 
   @override
-  String get amenitiesSending => 'அனுப்புகிறது…';
+  String get amenitiesSending => 'ஏற்றுகிறது…';
 
   @override
   String get amenitiesShowMyCode => 'என் குறியீட்டைக் காட்டு';
@@ -404,7 +404,7 @@ class AppLocalizationsTa extends AppLocalizations {
   String get amenitiesStatusUsed => 'பயன்படுத்தப்பட்டது';
 
   @override
-  String get amenitiesStepAsked => 'கேட்டது';
+  String get amenitiesStepAsked => 'கோரப்பட்டது';
 
   @override
   String get amenitiesStepReady => 'தயார்';
@@ -415,7 +415,7 @@ class AppLocalizationsTa extends AppLocalizations {
   }
 
   @override
-  String get amenitiesStepWithStaff => 'பணியில்';
+  String get amenitiesStepWithStaff => 'பணியாளரிடம்';
 
   @override
   String amenitiesStripSemantics(int free, int total) {
@@ -457,7 +457,7 @@ class AppLocalizationsTa extends AppLocalizations {
   String get amenitiesYourQrCode => 'உங்கள் QR குறியீடு';
 
   @override
-  String get authBirthdate => 'பிறந்த தேதி (விருப்பத்தேர்வு)';
+  String get authBirthdate => 'பிறந்த தேதி (விருப்பம்)';
 
   @override
   String get authBirthdateFormat => 'மாதம்/நாள்/ஆண்டு';
@@ -492,7 +492,7 @@ class AppLocalizationsTa extends AppLocalizations {
   String get authEnterLastName => 'உங்கள் கடைசிப் பெயரை உள்ளிடுங்கள்';
 
   @override
-  String get authEnterPasswordHint => 'கடவுச்சொல்லை இடுக';
+  String get authEnterPasswordHint => 'உங்கள் கடவுச்சொல்';
 
   @override
   String get authEnterResetCode =>
@@ -512,7 +512,7 @@ class AppLocalizationsTa extends AppLocalizations {
   String get authForgotPasswordLink => 'கடவுச்சொல் மறந்துவிட்டதா?';
 
   @override
-  String get authForgotPasswordTitle => 'கடவுச்சொல் மறந்தது';
+  String get authForgotPasswordTitle => 'மறந்த கடவுச்சொல்';
 
   @override
   String get authHaveAccount => 'ஏற்கெனவே கணக்கு உள்ளதா?';
@@ -545,7 +545,7 @@ class AppLocalizationsTa extends AppLocalizations {
   String get authLogIn => 'உள்நுழை';
 
   @override
-  String get authLogInLink => 'உள்நுழையுங்கள்';
+  String get authLogInLink => 'உள்நுழை';
 
   @override
   String get authLoggingIn => 'உள்நுழைகிறது…';
@@ -556,13 +556,13 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get authNetworkError =>
-      'நெட்வொர்க் பிழை — இணைப்பைச் சரிபார்த்து மீண்டும் முயலுங்கள்';
+      'நெட்வொர்க் பிழை — இணைப்பைச் சரிபார்த்து மீண்டும் முயலவும்';
 
   @override
   String get authNewPassword => 'புதிய கடவுச்சொல்';
 
   @override
-  String get authNewPasswordHint => 'புதிய கடவுச்சொல் இடுக';
+  String get authNewPasswordHint => 'புதிய கடவுச்சொல்';
 
   @override
   String get authPassword => 'கடவுச்சொல்';
@@ -582,13 +582,13 @@ class AppLocalizationsTa extends AppLocalizations {
       'குறைந்தது 8 எழுத்துகள், 1 ஆங்கிலச் சிறிய எழுத்து, 1 ஆங்கிலப் பெரிய எழுத்து, 1 எண், 1 சிறப்புக் குறியீடு';
 
   @override
-  String get authReenterPasswordHint => 'மீண்டும் உள்ளிடுக';
+  String get authReenterPasswordHint => 'மீண்டும் உள்ளிடவும்';
 
   @override
   String get authResetCode => 'மீட்டமைப்புக் குறியீடு';
 
   @override
-  String get authResetCodeHint => 'மின்னஞ்சல் குறியீட்டை ஒட்டுக';
+  String get authResetCodeHint => 'மின்னஞ்சல் குறியீடு';
 
   @override
   String get authResetCodeSent =>
@@ -650,10 +650,10 @@ class AppLocalizationsTa extends AppLocalizations {
   String get commonYesterday => 'நேற்று';
 
   @override
-  String get complaintsAddUpdate => 'ஒரு தகவலைச் சேர்க்கவும்…';
+  String get complaintsAddUpdate => 'புதுப்பிப்பைச் சேர்க்கவும்…';
 
   @override
-  String get complaintsCategoryCleaning => 'சுத்தம் செய்தல்';
+  String get complaintsCategoryCleaning => 'சுத்தம்';
 
   @override
   String get complaintsCategoryElectrical => 'மின்சாரம்';
@@ -689,7 +689,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get complaintsEmptyOpen =>
-      'நிலுவைப் புகார்கள் இல்லை — புகார் அளிக்க \"புதிய புகார்\" என்பதைத் தட்டவும்.';
+      'திறந்த புகார்கள் இல்லை — புகார் அளிக்க \"புதிய புகார்\" என்பதைத் தட்டவும்.';
 
   @override
   String get complaintsEmptyResolved =>
@@ -711,7 +711,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String complaintsOpenTab(int count) {
-    return 'நிலுவை · $count';
+    return 'திறந்தவை · $count';
   }
 
   @override
@@ -719,7 +719,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String complaintsResolvedTab(int count) {
-    return 'தீர்ந்தவை · $count';
+    return 'தீர்க்கப்பட்டவை · $count';
   }
 
   @override
@@ -729,7 +729,7 @@ class AppLocalizationsTa extends AppLocalizations {
   String get complaintsStatusInProgress => 'நடைபெறுகிறது';
 
   @override
-  String get complaintsStatusOpen => 'நிலுவையில்';
+  String get complaintsStatusOpen => 'திறந்துள்ளது';
 
   @override
   String get complaintsStatusResolved => 'தீர்க்கப்பட்டது';
@@ -742,7 +742,7 @@ class AppLocalizationsTa extends AppLocalizations {
       'சமர்ப்பிக்க முடியவில்லை — மீண்டும் முயலவும்';
 
   @override
-  String get complaintsSubmitting => 'அனுப்புகிறது…';
+  String get complaintsSubmitting => 'சமர்ப்பிக்கிறது…';
 
   @override
   String get complaintsTitle => 'புகார்கள்';
@@ -762,7 +762,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get contactsLoadFailed =>
-      'உங்கள் சொத்தின் தொடர்புகளை ஏற்ற முடியவில்லை — மீண்டும் முயலுங்கள்';
+      'உங்கள் சொத்தின் தொடர்புகளை ஏற்ற முடியவில்லை — மீண்டும் முயலவும்';
 
   @override
   String contactsNoEmailApp(String email) {
@@ -795,10 +795,10 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get documentsLoadFailed =>
-      'உங்கள் ஆவணங்களை ஏற்ற முடியவில்லை — மீண்டும் முயலுங்கள்';
+      'உங்கள் ஆவணங்களை ஏற்ற முடியவில்லை — மீண்டும் முயலவும்';
 
   @override
-  String get documentsOpenFailed => 'திறக்க முடியவில்லை — மீண்டும் முயலுங்கள்';
+  String get documentsOpenFailed => 'திறக்க முடியவில்லை — மீண்டும் முயலவும்';
 
   @override
   String get documentsRejected => 'நிராகரிக்கப்பட்டது';
@@ -809,21 +809,21 @@ class AppLocalizationsTa extends AppLocalizations {
   }
 
   @override
-  String get documentsRemove => 'நீக்கு';
+  String get documentsRemove => 'அகற்று';
 
   @override
   String documentsRemoveBody(String name) {
-    return '\"$name\" நிரந்தரமாக நீக்கப்படும். இதைத் திரும்பப் பெற முடியாது.';
+    return '\"$name\" நிரந்தரமாக அகற்றப்படும். இதைத் திரும்பப் பெற முடியாது.';
   }
 
   @override
-  String get documentsRemoveTitle => 'ஆவணத்தை நீக்கவா?';
+  String get documentsRemoveTitle => 'ஆவணத்தை அகற்றவா?';
 
   @override
   String get documentsShare => 'பகிர்';
 
   @override
-  String get documentsShareFailed => 'பகிர முடியவில்லை — மீண்டும் முயலுங்கள்';
+  String get documentsShareFailed => 'பகிர முடியவில்லை — மீண்டும் முயலவும்';
 
   @override
   String get documentsTitle => 'ஆவணங்கள்';
@@ -833,7 +833,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get documentsUploadFailed =>
-      'பதிவேற்ற முடியவில்லை — மீண்டும் முயலுங்கள்';
+      'பதிவேற்ற முடியவில்லை — மீண்டும் முயலவும்';
 
   @override
   String get documentsUploading => 'பதிவேற்றுகிறது…';
@@ -852,7 +852,7 @@ class AppLocalizationsTa extends AppLocalizations {
   String get foodLastDayAway => 'வெளியில் கடைசி நாள்';
 
   @override
-  String get foodNotPaused => 'உணவு நிறுத்தப்படவில்லை';
+  String get foodNotPaused => 'உணவு இடைநிறுத்தப்படவில்லை';
 
   @override
   String foodCancelItemTitle(String item) {
@@ -863,7 +863,7 @@ class AppLocalizationsTa extends AppLocalizations {
   String get foodCancelOrder => 'ஆர்டரை ரத்துசெய்';
 
   @override
-  String get foodCancelPause => 'நிறுத்தத்தை ரத்துசெய்';
+  String get foodCancelPause => 'இடைநிறுத்தத்தை ரத்துசெய்';
 
   @override
   String get foodCannotLeave => 'இந்தத் திட்டத்திலிருந்து விலக முடியாது.';
@@ -896,7 +896,7 @@ class AppLocalizationsTa extends AppLocalizations {
   String get foodEatAfterAll => 'சாப்பிடுவேன்';
 
   @override
-  String get foodEndPause => 'நிறுத்தத்தை முடி';
+  String get foodEndPause => 'இடைநிறுத்தத்தை முடி';
 
   @override
   String foodEndsOn(String date) {
@@ -909,7 +909,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String foodExtraWith(String meal, String day) {
-    return '$day $meal: கூடுதல் உணவு';
+    return '$day $meal-உடன் கூடுதல்';
   }
 
   @override
@@ -991,7 +991,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String foodMealsPaused(String days) {
-    return '$days உணவு நிறுத்தப்பட்டது';
+    return '$days உணவு இடைநிறுத்தப்பட்டது';
   }
 
   @override
@@ -1010,7 +1010,7 @@ class AppLocalizationsTa extends AppLocalizations {
   String get foodOneMore => 'ஒன்று கூட்டு';
 
   @override
-  String get foodOrderCancelled => 'ஆர்டர் ரத்து செய்யப்பட்டது';
+  String get foodOrderCancelled => 'ஆர்டர் ரத்துசெய்யப்பட்டது';
 
   @override
   String get foodOrderExtra => 'கூடுதல் ஆர்டர் செய்';
@@ -1031,17 +1031,17 @@ class AppLocalizationsTa extends AppLocalizations {
   String get foodOrdering => 'ஆர்டராகிறது…';
 
   @override
-  String get foodPause => 'நிறுத்து';
+  String get foodPause => 'இடைநிறுத்து';
 
   @override
   String get foodPauseEnded => 'இடைநிறுத்தம் முடிந்தது';
 
   @override
-  String get foodPauseSomeDays => 'சில நாட்களுக்கு நிறுத்து';
+  String get foodPauseSomeDays => 'சில நாட்களுக்கு இடைநிறுத்து';
 
   @override
   String foodPausedRange(String days) {
-    return '$days நிறுத்தம்';
+    return '$days இடைநிறுத்தம்';
   }
 
   @override
@@ -1068,12 +1068,12 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String foodSkipCredit(String amount) {
-    return 'ஒரு உணவைத் தவிர்த்தால் $amount திரும்பக் கிடைக்கும்.';
+    return 'ஓர் உணவைத் தவிர்த்தால் $amount திரும்பக் கிடைக்கும்.';
   }
 
   @override
   String foodSkipCreditLimited(String amount, int count) {
-    return 'ஒரு உணவைத் தவிர்த்தால் $amount திரும்பக் கிடைக்கும், மாதத்திற்கு அதிகபட்சம் $count முறை.';
+    return 'ஓர் உணவைத் தவிர்த்தால் $amount திரும்பக் கிடைக்கும், மாதத்திற்கு அதிகபட்சம் $count முறை.';
   }
 
   @override
@@ -1099,7 +1099,7 @@ class AppLocalizationsTa extends AppLocalizations {
   String get foodStandingOnPlan => 'உங்கள் திட்டத்தில் உள்ளது';
 
   @override
-  String get foodStandingPaused => 'நிறுத்தப்பட்டது';
+  String get foodStandingPaused => 'இடைநிறுத்தப்பட்டது';
 
   @override
   String get foodStandingSkipped => 'தவிர்க்கப்பட்டது';
@@ -1199,7 +1199,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String guestsRemoveBody(String name) {
-    return '\"$name\" உங்கள் விருந்தினர் பட்டியலிலிருந்து அகற்றப்படுவார். இதை மீட்டெடுக்க முடியாது.';
+    return '\"$name\" உங்கள் விருந்தினர் பட்டியலிலிருந்து அகற்றப்படுவார். இதைத் திரும்பப் பெற முடியாது.';
   }
 
   @override
@@ -1241,11 +1241,11 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String homeAlmostThereBody(String who) {
-    return 'உங்கள் கணக்கு தயார். $who உங்கள் அறையில் சேர்க்குமாறு சொத்து மேலாளரிடம் கேளுங்கள் — அவர் சேர்த்தவுடன் இங்குள்ள அனைத்தும் தானாகத் திறக்கும். எந்தக் குறியீடும் உள்ளிடத் தேவையில்லை.';
+    return 'உங்கள் கணக்கு தயார். $who மூலம் உங்களை அறையில் சேர்க்குமாறு சொத்து மேலாளரிடம் கேளுங்கள் — அவர் சேர்த்தவுடன் இங்குள்ள அனைத்தும் தானாகத் திறக்கும். எந்தக் குறியீடும் உள்ளிடத் தேவையில்லை.';
   }
 
   @override
-  String get homeAlmostThereYou => 'நீங்கள் பதிவுசெய்த மின்னஞ்சல் மூலம் உங்களை';
+  String get homeAlmostThereYou => 'நீங்கள் பதிவுசெய்த மின்னஞ்சல்';
 
   @override
   String get homeAmenities => 'வசதிகள்';
@@ -1291,7 +1291,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String homeDueBy(String date) {
-    return 'செலுத்த வேண்டிய நாள்: $date';
+    return 'செலுத்த வேண்டிய தேதி: $date';
   }
 
   @override
@@ -1380,7 +1380,7 @@ class AppLocalizationsTa extends AppLocalizations {
   String get homeNoFiles => 'இன்னும் கோப்புகள் இல்லை';
 
   @override
-  String get homeNoOpenRequests => 'நிலுவைப் புகார்கள் இல்லை';
+  String get homeNoOpenRequests => 'திறந்த புகார்கள் இல்லை';
 
   @override
   String get homeNotConnectedYet =>
@@ -1394,8 +1394,8 @@ class AppLocalizationsTa extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count நிலுவைப் புகார்கள்',
-      one: '$count நிலுவைப் புகார்',
+      other: '$count திறந்த புகார்கள்',
+      one: '$count திறந்த புகார்',
     );
     return '$_temp0';
   }
@@ -1411,7 +1411,7 @@ class AppLocalizationsTa extends AppLocalizations {
   }
 
   @override
-  String get homePayments => 'பேமென்ட்கள்';
+  String get homePayments => 'செலுத்தல்கள்';
 
   @override
   String homeReadyToCollect(String name) {
@@ -1506,7 +1506,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get leaseAgreeConsent =>
-      'இந்த வாடகை ஒப்பந்தத்தின் விதிமுறைகளைப் படித்தேன், அவற்றை ஏற்கிறேன்.';
+      'இந்த வாடகை ஒப்பந்தத்தின் விதிமுறைகளை நான் படித்தேன், அவற்றை ஏற்கிறேன்.';
 
   @override
   String get leaseAgreementTitle => 'வாடகை ஒப்பந்தம்';
@@ -1532,14 +1532,14 @@ class AppLocalizationsTa extends AppLocalizations {
   String get leaseFullName => 'முழு சட்டப்பூர்வப் பெயர்';
 
   @override
-  String get leaseFullNameHint => 'ID-யில் உள்ளபடி';
+  String get leaseFullNameHint => 'அடையாளச் சான்றில் உள்ளபடி';
 
   @override
-  String get leaseLoadFailed => 'உங்கள் வாடகை விவரங்களை ஏற்ற முடியவில்லை';
+  String get leaseLoadFailed => 'உங்கள் ஒப்பந்த விவரங்களை ஏற்ற முடியவில்லை';
 
   @override
   String get leaseLoadFailedRetry =>
-      'உங்கள் வாடகை விவரங்களை ஏற்ற முடியவில்லை — மீண்டும் முயலவும்';
+      'உங்கள் ஒப்பந்த விவரங்களை ஏற்ற முடியவில்லை — மீண்டும் முயலவும்';
 
   @override
   String get leaseMonthlyRent => 'மாத வாடகை';
@@ -1556,7 +1556,7 @@ class AppLocalizationsTa extends AppLocalizations {
   }
 
   @override
-  String get leaseMovedIn => 'குடிவந்தது';
+  String get leaseMovedIn => 'குடிவந்த நாள்';
 
   @override
   String get leaseNoAgreement => 'இன்னும் ஒப்பந்தம் எதுவும் பதிவில் இல்லை';
@@ -1633,7 +1633,7 @@ class AppLocalizationsTa extends AppLocalizations {
   String get leaseStatusSigned => 'கையெழுத்தானது';
 
   @override
-  String get leaseStatusTerminated => 'முடிவுக்கு வந்தது';
+  String get leaseStatusTerminated => 'முடித்துவைக்கப்பட்டது';
 
   @override
   String get leaseSubmitting => 'சமர்ப்பிக்கிறது…';
@@ -1656,7 +1656,7 @@ class AppLocalizationsTa extends AppLocalizations {
   String get leaseTryAgain => 'மீண்டும் முயல்';
 
   @override
-  String get leaseYourRental => 'உங்கள் வாடகை';
+  String get leaseYourRental => 'உங்கள் வாடகை இடம்';
 
   @override
   String get paymentsAllInvoices => 'அனைத்து பில்களும்';
@@ -1684,7 +1684,7 @@ class AppLocalizationsTa extends AppLocalizations {
   String get paymentsEntryDeposit => 'வைப்புத்தொகை';
 
   @override
-  String get paymentsEntryPayment => 'பேமென்ட்';
+  String get paymentsEntryPayment => 'செலுத்தல்';
 
   @override
   String paymentsEntryRent(String month) {
@@ -1692,7 +1692,7 @@ class AppLocalizationsTa extends AppLocalizations {
   }
 
   @override
-  String get paymentsFailed => 'கட்டணம் செலுத்துதல் தோல்வி';
+  String get paymentsFailed => 'செலுத்தல் தோல்வி';
 
   @override
   String paymentsInCredit(String amount) {
@@ -1740,10 +1740,10 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get paymentsNotConfigured =>
-      'கட்டணம் செலுத்தும் வசதி இன்னும் அமைக்கப்படவில்லை — பிறகு முயலவும்';
+      'செலுத்தும் வசதி இன்னும் அமைக்கப்படவில்லை — பிறகு முயலவும்';
 
   @override
-  String get paymentsNotYetBilled => 'பில் ஆகாதவை';
+  String get paymentsNotYetBilled => 'இன்னும் பில் ஆகாதவை';
 
   @override
   String get paymentsNothingRightNow => 'இப்போது செலுத்த எதுவும் இல்லை';
@@ -1772,7 +1772,7 @@ class AppLocalizationsTa extends AppLocalizations {
   String get paymentsPdfOpenFailed => 'PDF-ஐத் திறக்க முடியவில்லை';
 
   @override
-  String get paymentsRecent => 'சமீபத்தியவை';
+  String get paymentsRecent => 'சமீபத்திய செலுத்தல்கள்';
 
   @override
   String get paymentsReconnect => 'மீண்டும் இணை';
@@ -1793,10 +1793,10 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get paymentsStartFailed =>
-      'கட்டணம் செலுத்துதலைத் தொடங்க முடியவில்லை — மீண்டும் முயலவும்';
+      'செலுத்தலைத் தொடங்க முடியவில்லை — மீண்டும் முயலவும்';
 
   @override
-  String get paymentsStatusCancelled => 'ரத்து செய்யப்பட்டது';
+  String get paymentsStatusCancelled => 'ரத்துசெய்யப்பட்டது';
 
   @override
   String get paymentsStatusPaid => 'செலுத்தப்பட்டது';
@@ -1806,10 +1806,10 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get paymentsSubmitted =>
-      'கட்டணம் அனுப்பப்பட்டது — உறுதிசெய்ய சிறிது நேரத்தில் கீழே இழுத்துப் புதுப்பிக்கவும்';
+      'செலுத்தல் அனுப்பப்பட்டது — உறுதிசெய்ய சிறிது நேரத்தில் கீழே இழுத்துப் புதுப்பிக்கவும்';
 
   @override
-  String get paymentsTitle => 'கட்டணங்கள்';
+  String get paymentsTitle => 'செலுத்தல்கள்';
 
   @override
   String get paymentsTotal => 'மொத்தம்';
@@ -1859,11 +1859,11 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get profileContactSaveFailed =>
-      'சேமிக்க முடியவில்லை — மீண்டும் முயலுங்கள்';
+      'சேமிக்க முடியவில்லை — மீண்டும் முயலவும்';
 
   @override
   String get profileContactsLoadFailed =>
-      'அவசரகாலத் தொடர்புகளை ஏற்ற முடியவில்லை — மீண்டும் முயலுங்கள்';
+      'அவசரகாலத் தொடர்புகளை ஏற்ற முடியவில்லை — மீண்டும் முயலவும்';
 
   @override
   String get profileCurrentPassword => 'தற்போதைய கடவுச்சொல்';
@@ -1913,7 +1913,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String profileLanguageRow(String language) {
-    return 'விருப்ப மொழி: $language';
+    return 'மொழி: $language';
   }
 
   @override
@@ -1924,7 +1924,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get profileLanguageUpdateFailed =>
-      'மொழியைப் புதுப்பிக்க முடியவில்லை — மீண்டும் முயலுங்கள்';
+      'மொழியைப் புதுப்பிக்க முடியவில்லை — மீண்டும் முயலவும்';
 
   @override
   String profileLegalUpdated(String date) {
@@ -1936,11 +1936,11 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get profileLoadFailedRetry =>
-      'உங்கள் சுயவிவரத்தை ஏற்ற முடியவில்லை — மீண்டும் முயலுங்கள்';
+      'உங்கள் சுயவிவரத்தை ஏற்ற முடியவில்லை — மீண்டும் முயலவும்';
 
   @override
   String get profileMessagesBody =>
-      'கட்டணத் தகவல் போன்ற, உங்கள் வாடகை மற்றும் தங்குதல் பற்றிய செய்திகள் நீங்கள் பதிவு செய்த தொலைபேசி எண்ணுக்கு அனுப்பப்படலாம் — இதை இப்போதைக்குச் செயலியில் முடக்க முடியாது.';
+      'செலுத்தல் பற்றிய புதுப்பிப்புகள் போன்ற, உங்கள் வாடகை மற்றும் தங்குதல் தொடர்பான செய்திகள் நீங்கள் பதிவு செய்த தொலைபேசி எண்ணுக்கு அனுப்பப்படலாம் — இதை இப்போதைக்குச் செயலியில் முடக்க முடியாது.';
 
   @override
   String get profileMessagesTitle => 'WhatsApp & SMS செய்திகள்';
@@ -1962,7 +1962,7 @@ class AppLocalizationsTa extends AppLocalizations {
   String get profileNoProperty => 'சொத்து விவரம் இல்லை';
 
   @override
-  String get profileNotVerified => 'சரிபார்க்கவில்லை';
+  String get profileNotVerified => 'சரிபார்க்கப்படவில்லை';
 
   @override
   String get profileNotifications => 'அறிவிப்புகள்';
@@ -1975,10 +1975,10 @@ class AppLocalizationsTa extends AppLocalizations {
   String get profileOpeningEmail => 'உங்கள் மின்னஞ்சல் செயலி திறக்கிறது…';
 
   @override
-  String get profileOptional => 'விருப்பத்தேர்வு';
+  String get profileOptional => 'விருப்பம்';
 
   @override
-  String get profileOtpExpired => 'OTP காலாவதியானது — மீண்டும் முயலுங்கள்';
+  String get profileOtpExpired => 'OTP காலாவதியானது — மீண்டும் முயலவும்';
 
   @override
   String get profilePasswordMinHint => 'குறைந்தது 8 எழுத்துகள்';
@@ -2019,17 +2019,17 @@ class AppLocalizationsTa extends AppLocalizations {
   String get profilePushTitle => 'புஷ் அறிவிப்புகள்';
 
   @override
-  String get profileRelationship => 'உறவுமுறை (விருப்பத்தேர்வு)';
+  String get profileRelationship => 'உறவுமுறை (விருப்பம்)';
 
   @override
   String get profileRelationshipHint => 'எ.கா. அம்மா, துணை, சகோதரி';
 
   @override
-  String get profileRemoveFailed => 'நீக்க முடியவில்லை — மீண்டும் முயலுங்கள்';
+  String get profileRemoveFailed => 'அகற்ற முடியவில்லை — மீண்டும் முயலவும்';
 
   @override
   String get profileSaveFailed =>
-      'சேமிக்க முடியவில்லை — இணைப்பைச் சரிபார்த்து மீண்டும் முயலுங்கள்';
+      'சேமிக்க முடியவில்லை — இணைப்பைச் சரிபார்த்து மீண்டும் முயலவும்';
 
   @override
   String get profileSaving => 'சேமிக்கிறது…';
@@ -2074,7 +2074,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get profileUpdateFailed =>
-      'புதுப்பிக்க முடியவில்லை — மீண்டும் முயலுங்கள்';
+      'புதுப்பிக்க முடியவில்லை — மீண்டும் முயலவும்';
 
   @override
   String get profileUpdatePassword => 'கடவுச்சொல்லைப் புதுப்பி';
@@ -2084,7 +2084,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get profileVerificationFailed =>
-      'சரிபார்ப்பு தோல்வி — மீண்டும் முயலுங்கள்';
+      'சரிபார்ப்பு தோல்வி — மீண்டும் முயலவும்';
 
   @override
   String get profileVerificationInProgress => 'சரிபார்ப்பு நடைபெறுகிறது';
@@ -2200,7 +2200,7 @@ class AppLocalizationsTa extends AppLocalizations {
   String get vehiclesAdding => 'சேர்க்கிறது…';
 
   @override
-  String get vehiclesColorOptional => 'நிறம் (விருப்பத்தேர்வு)';
+  String get vehiclesColorOptional => 'நிறம் (விருப்பம்)';
 
   @override
   String get vehiclesEmpty =>
@@ -2263,18 +2263,18 @@ class AppLocalizationsTa extends AppLocalizations {
   }
 
   @override
-  String get vehiclesRemove => 'நீக்கு';
+  String get vehiclesRemove => 'அகற்று';
 
   @override
   String vehiclesRemoveBody(String plate) {
-    return '\"$plate\" நிரந்தரமாக நீக்கப்படும். இதை மீட்டெடுக்க முடியாது.';
+    return '\"$plate\" நிரந்தரமாக அகற்றப்படும். இதைத் திரும்பப் பெற முடியாது.';
   }
 
   @override
-  String get vehiclesRemoveFailed => 'நீக்க முடியவில்லை — மீண்டும் முயலவும்';
+  String get vehiclesRemoveFailed => 'அகற்ற முடியவில்லை — மீண்டும் முயலவும்';
 
   @override
-  String get vehiclesRemoveTitle => 'வாகனத்தை நீக்கவா?';
+  String get vehiclesRemoveTitle => 'வாகனத்தை அகற்றவா?';
 
   @override
   String get vehiclesRequestBodyFree =>
@@ -2320,7 +2320,7 @@ class AppLocalizationsTa extends AppLocalizations {
   String get vehiclesStopParking => 'நிறுத்தத்தை முடி';
 
   @override
-  String get vehiclesStopTitle => 'வாகன நிறுத்தத்தை நிறுத்தவா?';
+  String get vehiclesStopTitle => 'வாகன நிறுத்தத்தை முடிக்கவா?';
 
   @override
   String get vehiclesTitle => 'வாகனங்கள்';
