@@ -748,11 +748,11 @@ class AppLocalizationsTe extends AppLocalizations {
   String get contactsCall => 'కాల్ చేయండి';
 
   @override
-  String get contactsEmpty => 'ఇంకా సంప్రదింపులు లేవు';
+  String get contactsEmpty => 'ఇంకా కాంటాక్ట్‌లు లేవు';
 
   @override
   String get contactsLoadFailed =>
-      'మీ ప్రాపర్టీ సంప్రదింపులు లోడ్ కాలేదు — మళ్లీ ప్రయత్నించండి';
+      'మీ ప్రాపర్టీ కాంటాక్ట్‌లు లోడ్ కాలేదు — మళ్లీ ప్రయత్నించండి';
 
   @override
   String contactsNoEmailApp(String email) {
@@ -771,7 +771,7 @@ class AppLocalizationsTe extends AppLocalizations {
   String get contactsRoleOwner => 'యజమాని';
 
   @override
-  String get contactsTitle => 'సంప్రదింపులు';
+  String get contactsTitle => 'కాంటాక్ట్‌లు';
 
   @override
   String get documentsDelete => 'తొలగించండి…';
@@ -1038,7 +1038,7 @@ class AppLocalizationsTe extends AppLocalizations {
   }
 
   @override
-  String get foodRemindMe => 'భోజనం ముగిసే ముందు గుర్తు చేయండి';
+  String get foodRemindMe => 'భోజనం ఆర్డర్ గడువు ముగిసే ముందు గుర్తు చేయండి';
 
   @override
   String get foodRemindersOff => 'రిమైండర్‌లు ఆఫ్ అయ్యాయి';
@@ -1263,7 +1263,7 @@ class AppLocalizationsTe extends AppLocalizations {
       'కనెక్షన్‌ను తనిఖీ చేయలేకపోయాం — మళ్లీ ప్రయత్నించండి';
 
   @override
-  String get homeContacts => 'సంప్రదింపులు';
+  String get homeContacts => 'కాంటాక్ట్‌లు';
 
   @override
   String get homeCopyEmail => 'నా ఇమెయిల్ చిరునామాను కాపీ చేయండి';
@@ -1828,7 +1828,7 @@ class AppLocalizationsTe extends AppLocalizations {
   String get profileAdd => 'జోడించండి';
 
   @override
-  String get profileAddContact => 'సంప్రదింపు జోడించండి';
+  String get profileAddContact => 'కాంటాక్ట్ జోడించండి';
 
   @override
   String get profileAdding => 'జోడిస్తోంది…';
@@ -1847,7 +1847,7 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String get profileContactsLoadFailed =>
-      'అత్యవసర సంప్రదింపులు లోడ్ కాలేదు — మళ్లీ ప్రయత్నించండి';
+      'అత్యవసర కాంటాక్ట్‌లు లోడ్ కాలేదు — మళ్లీ ప్రయత్నించండి';
 
   @override
   String get profileCurrentPassword => 'ప్రస్తుత పాస్‌వర్డ్';
@@ -1865,10 +1865,10 @@ class AppLocalizationsTe extends AppLocalizations {
   String get profileDetailsSaved => 'ఖాతా వివరాలు నవీకరించబడ్డాయి';
 
   @override
-  String get profileEditContact => 'సంప్రదింపు సవరించండి';
+  String get profileEditContact => 'కాంటాక్ట్ సవరించండి';
 
   @override
-  String get profileEmergencyContacts => 'అత్యవసర సంప్రదింపులు';
+  String get profileEmergencyContacts => 'అత్యవసర కాంటాక్ట్‌లు';
 
   @override
   String get profileEnterCurrentPassword =>
@@ -1939,7 +1939,7 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String get profileNoEmergencyContacts =>
-      'ఇంకా అత్యవసర సంప్రదింపులు లేవు — జోడించడానికి \"సంప్రదింపు జోడించండి\" నొక్కండి.';
+      'ఇంకా అత్యవసర కాంటాక్ట్‌లు లేవు — జోడించడానికి \"కాంటాక్ట్ జోడించండి\" నొక్కండి.';
 
   @override
   String get profileNoProperty => 'ప్రాపర్టీ వివరాలు లేవు';
@@ -2052,7 +2052,7 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String get profileUnconnected =>
-      'మీ ప్రాపర్టీ మేనేజర్ మిమ్మల్ని జోడించాక ఖాతా వివరాలు, అత్యవసర సంప్రదింపులు, మీ ప్రాపర్టీ ఇక్కడ కనిపిస్తాయి.';
+      'మీ ప్రాపర్టీ మేనేజర్ మిమ్మల్ని జోడించాక ఖాతా వివరాలు, అత్యవసర కాంటాక్ట్‌లు, మీ ప్రాపర్టీ ఇక్కడ కనిపిస్తాయి.';
 
   @override
   String get profileUpdateFailed => 'నవీకరించలేకపోయాం — మళ్లీ ప్రయత్నించండి';
