@@ -272,11 +272,15 @@ class _PaymentsScreenState extends State<PaymentsScreen> {
     try {
       final idempotencyKey =
           '${invoice.invoiceId}-${DateTime.now().microsecondsSinceEpoch}';
-      final order = await _payments.createOrder(
-        _token!,
-        invoiceId: invoice.invoiceId,
-        idempotencyKey: idempotencyKey,
-      );
+      // A request that is never answered would otherwise leave Pay doing nothing.
+      // An order that arrives late is not opened, so nothing is charged for it.
+      final order = await _payments
+          .createOrder(
+            _token!,
+            invoiceId: invoice.invoiceId,
+            idempotencyKey: idempotencyKey,
+          )
+          .timeout(const Duration(seconds: 30));
       if (!mounted) return;
       if (order.keyId == null) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -324,6 +328,7 @@ class _PaymentsScreenState extends State<PaymentsScreen> {
       ).showSnackBar(SnackBar(content: Text(context.l10n.paymentsStartFailed)));
     } finally {
       _creatingOrder = false;
+      if (mounted) setState(() {});
     }
   }
 
@@ -559,7 +564,9 @@ class _PaymentsScreenState extends State<PaymentsScreen> {
                           : l10n.paymentsPayAmount(
                               _formatInr(primaryInvoice.amount),
                             ),
-                      loading: _payingInvoiceId == primaryInvoice.invoiceId,
+                      loading:
+                          _creatingOrder ||
+                          _payingInvoiceId == primaryInvoice.invoiceId,
                       onPressed: _stale ? _load : () => _pay(primaryInvoice),
                     ),
                 ],

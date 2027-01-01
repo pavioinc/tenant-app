@@ -681,8 +681,9 @@ void main() {
   Future<void> showInvoiceDue(
     WidgetTester tester,
     Future<http.Response> Function() order,
-    _FakeRazorpayCheckout checkout,
-  ) async {
+    _FakeRazorpayCheckout checkout, {
+    List<Map<String, Object>> invoices = const [_invoiceJson],
+  }) async {
     final client = MockClient((request) async {
       if (request.method == 'POST') return order();
       if (request.url.path.endsWith('/charges')) {
@@ -691,10 +692,7 @@ void main() {
       if (request.url.path.endsWith('/transactions')) {
         return _json(_emptyTransactions, 200);
       }
-      return _json({
-        'invoices': [_invoiceJson],
-        'total_due': 150000,
-      }, 200);
+      return _json({'invoices': invoices, 'total_due': 150000}, 200);
     });
     await tester.pumpWidget(
       _wrap(
@@ -796,5 +794,66 @@ void main() {
     await payFromTheSheet(tester);
     expect(asked, 2);
     expect(checkout.opened, 2);
+  });
+
+  testWidgets('an order that is never answered does not stop paying', (
+    tester,
+  ) async {
+    var asked = 0;
+    final late = Completer<http.Response>();
+    final checkout = _FakeRazorpayCheckout();
+    await showInvoiceDue(
+      tester,
+      () async => ++asked == 1 ? late.future : _json(orderJson, 201),
+      checkout,
+    );
+
+    await tester.tap(find.text('Pay ₹1,500'));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 31));
+    await tester.pump();
+    expect(checkout.opened, 0);
+    // The message lies over the Pay bar.
+    tester
+        .state<ScaffoldMessengerState>(find.byType(ScaffoldMessenger))
+        .removeCurrentSnackBar();
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Pay ₹1,500'));
+    await tester.pumpAndSettle();
+    expect(asked, 2);
+    expect(checkout.opened, 1);
+
+    late.complete(_json(orderJson, 201));
+    await tester.pumpAndSettle();
+    expect(checkout.opened, 1);
+  });
+
+  testWidgets('the Pay bar waits while another invoice\'s order is made', (
+    tester,
+  ) async {
+    final answer = Completer<http.Response>();
+    final checkout = _FakeRazorpayCheckout();
+    await showInvoiceDue(
+      tester,
+      () => answer.future,
+      checkout,
+      invoices: [
+        _invoiceJson,
+        {..._invoiceJson, 'invoice_id': 'invoice-2', 'amount': 90000},
+      ],
+    );
+
+    await tester.tap(find.text('See the 2 invoices'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Pay').last);
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.text('Pay ₹1,500'), findsNothing);
+    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+
+    answer.complete(_json(orderJson, 201));
+    await tester.pumpAndSettle();
+    expect(find.text('Pay ₹1,500'), findsOneWidget);
   });
 }
