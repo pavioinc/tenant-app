@@ -7,10 +7,14 @@
          camera can still install the app and use everything else. -->
     <uses-permission android:name="android.permission.CAMERA"/>
     <uses-feature android:name="android.hardware.camera" android:required="false"/>
+    <!-- What the app keeps about a resident stays on this phone: no cloud backup and no
+         copy to a new phone (res/xml/data_extraction_rules.xml is for Android 12 and later). -->
     <application
         android:label="Pavio"
         android:name="${applicationName}"
-        android:icon="@mipmap/ic_launcher">
+        android:icon="@mipmap/ic_launcher"
+        android:allowBackup="false"
+        android:dataExtractionRules="@xml/data_extraction_rules">
         <activity
             android:name=".MainActivity"
             android:exported="true"
