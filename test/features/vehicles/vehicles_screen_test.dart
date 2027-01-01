@@ -273,7 +273,7 @@ void main() {
     final auth = await _connectedAuth();
     final cache = _InMemoryCacheStore();
     await cache.write(
-      'vehicles',
+      'u.account-1.vehicles',
       jsonEncode({
         'data': [
           {

@@ -111,6 +111,7 @@ class _UserScreenState extends State<UserScreen> {
       }
       final result = await fetchWithCache<TenantProfile>(
         cache: _cache,
+        residentId: session.user.userId,
         cacheKey: 'profile',
         fetchNetwork: () => _profiles.fetch(_token!),
         toJson: (p) => p.toJson(),

@@ -99,6 +99,7 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
       widget.shareService ?? const RealShareService();
 
   String? _token;
+  String? _residentId;
   List<TenantDocument> _items = [];
   bool _loading = true;
   bool _uploading = false;
@@ -121,8 +122,10 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
       final session = await _auth.currentSession();
       if (session == null) throw StateError('no active session');
       _token = session.accessToken;
+      _residentId = session.user.userId;
       final result = await fetchWithCache<List<TenantDocument>>(
         cache: _cache,
+        residentId: _residentId!,
         cacheKey: 'documents',
         fetchNetwork: () => _documents.list(_token!),
         toJson: (items) => items.map((d) => d.toJson()).toList(),

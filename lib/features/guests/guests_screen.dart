@@ -102,6 +102,7 @@ class _GuestsScreenState extends State<GuestsScreen> {
       widget.cacheStore ?? const SharedPreferencesCacheStore();
 
   String? _token;
+  String? _residentId;
   List<ExpectedGuest> _items = [];
   bool _loading = true;
   bool _stale = false;
@@ -123,8 +124,10 @@ class _GuestsScreenState extends State<GuestsScreen> {
       final session = await _auth.currentSession();
       if (session == null) throw StateError('no active session');
       _token = session.accessToken;
+      _residentId = session.user.userId;
       final result = await fetchWithCache<List<ExpectedGuest>>(
         cache: _cache,
+        residentId: _residentId!,
         cacheKey: 'guests',
         fetchNetwork: () => _guests.list(_token!),
         toJson: (items) => items.map((g) => g.toJson()).toList(),

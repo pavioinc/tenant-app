@@ -67,6 +67,9 @@ class _SessionGateState extends State<_SessionGate> {
     // after login/signup) — the app's FCM token can rotate independently of the
     // Pavio session, so this is how a rotated token gets picked back up.
     _stored.then((session) {
+      // Removes copies left by an earlier version of the app, or by a sign-out that the
+      // app was closed in the middle of.
+      unawaited(_auth.purgeSavedData(keep: session?.user.userId));
       if (session != null) unawaited(_registerPush());
     }, onError: (_) {});
   }

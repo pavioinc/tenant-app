@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'cache_store.dart';
+import 'resident_data.dart';
 
 typedef Json = Map<String, dynamic>;
 
@@ -50,28 +51,7 @@ class Memory {
   final Duration maxAge;
   final DateTime Function() _now;
 
-  /// The parts of Home that are kept. Logout forgets each one.
-  static const sections = [
-    'invoices',
-    'complaints',
-    'rental',
-    'documents',
-    'food',
-    'amenities',
-    'bookings',
-    'orders',
-  ];
-
   static String _key(String scope, String name) => 'home.$scope.$name';
-
-  /// Throws away everything kept for [scope], for logout.
-  static Future<void> forget(CacheStore store, String scope) async {
-    for (final name in sections) {
-      try {
-        await store.delete(_key(scope, name));
-      } catch (_) {}
-    }
-  }
 
   /// The saved copy of [name] if there is a usable one, then the server's answer.
   ///
@@ -137,6 +117,7 @@ class Memory {
   }
 
   Future<void> _write(String name, Json data, DateTime at) async {
+    if (!ResidentData.maySave(scope)) return;
     try {
       await store.write(
         _key(scope, name),

@@ -336,7 +336,7 @@ void main() {
     final auth = await _connectedAuth();
     final cache = _InMemoryCacheStore();
     await cache.write(
-      'complaints',
+      'u.account-1.complaints',
       jsonEncode({
         'data': [
           {

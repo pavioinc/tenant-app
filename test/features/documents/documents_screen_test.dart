@@ -501,7 +501,7 @@ void main() {
     final auth = await _connectedAuth();
     final cache = _InMemoryCacheStore();
     await cache.write(
-      'documents',
+      'u.account-1.documents',
       jsonEncode({
         'data': [
           {

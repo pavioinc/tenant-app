@@ -50,6 +50,7 @@ class _AccountDetailsScreenState extends State<AccountDetailsScreen> {
   final _permanentAddressController = TextEditingController();
 
   String? _token;
+  String? _residentId;
   TenantProfile? _profile;
   bool _loading = true;
   bool _saving = false;
@@ -80,8 +81,10 @@ class _AccountDetailsScreenState extends State<AccountDetailsScreen> {
       final session = await _auth.currentSession();
       if (session == null) throw StateError('no active session');
       _token = session.accessToken;
+      _residentId = session.user.userId;
       final result = await fetchWithCache<TenantProfile>(
         cache: _cache,
+        residentId: _residentId!,
         cacheKey: 'profile',
         fetchNetwork: () => _profiles.fetch(_token!),
         toJson: (p) => p.toJson(),

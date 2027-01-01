@@ -129,6 +129,7 @@ class _PaymentsScreenState extends State<PaymentsScreen> {
   late final UrlOpener _urlOpener = widget.urlOpener ?? const RealUrlOpener();
 
   String? _token;
+  String? _residentId;
   List<PendingInvoice> _invoices = [];
   int _totalDue = 0;
   List<TenantTransaction> _transactions = [];
@@ -163,8 +164,10 @@ class _PaymentsScreenState extends State<PaymentsScreen> {
       final session = await _auth.currentSession();
       if (session == null) throw StateError('no active session');
       _token = session.accessToken;
+      _residentId = session.user.userId;
       final result = await fetchWithCache<PendingInvoices>(
         cache: _cache,
+        residentId: _residentId!,
         cacheKey: 'payments_invoices',
         fetchNetwork: () => _payments.pendingInvoices(_token!),
         toJson: (p) => p.toJson(),
@@ -195,6 +198,7 @@ class _PaymentsScreenState extends State<PaymentsScreen> {
     try {
       final result = await fetchWithCache<TenantTransactions>(
         cache: _cache,
+        residentId: _residentId!,
         cacheKey: 'payments_transactions',
         fetchNetwork: () => _payments.recentTransactions(_token!),
         toJson: (t) => t.toJson(),

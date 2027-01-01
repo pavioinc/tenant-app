@@ -210,17 +210,4 @@ void main() {
 
     expect(seen, ['fresh:new']);
   });
-
-  test('forgets every part kept for one resident and no one else', () async {
-    final store = _Store();
-    for (final name in Memory.sections) {
-      store.values['home.u1.$name'] = _kept(name, _noon);
-      store.values['home.u2.$name'] = _kept(name, _noon);
-    }
-
-    await Memory.forget(store, 'u1');
-
-    expect(store.values.keys.every((k) => k.startsWith('home.u2.')), isTrue);
-    expect(store.values.length, Memory.sections.length);
-  });
 }

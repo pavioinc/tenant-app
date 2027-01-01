@@ -77,6 +77,7 @@ class _ComplaintsScreenState extends State<ComplaintsScreen> {
       widget.cacheStore ?? const SharedPreferencesCacheStore();
 
   String? _token;
+  String? _residentId;
   List<Complaint> _items = [];
   String? _roomName;
   bool _loading = true;
@@ -102,8 +103,10 @@ class _ComplaintsScreenState extends State<ComplaintsScreen> {
       final session = await _auth.currentSession();
       if (session == null) throw StateError('no active session');
       _token = session.accessToken;
+      _residentId = session.user.userId;
       final result = await fetchWithCache<List<Complaint>>(
         cache: _cache,
+        residentId: _residentId!,
         cacheKey: 'complaints',
         fetchNetwork: () => _complaints.list(_token!),
         toJson: (items) => items.map((c) => c.toJson()).toList(),
@@ -135,6 +138,7 @@ class _ComplaintsScreenState extends State<ComplaintsScreen> {
     try {
       final result = await fetchWithCache<RentalInfo>(
         cache: _cache,
+        residentId: _residentId!,
         cacheKey: 'rental_info',
         fetchNetwork: () => _rentals.fetch(_token!),
         toJson: (r) => r.toJson(),

@@ -30,6 +30,7 @@ void main() {
       final cache = _InMemoryCacheStore();
       final result = await fetchWithCache<_Thing>(
         cache: cache,
+        residentId: 'u1',
         cacheKey: 'thing',
         fetchNetwork: () async => const _Thing('fresh'),
         toJson: (t) => t.toJson(),
@@ -40,17 +41,18 @@ void main() {
       expect(result.stale, isFalse);
       expect(result.lastSyncedAt, isNotNull);
 
-      final cached = jsonDecode((await cache.read('thing'))!) as Map<String, dynamic>;
+      final cached = jsonDecode((await cache.read('u.u1.thing'))!) as Map<String, dynamic>;
       expect((cached['data'] as Map<String, dynamic>)['value'], 'fresh');
     });
 
     test('an ApiException propagates untouched even when a cache entry exists', () async {
       final cache = _InMemoryCacheStore();
-      await cache.write('thing', jsonEncode({'data': {'value': 'old'}, 'cached_at': DateTime(2026, 1, 1).toIso8601String()}));
+      await cache.write('u.u1.thing', jsonEncode({'data': {'value': 'old'}, 'cached_at': DateTime(2026, 1, 1).toIso8601String()}));
 
       expect(
         () => fetchWithCache<_Thing>(
           cache: cache,
+          residentId: 'u1',
           cacheKey: 'thing',
           fetchNetwork: () async => throw ApiException(404, 'not_found', 'not connected to a property yet'),
           toJson: (t) => t.toJson(),
@@ -63,10 +65,11 @@ void main() {
     test('a network-level failure with a cache present returns stale data and the right timestamp', () async {
       final cache = _InMemoryCacheStore();
       final cachedAt = DateTime(2026, 8, 1, 10, 30);
-      await cache.write('thing', jsonEncode({'data': {'value': 'old'}, 'cached_at': cachedAt.toIso8601String()}));
+      await cache.write('u.u1.thing', jsonEncode({'data': {'value': 'old'}, 'cached_at': cachedAt.toIso8601String()}));
 
       final result = await fetchWithCache<_Thing>(
         cache: cache,
+        residentId: 'u1',
         cacheKey: 'thing',
         fetchNetwork: () async => throw const SocketException('no route to host'),
         toJson: (t) => t.toJson(),
@@ -84,6 +87,7 @@ void main() {
       expect(
         () => fetchWithCache<_Thing>(
           cache: cache,
+          residentId: 'u1',
           cacheKey: 'thing',
           fetchNetwork: () async => throw const SocketException('no route to host'),
           toJson: (t) => t.toJson(),
