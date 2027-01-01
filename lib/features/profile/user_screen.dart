@@ -660,8 +660,7 @@ class _KycBadge extends StatelessWidget {
         borderRadius: BorderRadius.circular(PavioRadius.pill),
       ),
       // One word in some languages, and wider than the row leaves on a narrow phone.
-      child: FittedBox(
-        fit: BoxFit.scaleDown,
+      child: PavioShrink(
         child: Text(
           _kycBadgeLabel(status?.status, context.l10n),
           style: PavioText.caption.copyWith(

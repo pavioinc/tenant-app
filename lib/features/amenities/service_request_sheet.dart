@@ -5,6 +5,7 @@ import '../../theme/pavio_colors.dart';
 import '../../theme/pavio_spacing.dart';
 import '../../theme/pavio_text_styles.dart';
 import '../../widgets/pavio_button.dart';
+import '../../widgets/pavio_fit.dart';
 import '../auth/auth_repository.dart';
 import '../payments/money.dart';
 import 'amenities_repository.dart';
@@ -195,7 +196,7 @@ class _ServiceRequestSheetState extends State<ServiceRequestSheet> {
                 controller: _note,
                 maxLength: 300,
                 decoration: InputDecoration(
-                  label: FittedBox(fit: BoxFit.scaleDown, child: Text(l10n.amenitiesNoteLabel)),
+                  label: PavioShrink(child: Text(l10n.amenitiesNoteLabel)),
                 ),
               ),
               if (failure != null) ...[

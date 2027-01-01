@@ -116,8 +116,7 @@ class _DayRow extends StatelessWidget {
                 padding: const EdgeInsets.only(top: PavioSpacing.s12),
                 // "Now" is one word in every language, but a long one in some: shrink it to fit
                 // rather than break it in the middle.
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
+                child: PavioShrink(
                   alignment: Alignment.topRight,
                   child: Text(
                     item.now ? context.l10n.homeNow : clockTime(item.at),

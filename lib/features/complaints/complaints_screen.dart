@@ -341,8 +341,7 @@ class _WhenSegmentedControl extends StatelessWidget {
           boxShadow: active ? PavioElevation.e1 : null,
         ),
         // Shrunk rather than cut where the word is wider than its half of the bar.
-        child: FittedBox(
-          fit: BoxFit.scaleDown,
+        child: PavioShrink(
           child: Text(
             label,
             textAlign: TextAlign.center,

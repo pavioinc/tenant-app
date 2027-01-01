@@ -6,6 +6,7 @@ import '../../theme/pavio_colors.dart';
 import '../../theme/pavio_spacing.dart';
 import '../../theme/pavio_text_styles.dart';
 import '../../widgets/pavio_button.dart';
+import '../../widgets/pavio_fit.dart';
 import '../auth/auth_repository.dart';
 import '../payments/money.dart';
 import 'amenities_repository.dart';
@@ -341,7 +342,7 @@ class _TimeTile extends StatelessWidget {
                   slot.mine
                       ? Padding(
                           padding: const EdgeInsets.symmetric(horizontal: PavioSpacing.s4),
-                          child: FittedBox(fit: BoxFit.scaleDown, child: Text(note, style: PavioText.caption)),
+                          child: PavioShrink(child: Text(note, style: PavioText.caption)),
                         )
                       : Text(note, style: PavioText.caption),
               ],

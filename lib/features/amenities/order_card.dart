@@ -171,8 +171,8 @@ class _Steps extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, constraints) {
         // Four equal parts, unless a word of some name is wider than its quarter. Then each
-        // part is as wide as its longest word, and the names are smaller if that is still too
-        // much, so that no word is broken.
+        // part is as wide as its longest word, and the names are a little smaller if that is
+        // still too much. If they would have to be too small to read, each has its own line.
         final words = [
           for (var i = 0; i < names.length; i++) widestWordWidth(context, names[i], styles[i]),
         ];
@@ -180,25 +180,39 @@ class _Steps extends StatelessWidget {
         final equal = words.every((w) => w + _gap < quarter);
         final room = constraints.maxWidth - names.length * _gap - 1;
         final shrink = equal ? 1.0 : min(1.0, room / words.reduce((a, b) => a + b));
+        Color fill(int i) => i <= step ? PavioColors.primary700 : PavioColors.primary100;
+        Widget bar(int i) => Container(
+          height: PavioSpacing.s8,
+          margin: const EdgeInsets.only(right: 2),
+          decoration: BoxDecoration(
+            color: fill(i),
+            borderRadius: BorderRadius.circular(PavioRadius.sm),
+          ),
+        );
+        if (shrink < PavioShrink.floor) {
+          return Column(
+            children: [
+              for (var i = 0; i < names.length; i++)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: PavioSpacing.s4),
+                  child: Row(
+                    children: [
+                      SizedBox(width: PavioSpacing.s24, child: bar(i)),
+                      const SizedBox(width: PavioSpacing.s8),
+                      Expanded(child: PavioWholeWords(names[i], style: styles[i])),
+                    ],
+                  ),
+                ),
+            ],
+          );
+        }
         int flex(int i) => equal ? 1 : ((words[i] * shrink + _gap) * 100).floor();
         return Column(
           children: [
             Row(
               children: [
                 for (var i = 0; i < names.length; i++)
-                  Expanded(
-                    flex: flex(i),
-                    child: Container(
-                      height: PavioSpacing.s8,
-                      margin: const EdgeInsets.only(right: 2),
-                      decoration: BoxDecoration(
-                        color: i <= step
-                            ? PavioColors.primary700
-                            : PavioColors.primary100,
-                        borderRadius: BorderRadius.circular(PavioRadius.sm),
-                      ),
-                    ),
-                  ),
+                  Expanded(flex: flex(i), child: bar(i)),
               ],
             ),
             const SizedBox(height: PavioSpacing.s4),
@@ -211,12 +225,8 @@ class _Steps extends StatelessWidget {
                       padding: const EdgeInsets.only(right: _gap),
                       child: Text(
                         names[i],
-                        style: shrink < 1
-                            ? styles[i].copyWith(
-                                fontSize: styles[i].fontSize! * shrink,
-                                letterSpacing: (styles[i].letterSpacing ?? 0) * shrink,
-                              )
-                            : styles[i],
+                        textScaler: shrink < 1 ? TextScaler.noScaling : null,
+                        style: shrink < 1 ? shrunkStyle(context, styles[i], shrink) : styles[i],
                       ),
                     ),
                   ),

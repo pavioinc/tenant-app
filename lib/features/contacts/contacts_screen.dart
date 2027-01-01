@@ -334,8 +334,7 @@ class _OutlinedLabelAction extends StatelessWidget {
             Icon(icon, size: 18, color: PavioColors.primary700),
             const SizedBox(width: PavioSpacing.s4 + 3),
             Flexible(
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
+              child: PavioShrink(
                 child: Text(
                   label,
                   style: PavioText.body.copyWith(

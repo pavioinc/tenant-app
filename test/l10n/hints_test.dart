@@ -189,6 +189,26 @@ void main() {
       expect(faults, isEmpty);
     });
 
+    testWidgets('$code: a shrunk hint stays readable, at every text size', (tester) async {
+      final faults = <String>[];
+      for (final (width, scale) in [(360.0, 1.0), (320.0, 1.0), (360.0, 2.0), (320.0, 2.0)]) {
+        for (final name in _screens().keys) {
+          await _show(tester, name, code, width, scale);
+          for (final field in tester.widgetList<TextField>(find.byType(TextField))) {
+            final hint = _hint(field);
+            if (hint == null || _multiline(field)) continue;
+            for (final element in find.text(hint).evaluate()) {
+              final box = element.renderObject! as RenderBox;
+              final onScreen = box.localToGlobal(Offset(box.size.width, 0)) - box.localToGlobal(Offset.zero);
+              final ratio = onScreen.dx / box.size.width;
+              if (ratio < PavioShrink.floor - 0.001) faults.add('$name $width x$scale $hint: $ratio');
+            }
+          }
+        }
+      }
+      expect(faults, isEmpty);
+    });
+
     // A limit on hint lines in the theme would override the number of lines these fields have.
     testWidgets('$code: a multiline field shows as many lines of hint as it has', (tester) async {
       final faults = <String>[];

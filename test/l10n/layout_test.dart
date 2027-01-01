@@ -1,10 +1,13 @@
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pavio_tenant_app/features/amenities/order_card.dart';
 import 'package:pavio_tenant_app/features/amenities/service_models.dart';
 import 'package:pavio_tenant_app/l10n/l10n.dart';
 import 'package:pavio_tenant_app/theme/pavio_spacing.dart';
+import 'package:pavio_tenant_app/theme/pavio_text_styles.dart';
 import 'package:pavio_tenant_app/theme/pavio_theme.dart';
+import 'package:pavio_tenant_app/widgets/pavio_fit.dart';
 
 import '../helpers/l10n.dart';
 import '../helpers/layout.dart';
@@ -89,13 +92,20 @@ void main() {
 
     testWidgets('$code: no name of an order step is broken', (tester) async {
       final faults = <String>[];
-      for (final (width, scale) in [(360.0, 1.0), (320.0, 1.0), (360.0, 1.3), (320.0, 1.3)]) {
+      for (final (width, scale) in [(360.0, 1.0), (320.0, 1.0), (360.0, 1.3), (320.0, 1.3), (360.0, 2.0), (320.0, 2.0)]) {
         for (final status in ['requested', 'received', 'ready', 'collected']) {
           final card = OrderCard(order: _order(status), now: DateTime.utc(2027, 1, 9), onCancel: null, onReport: null);
           await _phone(tester, SingleChildScrollView(child: card), code, width, scale);
           for (final name in [l10n.amenitiesStepAsked, l10n.amenitiesStepWithStaff, l10n.amenitiesStepReady, l10n.amenitiesCollected]) {
             // The state line under the bar can be the same words as a step.
             faults.addAll(textFaults(tester, find.text(name).first).map((fault) => '$width x$scale $status $fault'));
+            final paragraph = tester.renderObject<RenderParagraph>(
+              find.descendant(of: find.text(name).first, matching: find.byType(RichText)),
+            );
+            final size = paragraph.textScaler.scale(paragraph.text.style!.fontSize!);
+            if (size < PavioText.caption.fontSize! * scale * PavioShrink.floor - 0.01) {
+              faults.add('$width x$scale $status $name: drawn at $size');
+            }
           }
         }
       }
