@@ -36,6 +36,8 @@ class RealRazorpayCheckout implements RazorpayCheckout {
     required void Function() onSuccess,
     required void Function(String message) onError,
   }) {
+    // on() adds to the listeners already there, so drop the last checkout's first.
+    _razorpay.clear();
     _razorpay.on(sdk.Razorpay.EVENT_PAYMENT_SUCCESS, (_) => onSuccess());
     _razorpay.on(sdk.Razorpay.EVENT_PAYMENT_ERROR, (sdk.PaymentFailureResponse response) => onError(response.message ?? activeStrings.paymentsFailed));
     _razorpay.open({
