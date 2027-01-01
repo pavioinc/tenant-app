@@ -1,7 +1,6 @@
 import 'dart:async' show unawaited;
 import 'package:material_ui/material_ui.dart';
 import 'l10n/l10n.dart';
-import 'core/push_notifications.dart';
 import 'core/session_store.dart';
 import 'features/auth/auth_repository.dart';
 import 'features/auth/login_screen.dart';
@@ -15,11 +14,35 @@ Future<void> main() async {
   runApp(const PavioTenantApp());
 }
 
-class PavioTenantApp extends StatelessWidget {
+class PavioTenantApp extends StatefulWidget {
   const PavioTenantApp({super.key, this.authRepository});
 
   /// For tests; the app makes its own.
   final AuthRepository? authRepository;
+
+  @override
+  State<PavioTenantApp> createState() => _PavioTenantAppState();
+}
+
+class _PavioTenantAppState extends State<PavioTenantApp> {
+  late final AuthRepository _auth = widget.authRepository ?? AuthRepository();
+  late final AppLifecycleListener _lifecycle;
+
+  @override
+  void initState() {
+    super.initState();
+    // Here, above every screen, because it matters most when nobody is signed in: a push
+    // token that could not be deleted at sign-out is tried again.
+    _lifecycle = AppLifecycleListener(
+      onResume: () => unawaited(_auth.removeLeftoverPushToken()),
+    );
+  }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -36,7 +59,7 @@ class PavioTenantApp extends StatelessWidget {
           AppLocalizations.delegate,
           ...GlobalMaterialLocalizations.delegates,
         ],
-        home: _SessionGate(authRepository),
+        home: _SessionGate(_auth),
       ),
     );
   }
@@ -50,14 +73,14 @@ class PavioTenantApp extends StatelessWidget {
 class _SessionGate extends StatefulWidget {
   const _SessionGate(this.authRepository);
 
-  final AuthRepository? authRepository;
+  final AuthRepository authRepository;
 
   @override
   State<_SessionGate> createState() => _SessionGateState();
 }
 
 class _SessionGateState extends State<_SessionGate> {
-  late final AuthRepository _auth = widget.authRepository ?? AuthRepository();
+  late final AuthRepository _auth = widget.authRepository;
   late final Future<Session?> _stored = _auth.storedSession();
 
   @override
@@ -70,19 +93,8 @@ class _SessionGateState extends State<_SessionGate> {
       // Removes copies left by an earlier version of the app, or by a sign-out that the
       // app was closed in the middle of.
       unawaited(_auth.purgeSavedData(keep: session?.user.userId));
-      if (session != null) unawaited(_registerPush());
+      unawaited(session != null ? _auth.registerPush() : _auth.removeLeftoverPushToken());
     }, onError: (_) {});
-  }
-
-  /// Best effort, like every push call: waits for a token that works, and gives up quietly
-  /// when there is none (offline, or the session has ended).
-  Future<void> _registerPush() async {
-    try {
-      final session = await _auth.currentSession();
-      if (session != null) {
-        await PushNotifications().register(session.accessToken);
-      }
-    } catch (_) {}
   }
 
   @override

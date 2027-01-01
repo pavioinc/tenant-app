@@ -15,7 +15,7 @@ class AuthRepository {
   AuthRepository({ApiClient? apiClient, SessionStore? sessionStore, PushNotifications? pushNotifications, ResidentData? residentData})
     : _api = apiClient ?? ApiClient(),
       _sessions = sessionStore ?? SessionStore(),
-      _push = pushNotifications ?? PushNotifications(),
+      _push = pushNotifications ?? PushNotifications(apiClient: apiClient, sessionStore: sessionStore),
       _residentData = residentData ?? const ResidentData();
 
   final ApiClient _api;
@@ -40,14 +40,14 @@ class AuthRepository {
     final session = await _saveSession(body);
     // Fire-and-forget — a push-registration failure (declined permission, no Firebase
     // project configured yet) must never block or fail signup/login itself.
-    unawaited(_push.register(session.accessToken));
+    unawaited(_push.register(session));
     return session;
   }
 
   Future<Session> login({required String email, required String password}) async {
     final body = await _api.post('/api/auth/v1/tenant/login', {'email': email, 'password': password});
     final session = await _saveSession(body);
-    unawaited(_push.register(session.accessToken));
+    unawaited(_push.register(session));
     return session;
   }
 
@@ -72,6 +72,18 @@ class AuthRepository {
       await _residentData.purge(keep: keep);
     } catch (_) {}
   }
+
+  /// For a start of the app with a session already saved: waits for a token that works, and
+  /// gives up quietly when there is none (offline, or the session has ended).
+  Future<void> registerPush() async {
+    try {
+      final session = await currentSession();
+      if (session != null) await _push.register(session);
+    } catch (_) {}
+  }
+
+  /// For a start or a return to the app: see [PushNotifications.removeLeftoverToken].
+  Future<void> removeLeftoverPushToken() => _push.removeLeftoverToken();
 
   Future<Session?>? _refreshInFlight;
 
@@ -130,6 +142,8 @@ class AuthRepository {
       if (!await _sessions.clearIf(stale.refreshToken)) return _sessions.read();
       ResidentData.sessionEnded(now.user.userId);
       unawaited(purgeSavedData());
+      // The server is not asked to forget the token: nothing is left to ask it with.
+      unawaited(_push.sessionEnding(now.user.userId).then((_) => _push.removeLeftoverToken()));
       return null;
     }
     // Any other exception (connectivity failure mid-refresh) intentionally
@@ -210,6 +224,7 @@ class AuthRepository {
     await _api.post('/api/auth/v1/tenant/password/reset', {'token': token, 'new_password': newPassword});
   }
 
+  /// Returns as soon as the phone is signed out: nothing here waits on the network.
   Future<void> logout() async {
     Session? session;
     try {
@@ -217,21 +232,30 @@ class AuthRepository {
     } catch (_) {
       // A session that cannot be read is still cleared below.
     }
-    if (session != null) ResidentData.sessionEnded(session.user.userId);
+    if (session != null) {
+      ResidentData.sessionEnded(session.user.userId);
+      await _push.sessionEnding(session.user.userId);
+    }
     // The phone is signed out first, so that closing the app while the server is being
     // told leaves nobody signed in.
     await _sessions.clear();
     // Not waited for: signing out must never depend on it. Each resident's copies are
     // kept apart anyway, and the app purges again when it starts.
     unawaited(purgeSavedData());
-    if (session != null) {
-      try {
-        await _api.post('/api/auth/v1/logout', {'refresh_token': session.refreshToken});
-      } catch (_) {
-        // Best-effort — the local session is already gone, same rationale as
-        // owner-dashboard's AccountMenu.onLogout.
-      }
-      await _push.unregister(session.accessToken);
+    if (session == null) {
+      unawaited(_push.removeLeftoverToken());
+      return;
+    }
+    unawaited(_push.unregister(session));
+    unawaited(_tellServerSignedOut(session.refreshToken));
+  }
+
+  Future<void> _tellServerSignedOut(String refreshToken) async {
+    try {
+      await _api.post('/api/auth/v1/logout', {'refresh_token': refreshToken});
+    } catch (_) {
+      // Best-effort — the local session is already gone, same rationale as
+      // owner-dashboard's AccountMenu.onLogout.
     }
   }
 }

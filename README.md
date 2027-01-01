@@ -416,7 +416,13 @@ CDN at runtime — required for an offline-first tenant app.
 permission, gets the device's FCM token, and registers it with notification-service
 (`POST /api/notification/v1/device-tokens`) — called from `AuthRepository.login()`/
 `.signup()` and from `main.dart`'s `_SessionGate` on cold start with an existing
-session. `AuthRepository.logout()` unregisters the token first. Every call is
+session. When a session ends (sign-out, or the server refusing the refresh token)
+the token is also deleted on the phone, which makes the server's copy stop working
+even if the server could not be told. Deleting needs a connection: until it
+succeeds, the app notes whose token it is and tries again when it next starts or
+comes back with nobody signed in. Registering and deleting take turns, and
+`AuthRepository.logout()` waits for neither. Notifications already shown in the
+phone's tray stay there. Every call is
 best-effort — a push failure (declined permission, Firebase not configured) never
 blocks login/signup/logout. Rent-due reminders are the first event wired to this
 channel — see notification-service/src/handlers.ts's `handleRentDueEvent` and
