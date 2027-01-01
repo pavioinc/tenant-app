@@ -4,6 +4,15 @@ import 'pavio_colors.dart';
 const _fontSans = 'Noto Sans';
 const _fontMono = 'Noto Sans Mono';
 
+/// Where the letters of the other languages come from (Noto Sans covers Latin and Devanagari).
+const pavioFontFallback = [
+  'Noto Sans Malayalam',
+  'Noto Sans Tamil',
+  'Noto Sans Telugu',
+];
+/// The mono face has digits and Latin only, so words in it fall back to Noto Sans too.
+const _monoFallback = [_fontSans, ...pavioFontFallback];
+
 /// Type scale from the design doc, ported directly — sizes, weights, and (unitless)
 /// line-heights match exactly. `letterSpacing` below is pre-converted from the doc's em
 /// values to logical pixels at each style's font size (Flutter's TextStyle takes px, CSS
@@ -14,6 +23,7 @@ class PavioText {
 
   static const display = TextStyle(
     fontFamily: _fontSans,
+    fontFamilyFallback: pavioFontFallback,
     fontSize: 40,
     fontWeight: FontWeight.w800,
     height: 1.05,
@@ -23,6 +33,7 @@ class PavioText {
 
   static const h1 = TextStyle(
     fontFamily: _fontSans,
+    fontFamilyFallback: pavioFontFallback,
     fontSize: 30,
     fontWeight: FontWeight.w800,
     height: 1.1,
@@ -32,6 +43,7 @@ class PavioText {
 
   static const h2 = TextStyle(
     fontFamily: _fontSans,
+    fontFamilyFallback: pavioFontFallback,
     fontSize: 23,
     fontWeight: FontWeight.w700,
     height: 1.15,
@@ -41,6 +53,7 @@ class PavioText {
 
   static const h3 = TextStyle(
     fontFamily: _fontSans,
+    fontFamilyFallback: pavioFontFallback,
     fontSize: 18,
     fontWeight: FontWeight.w600,
     height: 1.3,
@@ -49,6 +62,7 @@ class PavioText {
 
   static const body = TextStyle(
     fontFamily: _fontSans,
+    fontFamilyFallback: pavioFontFallback,
     fontSize: 15,
     fontWeight: FontWeight.w400,
     height: 1.6,
@@ -63,6 +77,7 @@ class PavioText {
   /// muted/status colors that vary per use.
   static const bodySmall = TextStyle(
     fontFamily: _fontSans,
+    fontFamilyFallback: pavioFontFallback,
     fontSize: 13,
     fontWeight: FontWeight.w400,
     height: 1.6,
@@ -74,10 +89,11 @@ class PavioText {
   /// brand color the pill needs. The other de-facto size step ~3 call sites were
   /// reaching for by hand via `body.copyWith(fontSize: 12, fontWeight: FontWeight.w600)`
   /// alongside bodySmall's 13px one.
-  static const badge = TextStyle(fontFamily: _fontSans, fontSize: 12, fontWeight: FontWeight.w600, color: PavioColors.ink900);
+  static const badge = TextStyle(fontFamily: _fontSans, fontFamilyFallback: pavioFontFallback, fontSize: 12, fontWeight: FontWeight.w600, color: PavioColors.ink900);
 
   static const label = TextStyle(
     fontFamily: _fontSans,
+    fontFamilyFallback: pavioFontFallback,
     fontSize: 13,
     fontWeight: FontWeight.w600,
     height: 1.4,
@@ -86,6 +102,7 @@ class PavioText {
 
   static const caption = TextStyle(
     fontFamily: _fontSans,
+    fontFamilyFallback: pavioFontFallback,
     fontSize: 12,
     fontWeight: FontWeight.w500,
     height: 1.45,
@@ -96,6 +113,7 @@ class PavioText {
   /// scanned digit-by-digit, per the doc's Typography section.
   static const monoLarge = TextStyle(
     fontFamily: _fontMono,
+    fontFamilyFallback: _monoFallback,
     fontSize: 15,
     fontWeight: FontWeight.w500,
     letterSpacing: 0.26,
@@ -105,6 +123,7 @@ class PavioText {
   /// The one large money figure on Home, on the dark green header.
   static const amount = TextStyle(
     fontFamily: _fontMono,
+    fontFamilyFallback: _monoFallback,
     fontSize: 36,
     fontWeight: FontWeight.w600,
     height: 1.2,
@@ -114,6 +133,7 @@ class PavioText {
 
   static const sectionTitle = TextStyle(
     fontFamily: _fontSans,
+    fontFamilyFallback: pavioFontFallback,
     fontSize: 15,
     fontWeight: FontWeight.w600,
     height: 1.3,
@@ -122,6 +142,7 @@ class PavioText {
 
   static const mono = TextStyle(
     fontFamily: _fontMono,
+    fontFamilyFallback: _monoFallback,
     fontSize: 13,
     fontWeight: FontWeight.w500,
     letterSpacing: 0.26,

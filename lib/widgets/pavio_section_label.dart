@@ -14,6 +14,8 @@ class PavioSectionLabel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Row(
+      // As wide as its words, so a long heading wraps wherever this is placed.
+      mainAxisSize: MainAxisSize.min,
       children: [
         Container(
           width: 3,
@@ -24,7 +26,7 @@ class PavioSectionLabel extends StatelessWidget {
           ),
         ),
         const SizedBox(width: PavioSpacing.s8),
-        Text(label, style: PavioText.sectionTitle),
+        Flexible(child: Text(label, style: PavioText.sectionTitle)),
       ],
     );
   }

@@ -1,7 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
+import '../../l10n/l10n.dart';
 import '../../theme/pavio_spacing.dart';
 import '../../theme/pavio_text_styles.dart';
+import '../../widgets/pavio_fit.dart';
 
 /// The camera, until it reads a QR code. Pops with the code's text.
 class ScanScreen extends StatefulWidget {
@@ -29,7 +31,7 @@ class _ScanScreenState extends State<ScanScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Scan the machine')),
+      appBar: AppBar(title: PavioAppBarTitle(context.l10n.amenitiesScanTitle)),
       body: MobileScanner(
         onDetect: _onDetect,
         errorBuilder: (context, error) => Center(
@@ -37,8 +39,8 @@ class _ScanScreenState extends State<ScanScreen> {
             padding: const EdgeInsets.all(PavioSpacing.s24),
             child: Text(
               error.errorCode == MobileScannerErrorCode.permissionDenied
-                  ? 'Pavio needs the camera to read the code. Allow it in your phone settings.'
-                  : 'The camera could not start. Ask the hostel to mark your slot as used.',
+                  ? context.l10n.amenitiesCameraPermission
+                  : context.l10n.amenitiesCameraFailed,
               style: PavioText.body,
               textAlign: TextAlign.center,
             ),

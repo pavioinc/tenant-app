@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import '../../l10n/l10n.dart';
 import '../../theme/pavio_colors.dart';
 import '../../theme/pavio_spacing.dart';
 
@@ -13,7 +14,7 @@ class VegMark extends StatelessWidget {
   Widget build(BuildContext context) {
     final colour = veg ? PavioColors.positiveFg : PavioColors.gold900;
     return Semantics(
-      label: veg ? 'Vegetarian' : 'Non-vegetarian',
+      label: veg ? context.l10n.foodVegetarian : context.l10n.foodNonVegetarian,
       child: Container(
         width: PavioSpacing.s16,
         height: PavioSpacing.s16,

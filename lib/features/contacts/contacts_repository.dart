@@ -1,8 +1,12 @@
 import '../../core/api_client.dart';
+import '../../l10n/l10n.dart';
 
-const _roleLabels = {'owner': 'Owner', 'manager': 'Property manager'};
-
-String contactRoleLabel(String role) => _roleLabels[role] ?? role;
+/// What to call a contact's role. A role this app does not know is shown as it came.
+String contactRoleLabel(String role, AppLocalizations l10n) => switch (role) {
+  'owner' => l10n.contactsRoleOwner,
+  'manager' => l10n.contactsRoleManager,
+  _ => role,
+};
 
 class Contact {
   const Contact({

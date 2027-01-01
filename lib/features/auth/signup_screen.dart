@@ -1,13 +1,16 @@
 import 'package:material_ui/material_ui.dart';
 import '../../core/api_client.dart';
+import '../../l10n/l10n.dart';
 import '../../theme/pavio_colors.dart';
 import '../../theme/pavio_spacing.dart';
 import '../../theme/pavio_text_styles.dart';
 import '../../widgets/pavio_button.dart';
+import '../../widgets/pavio_language_picker.dart';
 import '../../widgets/pavio_password_field.dart';
 import '../home/home_screen.dart';
 import 'auth_repository.dart';
 import 'login_screen.dart';
+import '../../widgets/pavio_fit.dart';
 
 /// General, standalone Pavio platform signup for renters — first/last name, email,
 /// password, and an optional birthdate, independent of any org/property (see
@@ -33,7 +36,7 @@ class _SignupScreenState extends State<SignupScreen> {
   final _birthdateController = TextEditingController();
   final _passwordController = TextEditingController();
   DateTime? _birthdate;
-  String? _error;
+  String Function(AppLocalizations l10n)? _error;
   bool _submitting = false;
 
   @override
@@ -82,19 +85,19 @@ class _SignupScreenState extends State<SignupScreen> {
     final password = _passwordController.text;
 
     if (!_isValidEmail(email)) {
-      setState(() => _error = 'Enter a valid email address');
+      setState(() => _error = (l10n) => l10n.authInvalidEmail);
       return;
     }
     if (firstName.isEmpty) {
-      setState(() => _error = 'Enter your first name');
+      setState(() => _error = (l10n) => l10n.authEnterFirstName);
       return;
     }
     if (lastName.isEmpty) {
-      setState(() => _error = 'Enter your last name');
+      setState(() => _error = (l10n) => l10n.authEnterLastName);
       return;
     }
     if (!_isStrongPassword(password)) {
-      setState(() => _error = 'Password does not meet the requirements below');
+      setState(() => _error = (l10n) => l10n.authWeakPassword);
       return;
     }
 
@@ -115,9 +118,9 @@ class _SignupScreenState extends State<SignupScreen> {
         context,
       ).pushAndRemoveUntil(MaterialPageRoute(builder: (_) => HomeScreen(authRepository: _auth)), (route) => false);
     } on ApiException catch (e) {
-      setState(() => _error = e.message);
+      setState(() => _error = (_) => e.message);
     } catch (_) {
-      setState(() => _error = 'Network error — check your connection and try again');
+      setState(() => _error = (l10n) => l10n.authNetworkError);
     } finally {
       if (mounted) setState(() => _submitting = false);
     }
@@ -125,14 +128,20 @@ class _SignupScreenState extends State<SignupScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return Scaffold(
-      appBar: AppBar(leading: const BackButton(), title: const Text('Create an Account')),
+      appBar: AppBar(leading: const BackButton(), title: PavioAppBarTitle(l10n.authCreateAccountTitle)),
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(horizontal: PavioSpacing.s24, vertical: PavioSpacing.s24),
+          padding: const EdgeInsets.fromLTRB(PavioSpacing.s24, PavioSpacing.s8, PavioSpacing.s24, PavioSpacing.s24),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              const Align(
+                alignment: Alignment.centerRight,
+                child: PavioLanguageButton(),
+              ),
+              const SizedBox(height: PavioSpacing.s8),
               Container(
                 width: double.infinity,
                 padding: const EdgeInsets.all(PavioSpacing.s16),
@@ -145,75 +154,75 @@ class _SignupScreenState extends State<SignupScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Please Note: You must use the email address associated with your lease.',
+                      l10n.authLeaseEmailNote,
                       style: PavioText.body.copyWith(color: PavioColors.warningTextOnTint, fontWeight: FontWeight.w700),
                     ),
                     const SizedBox(height: PavioSpacing.s8),
                     Text(
-                      "This is how we get you connected to your property. Please contact your property manager if you don't recall which email address you used when applying.",
+                      l10n.authLeaseEmailWhy,
                       style: PavioText.body.copyWith(color: PavioColors.warningTextOnTint),
                     ),
                   ],
                 ),
               ),
               const SizedBox(height: PavioSpacing.s24),
-              Text('Email Associated With Your Lease', style: PavioText.label),
+              Text(l10n.authLeaseEmail, style: PavioText.label),
               const SizedBox(height: PavioSpacing.s8),
               TextField(
                 controller: _emailController,
                 keyboardType: TextInputType.emailAddress,
                 autofillHints: const [AutofillHints.email],
                 style: PavioText.body,
-                decoration: const InputDecoration(hintText: 'example@email.com'),
+                decoration: const InputDecoration(hintText: 'example@email.com'), // l10n-ok
               ),
               const SizedBox(height: PavioSpacing.s16),
-              Text('First Name', style: PavioText.label),
+              Text(l10n.authFirstName, style: PavioText.label),
               const SizedBox(height: PavioSpacing.s8),
               TextField(
                 controller: _firstNameController,
                 autofillHints: const [AutofillHints.givenName],
                 style: PavioText.body,
-                decoration: const InputDecoration(hintText: 'John'),
+                decoration: InputDecoration(hint: PavioHint(l10n.authFirstNameExample)),
               ),
               const SizedBox(height: PavioSpacing.s16),
-              Text('Last Name', style: PavioText.label),
+              Text(l10n.authLastName, style: PavioText.label),
               const SizedBox(height: PavioSpacing.s8),
               TextField(
                 controller: _lastNameController,
                 autofillHints: const [AutofillHints.familyName],
                 style: PavioText.body,
-                decoration: const InputDecoration(hintText: 'Smith'),
+                decoration: InputDecoration(hint: PavioHint(l10n.authLastNameExample)),
               ),
               const SizedBox(height: PavioSpacing.s16),
-              Text('Birthdate (Optional)', style: PavioText.label),
+              Text(l10n.authBirthdate, style: PavioText.label),
               const SizedBox(height: PavioSpacing.s8),
               TextField(
                 readOnly: true,
                 onTap: _submitting ? null : _pickBirthdate,
                 style: PavioText.body,
                 controller: _birthdateController,
-                decoration: const InputDecoration(
-                  hintText: 'MM/dd/yyyy',
-                  suffixIcon: Icon(Icons.calendar_today_outlined, size: 20),
+                decoration: InputDecoration(
+                  hint: PavioHint(l10n.authBirthdateFormat),
+                  suffixIcon: const Icon(Icons.calendar_today_outlined, size: 20),
                 ),
               ),
               const SizedBox(height: PavioSpacing.s16),
-              Text('Password', style: PavioText.label),
+              Text(l10n.authPassword, style: PavioText.label),
               const SizedBox(height: PavioSpacing.s8),
               PavioPasswordField(
                 controller: _passwordController,
                 autofillHints: const [AutofillHints.newPassword],
-                hintText: 'Enter your password',
-                errorText: _error,
+                hintText: l10n.authEnterPasswordHint,
+                errorText: _error?.call(l10n),
                 onSubmitted: (_) => _submit(),
               ),
               const SizedBox(height: PavioSpacing.s8),
               Text(
-                'Minimum 8 characters, 1 lowercase letter, 1 uppercase letter, 1 number, and 1 special character',
+                l10n.authPasswordRules,
                 style: PavioText.caption,
               ),
               const SizedBox(height: PavioSpacing.s24),
-              PavioPrimaryButton(label: 'Create Account', loading: _submitting, loadingLabel: 'Creating…', onPressed: _submit),
+              PavioPrimaryButton(label: l10n.authCreateAccount, loading: _submitting, loadingLabel: l10n.authCreating, onPressed: _submit),
               const SizedBox(height: PavioSpacing.s16),
               Center(
                 child: TextButton(
@@ -223,8 +232,12 @@ class _SignupScreenState extends State<SignupScreen> {
                   child: Text.rich(
                     TextSpan(
                       style: PavioText.body.copyWith(color: PavioColors.ink700),
-                      children: const [TextSpan(text: 'Already have an account? '), TextSpan(text: 'Log In', style: TextStyle(decoration: TextDecoration.underline))],
+                      children: [
+                        TextSpan(text: '${l10n.authHaveAccount} '),
+                        TextSpan(text: l10n.authLogInLink, style: const TextStyle(decoration: TextDecoration.underline)),
+                      ],
                     ),
+                    textAlign: TextAlign.center,
                   ),
                 ),
               ),

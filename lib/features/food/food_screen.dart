@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import '../../core/api_client.dart';
+import '../../l10n/l10n.dart';
 import '../../core/date_utils.dart';
 import '../../theme/pavio_colors.dart';
 import '../../theme/pavio_spacing.dart';
@@ -13,6 +14,7 @@ import 'food_repository.dart';
 import 'food_times.dart';
 import 'meal_row.dart';
 import 'plan_cards.dart';
+import '../../widgets/pavio_fit.dart';
 
 /// The week's meals a day at a time, and the resident's plan.
 class FoodScreen extends StatefulWidget {
@@ -38,7 +40,8 @@ class FoodScreen extends StatefulWidget {
 class _FoodScreenState extends State<FoodScreen> {
   FoodOverview? _overview;
   String? _date;
-  String? _error;
+  // The failure itself: its words are chosen when drawn, in the language of the moment.
+  Object? _error;
   bool _busy = false;
 
   @override
@@ -63,13 +66,12 @@ class _FoodScreenState extends State<FoodScreen> {
       });
     } catch (error) {
       if (!mounted) return;
-      setState(
-        () => _error = error is ApiException
-            ? error.message
-            : 'Could not load. Pull down to try again',
-      );
+      setState(() => _error = error);
     }
   }
+
+  String _loadError(Object error) =>
+      error is ApiException ? error.message : context.l10n.amenitiesLoadFailed;
 
   void _say(String message) => ScaffoldMessenger.of(
     context,
@@ -92,7 +94,7 @@ class _FoodScreenState extends State<FoodScreen> {
         _say(
           error is ApiException
               ? error.message
-              : 'That did not work. Try again',
+              : context.l10n.amenitiesActionFailed,
         );
       }
       // Something may have closed while the screen was up.
@@ -110,6 +112,7 @@ class _FoodScreenState extends State<FoodScreen> {
       await showDialog<bool>(
         context: context,
         builder: (context) => AlertDialog(
+          scrollable: true,
           title: Text(title),
           content: Text(body),
           actions: [
@@ -127,8 +130,9 @@ class _FoodScreenState extends State<FoodScreen> {
       false;
 
   Future<void> _skip(Meal meal, String date, bool skipped) {
+    final l10n = context.l10n;
     final credit = _overview?.plan?.skipCredit ?? 0;
-    final meals = '${meal.name} ${dayInWords(date, widget.clock())}';
+    final day = dayInWords(date, widget.clock());
     return _change(
       (token) => widget.repository.setSkip(
         token,
@@ -137,24 +141,25 @@ class _FoodScreenState extends State<FoodScreen> {
         skipped: skipped,
       ),
       !skipped
-          ? '$meals is back on'
+          ? l10n.foodMealBackOn(meal.name, day)
           : credit > 0
-          ? '$meals skipped. ${formatPaise(credit)} comes off your next invoice'
-          : '$meals skipped',
+          ? l10n.foodMealSkippedCredit(meal.name, day, formatPaise(credit))
+          : l10n.foodMealSkipped(meal.name, day),
     );
   }
 
   Future<void> _cancelOrder(Preorder order) async {
+    final l10n = context.l10n;
     final sure = await _confirm(
-      'Cancel ${order.itemName}?',
-      'There is no charge.',
-      yes: 'Cancel order',
-      no: 'Keep it',
+      l10n.foodCancelItemTitle(order.itemName),
+      l10n.amenitiesNoCharge,
+      yes: l10n.foodCancelOrder,
+      no: l10n.amenitiesKeepIt,
     );
     if (!sure || !mounted) return;
     await _change(
       (token) => widget.repository.cancelOrder(token, order.preorderId),
-      'Order cancelled',
+      l10n.foodOrderCancelled,
     );
   }
 
@@ -174,74 +179,123 @@ class _FoodScreenState extends State<FoodScreen> {
     if (!mounted) return;
     if (overview == null) return _load();
     setState(() => _overview = overview);
-    _say('Ordered');
+    _say(context.l10n.foodOrdered);
   }
 
   Future<void> _join(PlanOffer offer) async {
+    final l10n = context.l10n;
+    final terms = l10n.foodJoinBody(
+      formatPaise(offer.price),
+      formatDisplayDate(offer.startsOn),
+    );
     final sure = await _confirm(
-      'Join ${offer.name}?',
-      '${formatPaise(offer.price)} a month, billed with your rent. It starts on '
-          '${formatDisplayDate(offer.startsOn)}, and you pay only for the days from then.'
-          '${offer.compulsory ? ' You cannot leave this plan.' : ''}',
-      yes: 'Join plan',
-      no: 'Not now',
+      l10n.foodJoinTitle(offer.name),
+      offer.compulsory ? '$terms ${l10n.foodCannotLeave}' : terms,
+      yes: l10n.foodJoinPlan,
+      no: l10n.amenitiesNotNow,
     );
     if (!sure || !mounted) return;
     await _change(
       (token) => widget.repository.join(token, offer.planId),
-      'You are on ${offer.name}',
+      l10n.foodYouAreOn(offer.name),
     );
   }
 
   Future<void> _leave(MealPlan plan) async {
+    final l10n = context.l10n;
     final sure = await _confirm(
-      'Leave ${plan.name}?',
-      'Meals already being cooked are still served. Days you have paid for and '
-          'will not eat come off your next invoice.',
-      yes: 'Leave plan',
-      no: 'Stay on it',
+      l10n.foodLeaveTitle(plan.name),
+      l10n.foodLeaveBody,
+      yes: l10n.foodLeavePlan,
+      no: l10n.foodStayOnIt,
     );
     if (!sure || !mounted) return;
     await _change((token) async {
       await widget.repository.leave(token);
       return widget.repository.overview(token);
-    }, 'You have left the plan');
+    }, l10n.foodLeft);
   }
 
   Future<void> _pause(MealPlan plan) async {
+    final l10n = context.l10n;
     final first = DateTime.parse(plan.earliestPause);
     final last = plan.endsOn == null
         ? first.add(const Duration(days: 180))
         : DateTime.parse(plan.endsOn!);
-    final range = await showDateRangePicker(
-      context: context,
-      firstDate: first,
-      lastDate: last,
-      helpText: 'Days you will be away',
-      saveText: 'Pause',
-    );
+    // The range picker's header has one line for both days. English fits it, and Telugu does with
+    // smaller letters. The other languages pick one day at a time.
+    final range = const ['en', 'te'].contains(l10n.localeName)
+        ? await showDateRangePicker(
+            context: context,
+            firstDate: first,
+            lastDate: last,
+            helpText: l10n.foodAwayDays,
+            saveText: l10n.foodPause,
+            builder: l10n.localeName == 'en'
+                ? null
+                : (context, child) => Theme(
+                    data: Theme.of(context).copyWith(
+                      datePickerTheme: Theme.of(context).datePickerTheme
+                          .copyWith(
+                            rangePickerHeaderHeadlineStyle:
+                                PavioText.sectionTitle,
+                          ),
+                    ),
+                    child: child!,
+                  ),
+          )
+        : await _pickDayByDay(first, last);
     if (range == null || !mounted) return;
     String day(DateTime date) => date.toIso8601String().substring(0, 10);
     await _change(
       (token) =>
           widget.repository.pause(token, day(range.start), day(range.end)),
-      'Meals paused ${dayRange(day(range.start), day(range.end))}',
+      l10n.foodMealsPaused(dayRange(day(range.start), day(range.end))),
     );
+  }
+
+  /// Nothing is selected until a day is tapped, so that OK alone pauses nothing.
+  Future<DateTimeRange?> _pickDayByDay(DateTime first, DateTime last) async {
+    final l10n = context.l10n;
+    // No initialDate. The calendar opens on the month nearest today that has days to pick.
+    Future<DateTime?> pick(DateTime from, String help, [String? confirm]) =>
+        showDatePicker(
+          context: context,
+          firstDate: from,
+          lastDate: last,
+          currentDate: widget.clock(),
+          // Typing a date has labels of its own that do not fit either.
+          initialEntryMode: DatePickerEntryMode.calendarOnly,
+          helpText: help,
+          confirmText: confirm,
+        );
+    final start = await pick(first, l10n.foodFirstDayAway);
+    if (!mounted) return null;
+    final end = start == null
+        ? null
+        : await pick(start, l10n.foodLastDayAway, l10n.foodPause);
+    if (!mounted) return null;
+    if (start == null || end == null) {
+      // A closed picker looks the same as a finished one, so say that nothing happened.
+      _say(l10n.foodNotPaused);
+      return null;
+    }
+    return DateTimeRange(start: start, end: end);
   }
 
   Future<void> _endPause(Pause pause) => _change(
     (token) => widget.repository.endPause(token, pause.pauseId),
-    'Pause ended',
+    context.l10n.foodPauseEnded,
   );
 
   Future<void> _showCode() async {
     await Navigator.of(context).push<void>(
       MaterialPageRoute(
-        builder: (_) => CodeScreen(
+        builder: (context) => CodeScreen(
           auth: widget.auth,
           repository: widget.codes ?? AmenitiesRepository(),
           clock: widget.clock,
-          hint: 'Show this where you collect your food.',
+          hint: context.l10n.foodCodeHint,
         ),
       ),
     );
@@ -251,11 +305,12 @@ class _FoodScreenState extends State<FoodScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Food')),
+    appBar: AppBar(title: PavioAppBarTitle(context.l10n.foodTitle)),
     body: RefreshIndicator(onRefresh: _load, child: _body()),
   );
 
   Widget _body() {
+    final l10n = context.l10n;
     final overview = _overview;
     if (overview == null || !overview.available) {
       return ListView(
@@ -263,15 +318,19 @@ class _FoodScreenState extends State<FoodScreen> {
         children: [
           if (overview != null)
             Text(
-              'No meals are served here yet.',
+              l10n.foodNoMealsHere,
               style: PavioText.body,
               textAlign: TextAlign.center,
             )
           else if (_error == null)
             const Center(child: CircularProgressIndicator())
           else ...[
-            Text(_error!, style: PavioText.body, textAlign: TextAlign.center),
-            TextButton(onPressed: _load, child: const Text('Try again')),
+            Text(
+              _loadError(_error!),
+              style: PavioText.body,
+              textAlign: TextAlign.center,
+            ),
+            TextButton(onPressed: _load, child: Text(l10n.amenitiesTryAgain)),
           ],
         ],
       );
@@ -292,7 +351,10 @@ class _FoodScreenState extends State<FoodScreen> {
     final plan = overview.plan;
     final offers = <Widget>[
       if (overview.offers.isNotEmpty) ...[
-        Text(plan == null ? 'Meal plans' : 'Join again', style: PavioText.h3),
+        Text(
+          plan == null ? l10n.foodMealPlans : l10n.foodJoinAgain,
+          style: PavioText.h3,
+        ),
         const SizedBox(height: PavioSpacing.s12),
         for (final offer in overview.offers) ...[
           PlanOfferCard(
@@ -308,7 +370,7 @@ class _FoodScreenState extends State<FoodScreen> {
     return ListView(
       padding: const EdgeInsets.all(PavioSpacing.s16),
       children: [
-        if (_error != null) Text(_error!, style: _muted),
+        if (_error != null) Text(_loadError(_error!), style: _muted),
         if (overview.message != null) ...[
           Container(
             padding: const EdgeInsets.all(PavioSpacing.s16),
@@ -332,7 +394,7 @@ class _FoodScreenState extends State<FoodScreen> {
           ElevatedButton.icon(
             onPressed: _showCode,
             icon: const Icon(Icons.qr_code_2),
-            label: const Text('Show my code'),
+            label: Text(l10n.amenitiesShowMyCode),
           ),
           const SizedBox(height: PavioSpacing.s16),
         ],
@@ -389,17 +451,16 @@ class _FoodScreenState extends State<FoodScreen> {
               ? null
               : (on) => _change(
                   (token) => widget.repository.setReminders(token, on),
-                  on ? 'Reminders on' : 'Reminders off',
+                  on ? l10n.foodRemindersOn : l10n.foodRemindersOff,
                 ),
-          title: Text(
-            'Remind me before a meal closes',
-            style: PavioText.sectionTitle,
-          ),
+          title: Text(l10n.foodRemindMe, style: PavioText.sectionTitle),
         ),
         if (overview.creditLimit != null)
           Text(
-            '${formatPaise(overview.creditOwed!)} of your '
-            '${formatPaise(overview.creditLimit!)} limit for extras is in use',
+            l10n.amenitiesLimitUsed(
+              formatPaise(overview.creditOwed!),
+              formatPaise(overview.creditLimit!),
+            ),
             style: _muted,
           ),
       ],

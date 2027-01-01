@@ -3,6 +3,7 @@ import '../../core/api_client.dart';
 import '../../core/cache_store.dart';
 import '../../core/cached_fetch.dart';
 import '../../core/date_utils.dart';
+import '../../l10n/l10n.dart';
 import '../../theme/pavio_colors.dart';
 import '../../theme/pavio_elevation.dart';
 import '../../theme/pavio_spacing.dart';
@@ -14,6 +15,7 @@ import '../auth/auth_repository.dart';
 import '../rental/rental_repository.dart';
 import 'complaint_detail_screen.dart';
 import 'complaints_repository.dart';
+import '../../widgets/pavio_fit.dart';
 
 const _cardTitleStyle = TextStyle(
   fontFamily: 'Noto Sans',
@@ -80,7 +82,9 @@ class _ComplaintsScreenState extends State<ComplaintsScreen> {
   bool _loading = true;
   bool _stale = false;
   DateTime? _lastSyncedAt;
-  String? _error;
+
+  /// Put into words when drawn, so that it follows the language.
+  String Function(AppLocalizations)? _error;
   _WhenFilter _filter = _WhenFilter.open;
 
   @override
@@ -115,11 +119,9 @@ class _ComplaintsScreenState extends State<ComplaintsScreen> {
       });
       await _loadRoomName();
     } on ApiException catch (e) {
-      setState(() => _error = e.message);
+      setState(() => _error = (_) => e.message);
     } catch (_) {
-      setState(
-        () => _error = 'Could not load your maintenance requests — try again',
-      );
+      setState(() => _error = (l10n) => l10n.complaintsLoadFailed);
     } finally {
       if (mounted) setState(() => _loading = false);
     }
@@ -159,6 +161,7 @@ class _ComplaintsScreenState extends State<ComplaintsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final openItems = _items.where((c) => c.status != 'resolved').toList();
     final resolvedItems = _items.where((c) => c.status == 'resolved').toList();
     final visibleItems = _filter == _WhenFilter.open
@@ -166,7 +169,7 @@ class _ComplaintsScreenState extends State<ComplaintsScreen> {
         : resolvedItems;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Maintenance')),
+      appBar: AppBar(title: PavioAppBarTitle(l10n.complaintsTitle)),
       body: SafeArea(
         child: _loading
             ? const PavioSkeletonList()
@@ -178,7 +181,7 @@ class _ComplaintsScreenState extends State<ComplaintsScreen> {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Text(
-                        _error!,
+                        _error!(l10n),
                         style: PavioText.body.copyWith(
                           color: PavioColors.ink500,
                         ),
@@ -187,7 +190,7 @@ class _ComplaintsScreenState extends State<ComplaintsScreen> {
                       const SizedBox(height: PavioSpacing.s16),
                       TextButton(
                         onPressed: _load,
-                        child: const Text('Try again'),
+                        child: Text(l10n.homeTryAgain),
                       ),
                     ],
                   ),
@@ -234,8 +237,8 @@ class _ComplaintsScreenState extends State<ComplaintsScreen> {
                                   ),
                                   child: Text(
                                     _filter == _WhenFilter.open
-                                        ? 'No open requests — tap "New request" to raise one.'
-                                        : 'No resolved requests yet.',
+                                        ? l10n.complaintsEmptyOpen
+                                        : l10n.complaintsEmptyResolved,
                                     style: PavioText.body.copyWith(
                                       color: PavioColors.ink500,
                                     ),
@@ -297,8 +300,9 @@ class _WhenSegmentedControl extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Taller than 40 only where a label needs a second line.
     return Container(
-      height: 40,
+      constraints: const BoxConstraints(minHeight: 40),
       padding: const EdgeInsets.all(3),
       decoration: BoxDecoration(
         color: PavioColors.canvas,
@@ -307,12 +311,16 @@ class _WhenSegmentedControl extends StatelessWidget {
       child: Row(
         children: [
           Expanded(
-            child: _segment(context, 'Open · $openCount', _WhenFilter.open),
+            child: _segment(
+              context,
+              context.l10n.complaintsOpenTab(openCount),
+              _WhenFilter.open,
+            ),
           ),
           Expanded(
             child: _segment(
               context,
-              'Resolved · $resolvedCount',
+              context.l10n.complaintsResolvedTab(resolvedCount),
               _WhenFilter.resolved,
             ),
           ),
@@ -327,14 +335,17 @@ class _WhenSegmentedControl extends StatelessWidget {
       onTap: () => onChanged(value),
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 120),
+        constraints: const BoxConstraints(minHeight: 34),
         alignment: Alignment.center,
         decoration: BoxDecoration(
           color: active ? PavioColors.white : null,
           borderRadius: BorderRadius.circular(PavioRadius.segment),
           boxShadow: active ? PavioElevation.e1 : null,
         ),
-        child: Text(
+        // The whole label, count included, however large the text.
+        child: PavioWholeWords(
           label,
+          textAlign: TextAlign.center,
           style: PavioText.body.copyWith(
             fontSize: 14,
             fontWeight: FontWeight.w600,
@@ -359,8 +370,15 @@ class _ComplaintCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final (badgeBg, badgeFg) = complaintStatusColors(complaint.status);
     final latestNote = complaint.latestNote;
+    final category = complaintCategoryLabel(l10n, complaint.category);
+    final noteAuthor =
+        latestNote?.authorName ??
+        (latestNote?.authorType == 'manager'
+            ? l10n.complaintsPropertyManager
+            : l10n.complaintsYou);
     return InkWell(
       borderRadius: BorderRadius.circular(PavioRadius.card),
       onTap: onTap,
@@ -397,15 +415,17 @@ class _ComplaintCard extends StatelessWidget {
                               ),
                             ),
                             child: Text(
-                              complaintStatusLabels[complaint.status] ??
-                                  complaint.status,
+                              complaintStatusLabel(l10n, complaint.status),
                               style: PavioText.badge.copyWith(color: badgeFg),
                             ),
                           ),
-                          const Spacer(),
-                          Text(
-                            formatRelativeDate(complaint.createdAt),
-                            style: PavioText.caption,
+                          const SizedBox(width: PavioSpacing.s8),
+                          Expanded(
+                            child: Text(
+                              formatRelativeDate(complaint.createdAt),
+                              textAlign: TextAlign.end,
+                              style: PavioText.caption,
+                            ),
                           ),
                         ],
                       ),
@@ -419,8 +439,8 @@ class _ComplaintCard extends StatelessWidget {
                       const SizedBox(height: 5),
                       Text(
                         roomName != null
-                            ? '${complaint.category} · Room $roomName'
-                            : complaint.category,
+                            ? l10n.complaintsCategoryRoom(category, roomName!)
+                            : category,
                         style: _cardSubtitleStyle,
                       ),
                       const SizedBox(height: PavioSpacing.s12),
@@ -432,9 +452,7 @@ class _ComplaintCard extends StatelessWidget {
                           ),
                           decoration: BoxDecoration(
                             color: PavioColors.surface,
-                            borderRadius: BorderRadius.circular(
-                              PavioRadius.md,
-                            ),
+                            borderRadius: BorderRadius.circular(PavioRadius.md),
                           ),
                           child: Row(
                             children: [
@@ -446,7 +464,7 @@ class _ComplaintCard extends StatelessWidget {
                               const SizedBox(width: PavioSpacing.s8),
                               Expanded(
                                 child: Text(
-                                  '${latestNote.authorName ?? (latestNote.authorType == 'manager' ? 'Property manager' : 'You')}: ${latestNote.body}',
+                                  '$noteAuthor: ${latestNote.body}',
                                   style: PavioText.bodySmall.copyWith(
                                     color: PavioColors.ink700,
                                   ),
@@ -473,7 +491,7 @@ class _ComplaintCard extends StatelessWidget {
                             const SizedBox(width: PavioSpacing.s8),
                             Expanded(
                               child: Text(
-                                'No reply yet',
+                                l10n.complaintsNoReply,
                                 style: PavioText.bodySmall.copyWith(
                                   color: PavioColors.ink500,
                                 ),
@@ -518,12 +536,12 @@ class _NewRequestBar extends StatelessWidget {
         color: PavioColors.white,
         border: Border(top: BorderSide(color: PavioColors.line)),
       ),
-      child: SizedBox(
-        height: 52,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 52),
         child: ElevatedButton.icon(
           onPressed: onPressed,
           icon: const Icon(Icons.add, size: 20),
-          label: const Text('New request'),
+          label: Text(context.l10n.complaintsNewRequest),
         ),
       ),
     );
@@ -547,7 +565,9 @@ class _NewComplaintSheetState extends State<_NewComplaintSheet> {
   String _category = complaintCategories.first;
   final _descriptionController = TextEditingController();
   bool _submitting = false;
-  String? _error;
+
+  /// Put into words when drawn, so that it follows the language.
+  String Function(AppLocalizations)? _error;
 
   @override
   void dispose() {
@@ -557,7 +577,7 @@ class _NewComplaintSheetState extends State<_NewComplaintSheet> {
 
   Future<void> _submit() async {
     if (_descriptionController.text.trim().isEmpty) {
-      setState(() => _error = 'Describe the issue');
+      setState(() => _error = (l10n) => l10n.complaintsDescribeIssue);
       return;
     }
     setState(() {
@@ -573,9 +593,9 @@ class _NewComplaintSheetState extends State<_NewComplaintSheet> {
       if (!mounted) return;
       Navigator.of(context).pop(true);
     } on ApiException catch (e) {
-      setState(() => _error = e.message);
+      setState(() => _error = (_) => e.message);
     } catch (_) {
-      setState(() => _error = 'Could not submit — try again');
+      setState(() => _error = (l10n) => l10n.complaintsSubmitFailed);
     } finally {
       if (mounted) setState(() => _submitting = false);
     }
@@ -583,6 +603,7 @@ class _NewComplaintSheetState extends State<_NewComplaintSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return Padding(
       padding: EdgeInsets.only(
         bottom: MediaQuery.of(context).viewInsets.bottom,
@@ -607,36 +628,43 @@ class _NewComplaintSheetState extends State<_NewComplaintSheet> {
                 color: PavioColors.line,
               ),
             ),
-            Text('New request', style: PavioText.h2),
+            Text(l10n.complaintsNewRequest, style: PavioText.h2),
             const SizedBox(height: PavioSpacing.s16),
-            Text('Category', style: PavioText.label),
+            Text(l10n.complaintsCategoryLabel, style: PavioText.label),
             const SizedBox(height: PavioSpacing.s8),
             DropdownButtonFormField<String>(
               initialValue: _category,
+              // As wide and as tall as the words need: a dense one is one line of English high.
+              isExpanded: true,
+              isDense: false,
+              itemHeight: null,
               items: [
                 for (final c in complaintCategories)
-                  DropdownMenuItem(value: c, child: Text(c)),
+                  DropdownMenuItem(
+                    value: c,
+                    child: Text(complaintCategoryLabel(l10n, c)),
+                  ),
               ],
               onChanged: (value) =>
                   setState(() => _category = value ?? _category),
             ),
             const SizedBox(height: PavioSpacing.s16),
-            Text('Description', style: PavioText.label),
+            Text(l10n.complaintsDescription, style: PavioText.label),
             const SizedBox(height: PavioSpacing.s8),
             TextField(
               controller: _descriptionController,
               maxLines: 3,
               style: PavioText.body,
               decoration: InputDecoration(
-                hintText: 'Describe the issue',
-                errorText: _error,
+                hintText: l10n.complaintsDescribeIssue,
+                errorText: _error?.call(l10n),
               ),
             ),
             const SizedBox(height: PavioSpacing.s24),
             PavioPrimaryButton(
-              label: 'Submit',
+              label: l10n.complaintsSubmit,
               loading: _submitting,
-              loadingLabel: 'Submitting…',
+              loadingLabel: l10n.complaintsSubmitting,
               onPressed: _submit,
             ),
             const SizedBox(height: PavioSpacing.s8),

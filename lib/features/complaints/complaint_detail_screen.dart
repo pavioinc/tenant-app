@@ -1,12 +1,14 @@
 import 'package:material_ui/material_ui.dart';
 import '../../core/api_client.dart';
 import '../../core/date_utils.dart';
+import '../../l10n/l10n.dart';
 import '../../theme/pavio_colors.dart';
 import '../../theme/pavio_spacing.dart';
 import '../../theme/pavio_text_styles.dart';
 import '../../widgets/pavio_skeleton.dart';
 import '../auth/auth_repository.dart';
 import 'complaints_repository.dart';
+import '../../widgets/pavio_fit.dart';
 
 /// Answers the design review's IA-9 finding — Maintenance cards weren't tappable, so a
 /// renter could see a status badge change color but never what a manager actually said
@@ -41,7 +43,9 @@ class _ComplaintDetailScreenState extends State<ComplaintDetailScreen> {
   List<ComplaintNote> _notes = [];
   bool _loading = true;
   bool _sending = false;
-  String? _error;
+
+  /// Put into words when drawn, so that it follows the language.
+  String Function(AppLocalizations)? _error;
 
   @override
   void initState() {
@@ -71,9 +75,9 @@ class _ComplaintDetailScreenState extends State<ComplaintDetailScreen> {
       if (!mounted) return;
       setState(() => _notes = notes);
     } on ApiException catch (e) {
-      setState(() => _error = e.message);
+      setState(() => _error = (_) => e.message);
     } catch (_) {
-      setState(() => _error = 'Could not load updates — try again');
+      setState(() => _error = (l10n) => l10n.complaintsUpdatesLoadFailed);
     } finally {
       if (mounted) setState(() => _loading = false);
     }
@@ -100,7 +104,7 @@ class _ComplaintDetailScreenState extends State<ComplaintDetailScreen> {
     } catch (_) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Could not send — try again')),
+        SnackBar(content: Text(context.l10n.complaintsSendFailed)),
       );
     } finally {
       if (mounted) setState(() => _sending = false);
@@ -109,9 +113,12 @@ class _ComplaintDetailScreenState extends State<ComplaintDetailScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final (badgeBg, badgeFg) = complaintStatusColors(widget.complaint.status);
     return Scaffold(
-      appBar: AppBar(title: Text(widget.complaint.category)),
+      appBar: AppBar(
+        title: PavioAppBarTitle(complaintCategoryLabel(l10n, widget.complaint.category)),
+      ),
       body: SafeArea(
         child: Column(
           children: [
@@ -134,21 +141,20 @@ class _ComplaintDetailScreenState extends State<ComplaintDetailScreen> {
                         ),
                         decoration: BoxDecoration(
                           color: badgeBg,
-                          borderRadius: BorderRadius.circular(
-                            PavioRadius.pill,
-                          ),
+                          borderRadius: BorderRadius.circular(PavioRadius.pill),
                         ),
                         child: Text(
-                          complaintStatusLabels[widget.complaint.status] ??
-                              widget.complaint.status,
+                          complaintStatusLabel(l10n, widget.complaint.status),
                           style: PavioText.badge.copyWith(color: badgeFg),
                         ),
                       ),
                       const SizedBox(width: PavioSpacing.s8),
-                      Text(
-                        formatDisplayDate(widget.complaint.createdAt),
-                        style: PavioText.bodySmall.copyWith(
-                          color: PavioColors.ink500,
+                      Flexible(
+                        child: Text(
+                          formatDisplayDate(widget.complaint.createdAt),
+                          style: PavioText.bodySmall.copyWith(
+                            color: PavioColors.ink500,
+                          ),
                         ),
                       ),
                     ],
@@ -171,7 +177,7 @@ class _ComplaintDetailScreenState extends State<ComplaintDetailScreen> {
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               Text(
-                                _error!,
+                                _error!(l10n),
                                 style: PavioText.body.copyWith(
                                   color: PavioColors.ink500,
                                 ),
@@ -180,7 +186,7 @@ class _ComplaintDetailScreenState extends State<ComplaintDetailScreen> {
                               const SizedBox(height: PavioSpacing.s16),
                               TextButton(
                                 onPressed: _load,
-                                child: const Text('Try again'),
+                                child: Text(l10n.homeTryAgain),
                               ),
                             ],
                           ),
@@ -191,7 +197,7 @@ class _ComplaintDetailScreenState extends State<ComplaintDetailScreen> {
                         child: Padding(
                           padding: const EdgeInsets.all(PavioSpacing.s24),
                           child: Text(
-                            'No updates yet — your property manager will reply here.',
+                            l10n.complaintsNoUpdates,
                             style: PavioText.body.copyWith(
                               color: PavioColors.ink500,
                             ),
@@ -227,8 +233,8 @@ class _ComplaintDetailScreenState extends State<ComplaintDetailScreen> {
                       minLines: 1,
                       maxLines: 4,
                       textCapitalization: TextCapitalization.sentences,
-                      decoration: const InputDecoration(
-                        hintText: 'Add an update…',
+                      decoration: InputDecoration(
+                        hintText: l10n.complaintsAddUpdate,
                       ),
                       onSubmitted: (_) => _send(),
                     ),
@@ -320,7 +326,7 @@ class _NoteBubble extends StatelessWidget {
               Padding(
                 padding: const EdgeInsets.only(bottom: PavioSpacing.s4),
                 child: Text(
-                  note.authorName ?? 'Property manager',
+                  note.authorName ?? context.l10n.complaintsPropertyManager,
                   style: PavioText.badge.copyWith(
                     color: PavioColors.primary700,
                   ),

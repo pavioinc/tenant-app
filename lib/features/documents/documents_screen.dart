@@ -6,6 +6,7 @@ import '../../core/date_utils.dart';
 import '../../core/file_picker_service.dart';
 import '../../core/share_service.dart';
 import '../../core/url_opener.dart';
+import '../../l10n/l10n.dart';
 import '../../theme/pavio_colors.dart';
 import '../../theme/pavio_spacing.dart';
 import '../../theme/pavio_text_styles.dart';
@@ -13,6 +14,7 @@ import '../../widgets/pavio_skeleton.dart';
 import '../../widgets/pavio_stale_banner.dart';
 import '../auth/auth_repository.dart';
 import 'documents_repository.dart';
+import '../../widgets/pavio_fit.dart';
 
 const _fileTypeLabels = {
   'application/pdf': 'PDF',
@@ -102,7 +104,7 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
   bool _uploading = false;
   bool _stale = false;
   DateTime? _lastSyncedAt;
-  String? _error;
+  String Function(AppLocalizations l10n)? _error;
 
   @override
   void initState() {
@@ -135,9 +137,9 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
         _lastSyncedAt = result.lastSyncedAt;
       });
     } on ApiException catch (e) {
-      setState(() => _error = e.message);
+      setState(() => _error = (_) => e.message);
     } catch (_) {
-      setState(() => _error = 'Could not load your documents — try again');
+      setState(() => _error = (l10n) => l10n.documentsLoadFailed);
     } finally {
       if (mounted) setState(() => _loading = false);
     }
@@ -164,7 +166,7 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
     } catch (_) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Could not upload — try again')),
+        SnackBar(content: Text(context.l10n.documentsUploadFailed)),
       );
     } finally {
       if (mounted) setState(() => _uploading = false);
@@ -179,7 +181,7 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
     } catch (_) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Could not open — try again')),
+        SnackBar(content: Text(context.l10n.documentsOpenFailed)),
       );
     }
   }
@@ -192,7 +194,7 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
     } catch (_) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Could not share — try again')),
+        SnackBar(content: Text(context.l10n.documentsShareFailed)),
       );
     }
   }
@@ -202,18 +204,17 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Remove document?'),
-        content: Text(
-          '"${document.label}" will be permanently removed. This can\'t be undone.',
-        ),
+        scrollable: true,
+        title: Text(context.l10n.documentsRemoveTitle),
+        content: Text(context.l10n.documentsRemoveBody(document.label)),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('Cancel'),
+            child: Text(context.l10n.commonCancel),
           ),
           TextButton(
             onPressed: () => Navigator.of(context).pop(true),
-            child: const Text('Remove'),
+            child: Text(context.l10n.documentsRemove),
           ),
         ],
       ),
@@ -235,7 +236,7 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
     } catch (_) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Could not remove — try again')),
+        SnackBar(content: Text(context.l10n.profileRemoveFailed)),
       );
     }
   }
@@ -253,13 +254,14 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return Scaffold(
-      appBar: AppBar(title: const Text('Documents')),
+      appBar: AppBar(title: PavioAppBarTitle(l10n.documentsTitle)),
       body: SafeArea(
         child: _loading
             ? const PavioSkeletonList()
             : _error != null
-            ? _ErrorState(message: _error!, onRetry: _load)
+            ? _ErrorState(message: _error!(l10n), onRetry: _load)
             : Column(
                 children: [
                   if (_stale)
@@ -286,7 +288,7 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
                                     PavioSpacing.s24,
                                   ),
                                   child: Text(
-                                    'No documents yet — tap "Upload a document" to add an ID proof or other document.',
+                                    l10n.documentsEmpty,
                                     style: PavioText.body.copyWith(
                                       color: PavioColors.ink500,
                                     ),
@@ -335,7 +337,7 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
                                 ),
                                 const SizedBox(height: PavioSpacing.s16),
                                 Text(
-                                  'Documents you upload are visible to your property manager.',
+                                  l10n.documentsVisibility,
                                   style: PavioText.bodySmall.copyWith(
                                     color: PavioColors.ink500,
                                   ),
@@ -363,6 +365,7 @@ class _DocumentRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final visual = _fileVisual(document);
     final sizeLabel = document.fileSizeBytes != null
         ? _fileSizeLabel(document.fileSizeBytes!)
@@ -405,8 +408,8 @@ class _DocumentRow extends StatelessWidget {
                   const SizedBox(height: 3),
                   Text(
                     document.reviewNote != null
-                        ? 'Rejected — ${document.reviewNote}'
-                        : 'Rejected',
+                        ? l10n.documentsRejectedWithNote(document.reviewNote!)
+                        : l10n.documentsRejected,
                     style: PavioText.caption.copyWith(
                       color: PavioColors.negativeFg,
                     ),
@@ -423,13 +426,17 @@ class _DocumentRow extends StatelessWidget {
             ),
             onSelected: onMenuSelected,
             itemBuilder: (context) => [
-              _menuItem('download', Icons.download_outlined, 'Download'),
-              _menuItem('share', Icons.ios_share, 'Share'),
+              _menuItem(
+                'download',
+                Icons.download_outlined,
+                l10n.documentsDownload,
+              ),
+              _menuItem('share', Icons.ios_share, l10n.documentsShare),
               const PopupMenuDivider(height: 1),
               _menuItem(
                 'delete',
                 Icons.delete_outline,
-                'Delete…',
+                l10n.documentsDelete,
                 color: PavioColors.negativeTintBorder,
               ),
             ],
@@ -481,8 +488,8 @@ class _UploadBar extends StatelessWidget {
         color: PavioColors.white,
         border: Border(top: BorderSide(color: PavioColors.line)),
       ),
-      child: SizedBox(
-        height: 52,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 52),
         child: ElevatedButton.icon(
           onPressed: onPressed,
           icon: uploading
@@ -495,7 +502,11 @@ class _UploadBar extends StatelessWidget {
                   ),
                 )
               : const Icon(Icons.upload_outlined, size: 20),
-          label: Text(uploading ? 'Uploading…' : 'Upload a document'),
+          label: Text(
+            uploading
+                ? context.l10n.documentsUploading
+                : context.l10n.documentsUpload,
+          ),
         ),
       ),
     );
@@ -522,7 +533,10 @@ class _ErrorState extends StatelessWidget {
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: PavioSpacing.s16),
-            TextButton(onPressed: onRetry, child: const Text('Try again')),
+            TextButton(
+              onPressed: onRetry,
+              child: Text(context.l10n.profileTryAgain),
+            ),
           ],
         ),
       ),

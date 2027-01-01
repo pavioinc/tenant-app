@@ -1,11 +1,14 @@
 import 'package:material_ui/material_ui.dart';
 import '../../core/api_client.dart';
+import '../../l10n/l10n.dart';
 import '../../theme/pavio_colors.dart';
 import '../../theme/pavio_spacing.dart';
 import '../../theme/pavio_text_styles.dart';
 import '../../widgets/pavio_button.dart';
+import '../../widgets/pavio_language_picker.dart';
 import 'auth_repository.dart';
 import 'reset_password_screen.dart';
+import '../../widgets/pavio_fit.dart';
 
 /// First half of the forgot-password flow, reached from LoginScreen — see
 /// ResetPasswordScreen for the code-entry half. auth-service's POST /password/forgot
@@ -25,7 +28,7 @@ class ForgotPasswordScreen extends StatefulWidget {
 class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
   late final AuthRepository _auth = widget.authRepository ?? AuthRepository();
   final _emailController = TextEditingController();
-  String? _error;
+  String Function(AppLocalizations l10n)? _error;
   bool _submitting = false;
 
   @override
@@ -39,7 +42,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
   Future<void> _submit() async {
     final email = _emailController.text.trim();
     if (!_isValidEmail(email)) {
-      setState(() => _error = 'Enter a valid email address');
+      setState(() => _error = (l10n) => l10n.authInvalidEmail);
       return;
     }
     setState(() {
@@ -51,12 +54,12 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
       if (!mounted) return;
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(const SnackBar(content: Text("If that email has an account, we've sent a reset code.")));
+      ).showSnackBar(SnackBar(content: Text(context.l10n.authResetCodeSent)));
       Navigator.of(context).push(MaterialPageRoute(builder: (_) => ResetPasswordScreen(authRepository: _auth)));
     } on ApiException catch (e) {
-      setState(() => _error = e.message);
+      setState(() => _error = (_) => e.message);
     } catch (_) {
-      setState(() => _error = 'Network error — check your connection and try again');
+      setState(() => _error = (l10n) => l10n.authNetworkError);
     } finally {
       if (mounted) setState(() => _submitting = false);
     }
@@ -64,31 +67,37 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return Scaffold(
-      appBar: AppBar(title: const Text('Forgot password')),
+      appBar: AppBar(title: PavioAppBarTitle(l10n.authForgotPasswordTitle)),
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.all(PavioSpacing.s24),
+          padding: const EdgeInsets.fromLTRB(PavioSpacing.s24, PavioSpacing.s8, PavioSpacing.s24, PavioSpacing.s24),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              const Align(
+                alignment: Alignment.centerRight,
+                child: PavioLanguageButton(),
+              ),
+              const SizedBox(height: PavioSpacing.s8),
               Text(
-                "Enter the email you signed up with. If it has an account, we'll send a reset code.",
+                l10n.authForgotIntro,
                 style: PavioText.body.copyWith(color: PavioColors.ink500),
               ),
               const SizedBox(height: PavioSpacing.s24),
-              Text('Email', style: PavioText.label),
+              Text(l10n.authEmail, style: PavioText.label),
               const SizedBox(height: PavioSpacing.s8),
               TextField(
                 controller: _emailController,
                 keyboardType: TextInputType.emailAddress,
                 autofillHints: const [AutofillHints.email],
                 style: PavioText.body,
-                decoration: InputDecoration(hintText: 'you@example.com', errorText: _error),
+                decoration: InputDecoration(hintText: 'you@example.com', errorText: _error?.call(l10n)), // l10n-ok
                 onSubmitted: (_) => _submit(),
               ),
               const SizedBox(height: PavioSpacing.s24),
-              PavioPrimaryButton(label: 'Send reset code', loading: _submitting, loadingLabel: 'Sending…', onPressed: _submit),
+              PavioPrimaryButton(label: l10n.authSendResetCode, loading: _submitting, loadingLabel: l10n.authSending, onPressed: _submit),
             ],
           ),
         ),

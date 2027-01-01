@@ -3,6 +3,7 @@ import '../../core/api_client.dart';
 import '../../core/cache_store.dart';
 import '../../core/cached_fetch.dart';
 import '../../core/url_opener.dart';
+import '../../l10n/l10n.dart';
 import '../../theme/pavio_colors.dart';
 import '../../theme/pavio_spacing.dart';
 import '../../theme/pavio_text_styles.dart';
@@ -10,6 +11,7 @@ import '../../widgets/pavio_skeleton.dart';
 import '../../widgets/pavio_stale_banner.dart';
 import '../auth/auth_repository.dart';
 import 'contacts_repository.dart';
+import '../../widgets/pavio_fit.dart';
 
 const _avatarColors = [
   PavioColors.primary700,
@@ -66,7 +68,7 @@ class _ContactsScreenState extends State<ContactsScreen> {
   bool _loading = true;
   bool _stale = false;
   DateTime? _lastSyncedAt;
-  String? _error;
+  String Function(AppLocalizations l10n)? _error;
 
   @override
   void initState() {
@@ -90,9 +92,9 @@ class _ContactsScreenState extends State<ContactsScreen> {
   }
 
   void _call(String phone) =>
-      _launch('tel:$phone', 'No phone app found — call $phone directly');
+      _launch('tel:$phone', context.l10n.contactsNoPhoneApp(phone));
   void _email(String email) =>
-      _launch('mailto:$email', 'No email app found — write to $email directly');
+      _launch('mailto:$email', context.l10n.contactsNoEmailApp(email));
 
   Future<void> _load() async {
     setState(() {
@@ -118,11 +120,9 @@ class _ContactsScreenState extends State<ContactsScreen> {
         _lastSyncedAt = result.lastSyncedAt;
       });
     } on ApiException catch (e) {
-      setState(() => _error = e.message);
+      setState(() => _error = (_) => e.message);
     } catch (_) {
-      setState(
-        () => _error = "Could not load your property's contacts — try again",
-      );
+      setState(() => _error = (l10n) => l10n.contactsLoadFailed);
     } finally {
       if (mounted) setState(() => _loading = false);
     }
@@ -130,13 +130,14 @@ class _ContactsScreenState extends State<ContactsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return Scaffold(
-      appBar: AppBar(title: const Text('Contacts')),
+      appBar: AppBar(title: PavioAppBarTitle(l10n.contactsTitle)),
       body: SafeArea(
         child: _loading
             ? const PavioSkeletonList()
             : _error != null
-            ? _ErrorState(message: _error!, onRetry: _load)
+            ? _ErrorState(message: _error!(l10n), onRetry: _load)
             : Column(
                 children: [
                   if (_stale)
@@ -163,7 +164,7 @@ class _ContactsScreenState extends State<ContactsScreen> {
                                     PavioSpacing.s24,
                                   ),
                                   child: Text(
-                                    'No contacts on file yet',
+                                    l10n.contactsEmpty,
                                     style: PavioText.body.copyWith(
                                       color: PavioColors.ink500,
                                     ),
@@ -254,7 +255,7 @@ class _ContactCard extends StatelessWidget {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      contactRoleLabel(contact.role),
+                      contactRoleLabel(contact.role, context.l10n),
                       style: PavioText.bodySmall.copyWith(
                         color: PavioColors.ink500,
                       ),
@@ -284,7 +285,7 @@ class _ContactCard extends StatelessWidget {
                 Expanded(
                   child: _OutlinedLabelAction(
                     icon: Icons.call_outlined,
-                    label: 'Call',
+                    label: context.l10n.contactsCall,
                     onTap: () => onCall(contact.phone!),
                   ),
                 ),
@@ -292,7 +293,7 @@ class _ContactCard extends StatelessWidget {
                 Expanded(
                   child: _OutlinedLabelAction(
                     icon: Icons.email_outlined,
-                    label: 'Email',
+                    label: context.l10n.authEmail,
                     onTap: () => onEmail(contact.email!),
                   ),
                 ),
@@ -332,12 +333,17 @@ class _OutlinedLabelAction extends StatelessWidget {
           children: [
             Icon(icon, size: 18, color: PavioColors.primary700),
             const SizedBox(width: PavioSpacing.s4 + 3),
-            Text(
-              label,
-              style: PavioText.body.copyWith(
-                color: PavioColors.primary700,
-                fontWeight: FontWeight.w600,
-                fontSize: 14,
+            Flexible(
+              child: PavioShrink(
+                child: Text(
+                  label,
+                  style: PavioText.body.copyWith(
+                    color: PavioColors.primary700,
+                    fontWeight: FontWeight.w600,
+                    fontSize: 14,
+                  ),
+                  maxLines: 1,
+                ),
               ),
             ),
           ],
@@ -392,7 +398,10 @@ class _ErrorState extends StatelessWidget {
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: PavioSpacing.s16),
-            TextButton(onPressed: onRetry, child: const Text('Try again')),
+            TextButton(
+              onPressed: onRetry,
+              child: Text(context.l10n.profileTryAgain),
+            ),
           ],
         ),
       ),

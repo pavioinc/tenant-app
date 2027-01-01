@@ -1,6 +1,7 @@
 import '../amenities/amenities_repository.dart';
 import '../food/food_repository.dart';
 import '../food/food_times.dart';
+import '../../l10n/l10n.dart';
 
 enum AgendaKind { meal, booking, laundry }
 
@@ -31,29 +32,34 @@ class AgendaItem {
 /// bookings are left out.
 List<AgendaItem> buildAgenda({
   required DateTime now,
+  required AppLocalizations l10n,
   FoodOverview? food,
   List<Booking> bookings = const [],
   List<ServiceOrder> orders = const [],
   int limit = 4,
 }) {
   final items = <AgendaItem>[
-    if (food != null && food.available) ..._meals(food, now),
+    if (food != null && food.available) ..._meals(food, now, l10n),
     for (final booking in bookings)
       if (booking.isCurrent && booking.endsAt.isAfter(now))
-        _booking(booking, now),
+        _booking(booking, now, l10n),
     for (final order in orders)
       if ((order.status == 'received' || order.status == 'in_progress') &&
           (order.expectedReadyAt?.isAfter(now) ?? false))
         AgendaItem(
           kind: AgendaKind.laundry,
           at: order.expectedReadyAt!,
-          title: '${order.amenityName} ready',
+          title: l10n.homeLaundryReady(order.amenityName),
         ),
   ]..sort((a, b) => a.at.compareTo(b.at));
   return items.take(limit).toList();
 }
 
-Iterable<AgendaItem> _meals(FoodOverview food, DateTime now) sync* {
+Iterable<AgendaItem> _meals(
+  FoodOverview food,
+  DateTime now,
+  AppLocalizations l10n,
+) sync* {
   for (final day in food.days) {
     for (final meal in day.meals) {
       final from = _indiaInstant(day.date, meal.servesFrom);
@@ -69,7 +75,7 @@ Iterable<AgendaItem> _meals(FoodOverview food, DateTime now) sync* {
         at: from,
         title: meal.name,
         detail: serving
-            ? [?what, 'Serving until ${mealTime(meal.servesTo)}'].join('\n')
+            ? [?what, l10n.homeServingUntil(mealTime(meal.servesTo))].join('\n')
             : what,
         veg: onPlan ? meal.veg : null,
         now: serving,
@@ -78,12 +84,12 @@ Iterable<AgendaItem> _meals(FoodOverview food, DateTime now) sync* {
   }
 }
 
-AgendaItem _booking(Booking booking, DateTime now) {
+AgendaItem _booking(Booking booking, DateTime now, AppLocalizations l10n) {
   final started = !booking.startsAt.isAfter(now);
   final detail = booking.status == 'in_use'
-      ? 'In use until ${clockTime(booking.endsAt)}'
+      ? l10n.homeInUseUntil(clockTime(booking.endsAt))
       : booking.canStart
-      ? '${booking.unitLabel}, ready to start'
+      ? l10n.homeReadyToStart(booking.unitLabel)
       : booking.unitLabel;
   return AgendaItem(
     kind: AgendaKind.booking,

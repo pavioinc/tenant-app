@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import '../../core/date_utils.dart';
+import '../../l10n/l10n.dart';
 import '../../theme/pavio_colors.dart';
 import '../../theme/pavio_spacing.dart';
 import '../../theme/pavio_text_styles.dart';
@@ -52,7 +53,7 @@ class HomeHeader extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Namaskaram 🙏',
+                      context.l10n.homeGreeting,
                       style: PavioText.body.copyWith(
                         color: PavioColors.primary100,
                       ),
@@ -69,7 +70,7 @@ class HomeHeader extends StatelessWidget {
                     key: const Key('user-menu-button'),
                     icon: const Icon(Icons.person_outline),
                     color: PavioColors.white,
-                    tooltip: 'Account',
+                    tooltip: context.l10n.homeAccount,
                     onPressed: onAccount,
                   ),
               ],
@@ -85,9 +86,11 @@ class HomeHeader extends StatelessWidget {
   }
 }
 
-/// "Room 204" whether the hostel calls the room "204" or "Room 204".
-String _named(String kind, String value) =>
-    value.toLowerCase().startsWith(kind.toLowerCase()) ? value : '$kind $value';
+/// "Room 204" whether the hostel calls the room "204" or "Room 204". [kind] is the English
+/// word the hostel may have typed; [named] puts the word, in the app's language, before the
+/// name.
+String _named(String kind, String value, String Function(String) named) =>
+    value.toLowerCase().startsWith(kind.toLowerCase()) ? value : named(value);
 
 /// The room and bed, drawn like the plate on the door.
 class _DoorPlate extends StatelessWidget {
@@ -97,8 +100,8 @@ class _DoorPlate extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final room = _named('Room', bed.roomName);
-    final place = _named('Bed', bed.label);
+    final room = _named('Room', bed.roomName, context.l10n.homeRoom);
+    final place = _named('Bed', bed.label, context.l10n.homeBed);
     return Semantics(
       label: '$room, $place',
       excludeSemantics: true,
@@ -157,23 +160,24 @@ class RentStatement extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final invoices = this.invoices;
     if (invoices == null) {
-      if (!failed) return Text('Checking your rent…', style: _quiet);
+      if (!failed) return Text(l10n.homeCheckingRent, style: _quiet);
       return Wrap(
         crossAxisAlignment: WrapCrossAlignment.center,
         spacing: PavioSpacing.s8,
         children: [
-          Text('Could not load your rent.', style: _quiet),
+          Text(l10n.homeRentLoadFailed, style: _quiet),
           TextButton(
             onPressed: onRetry,
             style: TextButton.styleFrom(foregroundColor: PavioColors.white),
-            child: const Text('Try again'),
+            child: Text(l10n.homeTryAgain),
           ),
         ],
       );
     }
-    final statement = _statement(invoices);
+    final statement = _statement(invoices, l10n);
     final savedAt = this.savedAt;
     if (savedAt == null) return statement;
     return Column(
@@ -186,7 +190,7 @@ class RentStatement extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Last checked ${formatSyncedAt(savedAt)}. Could not update.',
+                l10n.homeLastChecked(formatSyncedAt(savedAt)),
                 style: _quiet,
               ),
               // Lined up with the text above; the tap area stays full size.
@@ -197,17 +201,17 @@ class RentStatement extends StatelessWidget {
                   padding: EdgeInsets.zero,
                   alignment: Alignment.centerLeft,
                 ),
-                child: const Text('Try again'),
+                child: Text(l10n.homeTryAgain),
               ),
             ],
           )
         else
-          Text('Updating…', style: _quiet),
+          Text(l10n.homeUpdating, style: _quiet),
       ],
     );
   }
 
-  Widget _statement(PendingInvoices invoices) {
+  Widget _statement(PendingInvoices invoices, AppLocalizations l10n) {
     if (invoices.totalDue <= 0) {
       return Row(
         children: [
@@ -215,7 +219,7 @@ class RentStatement extends StatelessWidget {
           const SizedBox(width: PavioSpacing.s8),
           Expanded(
             child: Text(
-              'All paid up',
+              l10n.homeAllPaidUp,
               style: PavioText.h3.copyWith(color: PavioColors.white),
             ),
           ),
@@ -229,12 +233,12 @@ class RentStatement extends StatelessWidget {
     final today = indiaDay(now);
     final overdue = earliest != null && earliest.compareTo(today) < 0;
     final when = earliest == null
-        ? 'Due now'
+        ? l10n.homeDueNow
         : overdue
-        ? 'Overdue since ${formatDueDate(earliest)}'
+        ? l10n.homeOverdueSince(formatDueDate(earliest))
         : earliest == today
-        ? 'Due today'
-        : 'Due ${formatDueDate(earliest)}';
+        ? l10n.homeDueToday
+        : l10n.homeDueBy(formatDueDate(earliest));
     final bills = invoices.invoices.length;
 
     return Column(
@@ -251,7 +255,7 @@ class RentStatement extends StatelessWidget {
           alignment: Alignment.centerLeft,
           child: Text(amount, style: PavioText.amount),
         ),
-        if (bills > 1) Text('Across $bills bills', style: _quiet),
+        if (bills > 1) Text(l10n.homeAcrossBills(bills), style: _quiet),
         const SizedBox(height: PavioSpacing.s16),
         ElevatedButton(
           onPressed: onPay,
@@ -259,7 +263,7 @@ class RentStatement extends StatelessWidget {
             backgroundColor: PavioColors.gold500,
             foregroundColor: PavioColors.goldTextOn,
           ),
-          child: Text('Pay $amount'),
+          child: Text(l10n.homePayAmount(amount)),
         ),
       ],
     );

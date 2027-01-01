@@ -1,8 +1,19 @@
 import '../../core/api_client.dart';
+import '../../l10n/l10n.dart';
 
 const supportedLanguages = ['en', 'ml', 'ta', 'hi', 'te'];
 
-const languageLabels = {'en': 'English', 'ml': 'Malayalam', 'ta': 'Tamil', 'hi': 'Hindi', 'te': 'Telugu'};
+
+/// What a [supportedLanguages] code is called, in the app's language. A code this app does not
+/// know is shown as it came.
+String languageName(String code, AppLocalizations l10n) => switch (code) {
+  'en' => l10n.profileLanguageEnglish,
+  'ml' => l10n.profileLanguageMalayalam,
+  'ta' => l10n.profileLanguageTamil,
+  'hi' => l10n.profileLanguageHindi,
+  'te' => l10n.profileLanguageTelugu,
+  _ => code,
+};
 
 /// Mirrors tenant-service's `TenantSelf` response shape (src/routes/tenantSelf.ts's
 /// `serializeSelf`) — minus emergency_contact_name/phone/relationship, which the backend

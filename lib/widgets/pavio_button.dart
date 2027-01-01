@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import '../l10n/l10n.dart';
 import '../theme/pavio_colors.dart';
 
 /// Primary button with a loading state — "button keeps its width; label swaps or is
@@ -27,10 +28,10 @@ class PavioPrimaryButton extends StatelessWidget {
                   child: CircularProgressIndicator(strokeWidth: 2.2, valueColor: AlwaysStoppedAnimation(PavioColors.white)),
                 ),
                 const SizedBox(width: 10),
-                Text(loadingLabel ?? 'Loading…'),
+                Flexible(child: Text(loadingLabel ?? context.l10n.profileButtonLoading)),
               ],
             )
-          : Text(label),
+          : Text(label, textAlign: TextAlign.center),
     );
   }
 }

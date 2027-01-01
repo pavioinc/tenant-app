@@ -1,0 +1,1669 @@
+{
+  "@@locale": "en",
+  "amenitiesActionFailed": "That did not work. Try again",
+  "amenitiesAfternoon": "Afternoon",
+  "amenitiesAlreadyOnBill": "This is already on your bill.",
+  "amenitiesAskForADropOff": "Ask for a drop-off",
+  "amenitiesAskForDropOff": "Ask for drop-off",
+  "amenitiesAsked": "Asked. Take your things to the desk.",
+  "amenitiesBook": "Book",
+  "amenitiesBookFailed": "Could not book. Try again",
+  "amenitiesBookFor": "Book for {price}",
+  "@amenitiesBookFor": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "amenitiesBookTimeHeading": "Book a time",
+  "amenitiesBooked": "Booked",
+  "amenitiesBooking": "Booking…",
+  "amenitiesBookingCancelled": "Booking cancelled",
+  "amenitiesCameraFailed": "The camera could not start. Ask the hostel to mark your slot as used.",
+  "amenitiesCameraPermission": "Pavio needs the camera to read the code. Allow it in your phone settings.",
+  "amenitiesCancelBooking": "Cancel booking",
+  "amenitiesCancelBookingTitle": "Cancel this booking?",
+  "amenitiesCancelRequest": "Cancel request",
+  "amenitiesCancelRequestTitle": "Cancel this request?",
+  "amenitiesCancelled": "Cancelled",
+  "amenitiesCodeFailed": "Could not get a code. Check your connection",
+  "amenitiesCodeHint": "Show this at the desk.",
+  "amenitiesCodeSemantics": "Code {digits}",
+  "@amenitiesCodeSemantics": {
+    "placeholders": {
+      "digits": {
+        "type": "String"
+      }
+    }
+  },
+  "amenitiesCollected": "Collected",
+  "amenitiesCollectedOn": "Collected {date}",
+  "@amenitiesCollectedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "amenitiesCredited": "{amount} credited.",
+  "@amenitiesCredited": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "amenitiesDayToday": "today",
+  "amenitiesDayTomorrow": "tomorrow",
+  "amenitiesDayUntil": "{day}, until {time}",
+  "@amenitiesDayUntil": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "amenitiesDropOffAbout": "Drop off {day}, about {count} things",
+  "@amenitiesDropOffAbout": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "amenitiesDropOffOn": "Drop off on",
+  "amenitiesDurationDays": "{days} days",
+  "@amenitiesDurationDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "amenitiesDurationHours": "{hours} h",
+  "@amenitiesDurationHours": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "amenitiesDurationHoursMinutes": "{hours} h {minutes} min",
+  "@amenitiesDurationHoursMinutes": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "amenitiesDurationMinutes": "{minutes} min",
+  "@amenitiesDurationMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "amenitiesEvening": "Evening",
+  "amenitiesFewer": "Fewer",
+  "amenitiesFree": "Free",
+  "amenitiesFreeLeftThisMonth": "{count} free left this month",
+  "@amenitiesFreeLeftThisMonth": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "amenitiesHowManyThings": "About how many things",
+  "amenitiesInUseUntil": "In use until {time}",
+  "@amenitiesInUseUntil": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "amenitiesKeepIt": "Keep it",
+  "amenitiesLast30Days": "Last 30 days",
+  "amenitiesLateCancelBody": "It is late to cancel: a {fee} fee goes on your next invoice.",
+  "@amenitiesLateCancelBody": {
+    "placeholders": {
+      "fee": {
+        "type": "String"
+      }
+    }
+  },
+  "amenitiesLaundryHeading": "Laundry and ironing",
+  "amenitiesLimitSemantics": "Limit for extras used",
+  "amenitiesLimitUsed": "{owed} of your {limit} limit for extras is in use",
+  "@amenitiesLimitUsed": {
+    "placeholders": {
+      "owed": {
+        "type": "String"
+      },
+      "limit": {
+        "type": "String"
+      }
+    }
+  },
+  "amenitiesLineBag": "{quantity} bag {name}",
+  "@amenitiesLineBag": {
+    "placeholders": {
+      "quantity": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "amenitiesLineBags": "{quantity} bags {name}",
+  "@amenitiesLineBags": {
+    "placeholders": {
+      "quantity": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "amenitiesLineKg": "{quantity} kg {name}",
+  "@amenitiesLineKg": {
+    "placeholders": {
+      "quantity": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "amenitiesLoadFailed": "Could not load. Pull down to try again",
+  "amenitiesMinutesLeftToScan": "{minutes} min left to scan",
+  "@amenitiesMinutesLeftToScan": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "amenitiesMore": "More",
+  "amenitiesMorning": "Morning",
+  "amenitiesMyCode": "My code",
+  "amenitiesNewCodeEveryTwoMinutes": "A new code appears by itself every two minutes.",
+  "amenitiesNextFreeToday": "Next free today at {time}",
+  "@amenitiesNextFreeToday": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "amenitiesNoCharge": "There is no charge.",
+  "amenitiesNoDayOpen": "No day is open right now.",
+  "amenitiesNoTimesLeft": "No times left on this day",
+  "amenitiesNotNow": "Not now",
+  "amenitiesNotOpenYet": "Not open for booking yet",
+  "amenitiesNoteLabel": "Anything to know (optional)",
+  "amenitiesNothingLeftToday": "Nothing left today. See the coming days.",
+  "amenitiesNothingToBook": "There is nothing to book yet.",
+  "amenitiesPayWhatCounted": "You pay for what the desk counts, on your next invoice.",
+  "amenitiesPriceEach": "{price} each",
+  "@amenitiesPriceEach": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "amenitiesPriceFrom": "from {price}",
+  "@amenitiesPriceFrom": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "amenitiesPriceOnStart": "{price} goes on your next invoice when you start.",
+  "@amenitiesPriceOnStart": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "amenitiesPricePerBag": "{price} a bag",
+  "@amenitiesPricePerBag": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "amenitiesPricePerKg": "{price} a kg",
+  "@amenitiesPricePerKg": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "amenitiesReadyAboutAfterDropOff": "Ready about {hours} hours after drop-off",
+  "@amenitiesReadyAboutAfterDropOff": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "amenitiesReadyAboutAfterYouDropOff": "Ready about {hours} hours after you drop off.",
+  "@amenitiesReadyAboutAfterYouDropOff": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "amenitiesReadyBy": "Ready by {day}, {time}",
+  "@amenitiesReadyBy": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "amenitiesReadyToCollect": "Ready to collect. Show your code at the desk.",
+  "amenitiesReply": "Reply: {note}",
+  "@amenitiesReply": {
+    "placeholders": {
+      "note": {
+        "type": "String"
+      }
+    }
+  },
+  "amenitiesReportExample": "For example, one shirt is missing",
+  "amenitiesReportProblem": "Report a problem",
+  "amenitiesReportSent": "Sent to the desk",
+  "amenitiesRequestCancelled": "Request cancelled",
+  "amenitiesRuleCancel": "Free to cancel until {minutes} minutes before. After that the fee is {fee}.",
+  "@amenitiesRuleCancel": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      },
+      "fee": {
+        "type": "String"
+      }
+    }
+  },
+  "amenitiesRuleNoCharge": "No charge for this time.",
+  "amenitiesRulePrice": "{price} goes on your next invoice once you start.",
+  "@amenitiesRulePrice": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "amenitiesRuleScan": "Scan the code on the machine within {minutes} minutes of the start, or the time is released.",
+  "@amenitiesRuleScan": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "amenitiesRuleScanFee": "Scan the code on the machine within {minutes} minutes of the start, or the time is released and a {fee} fee applies.",
+  "@amenitiesRuleScanFee": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      },
+      "fee": {
+        "type": "String"
+      }
+    }
+  },
+  "amenitiesScanAMachine": "Scan a machine",
+  "amenitiesScanTimePassed": "The time to scan has passed",
+  "amenitiesScanTitle": "Scan the machine",
+  "amenitiesScanToStart": "Scan to start",
+  "amenitiesSend": "Send",
+  "amenitiesSending": "Loading…",
+  "amenitiesShowMyCode": "Show my code",
+  "amenitiesSlotFree": "{count} free",
+  "@amenitiesSlotFree": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "amenitiesSlotFull": "Full",
+  "amenitiesSlotYours": "Yours",
+  "amenitiesSlotsLoadFailed": "Could not load the times. Try again",
+  "amenitiesSlotsNoCharge": "No charge. Each time is {length}.",
+  "@amenitiesSlotsNoCharge": {
+    "placeholders": {
+      "length": {
+        "type": "String"
+      }
+    }
+  },
+  "amenitiesSlotsPrice": "{price} a time, added to your next invoice. Each is {length}.",
+  "@amenitiesSlotsPrice": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      },
+      "length": {
+        "type": "String"
+      }
+    }
+  },
+  "amenitiesStartedOn": "Started on {unit}",
+  "@amenitiesStartedOn": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "amenitiesStartsIn": "Starts in {length}",
+  "@amenitiesStartsIn": {
+    "placeholders": {
+      "length": {
+        "type": "String"
+      }
+    }
+  },
+  "amenitiesStatusCancelledLate": "Cancelled late",
+  "amenitiesStatusMissed": "Missed",
+  "amenitiesStatusUsed": "Used",
+  "amenitiesStepAsked": "Asked",
+  "amenitiesStepReady": "Ready",
+  "amenitiesStepSemantics": "{name}, step {step} of {total}",
+  "@amenitiesStepSemantics": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "step": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "amenitiesStepWithStaff": "With staff",
+  "amenitiesStripSemantics": "{free} of {total} times free today",
+  "@amenitiesStripSemantics": {
+    "placeholders": {
+      "free": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "amenitiesTimeLeftToScan": "Time left to scan",
+  "amenitiesTimeUntilNewCode": "Time until a new code",
+  "amenitiesTitle": "Amenities",
+  "amenitiesTomorrow": "Tomorrow",
+  "amenitiesTryAgain": "Try again",
+  "amenitiesUntilDate": "to {time}, {date}",
+  "@amenitiesUntilDate": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "amenitiesWaitingAnswer": "Waiting for an answer.",
+  "amenitiesWhatIsWrong": "What is wrong?",
+  "amenitiesYouReported": "You reported: {message}",
+  "@amenitiesYouReported": {
+    "placeholders": {
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "amenitiesYourQrCode": "Your QR code",
+  "authBirthdate": "Birthdate (Optional)",
+  "authBirthdateFormat": "MM/dd/yyyy",
+  "authConfirmNewPassword": "Confirm new password",
+  "authCreateAccount": "Create Account",
+  "authCreateAccountLink": "New to Pavio? Create an account",
+  "authCreateAccountTitle": "Create an Account",
+  "authCreating": "Creating…",
+  "authEmail": "Email",
+  "authEnterEmailPassword": "Enter your email and password",
+  "authEnterFirstName": "Enter your first name",
+  "authEnterLastName": "Enter your last name",
+  "authEnterPasswordHint": "Enter your password",
+  "authEnterResetCode": "Enter the reset code from your email",
+  "authFirstName": "First Name",
+  "authFirstNameExample": "John",
+  "authForgotIntro": "Enter the email you signed up with. If it has an account, we'll send a reset code.",
+  "authForgotPasswordLink": "Forgot password?",
+  "authForgotPasswordTitle": "Forgot password",
+  "authHaveAccount": "Already have an account?",
+  "authInvalidEmail": "Enter a valid email address",
+  "authInvalidResetCode": "This code is invalid or has expired — request a new one",
+  "authLastName": "Last Name",
+  "authLastNameExample": "Smith",
+  "authLeaseEmail": "Email Associated With Your Lease",
+  "authLeaseEmailNote": "Please Note: You must use the email address associated with your lease.",
+  "authLeaseEmailWhy": "This is how we get you connected to your property. Please contact your property manager if you don't recall which email address you used when applying.",
+  "authLogIn": "Log in",
+  "authLogInLink": "Log In",
+  "authLoggingIn": "Logging in…",
+  "authLoginSubtitle": "Log in to pay rent, raise complaints, and manage your stay.",
+  "authNetworkError": "Network error — check your connection and try again",
+  "authNewPassword": "New password",
+  "authNewPasswordHint": "Enter a new password",
+  "authPassword": "Password",
+  "authPasswordHint": "Your password",
+  "authPasswordMismatch": "Passwords do not match",
+  "authPasswordResetDone": "Password updated — log in with your new password",
+  "authPasswordRules": "Minimum 8 characters, 1 lowercase letter, 1 uppercase letter, 1 number, and 1 special character",
+  "authReenterPasswordHint": "Re-enter new password",
+  "authResetCode": "Reset code",
+  "authResetCodeHint": "Paste the code from your email",
+  "authResetCodeSent": "If that email has an account, we've sent a reset code.",
+  "authResetIntro": "Enter the code we emailed you, along with your new password.",
+  "authResetPassword": "Reset password",
+  "authResetting": "Resetting…",
+  "authSendResetCode": "Send reset code",
+  "authSending": "Sending…",
+  "authWeakPassword": "Password does not meet the requirements below",
+  "authWelcomeBack": "Welcome back",
+  "commonCancel": "Cancel",
+  "commonClose": "Close",
+  "commonDaysAgo": "{days} days ago",
+  "@commonDaysAgo": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "commonHidePassword": "Hide password",
+  "commonRequestFailed": "request failed",
+  "commonRetry": "Retry",
+  "commonSave": "Save",
+  "commonShowPassword": "Show password",
+  "commonToday": "Today",
+  "commonYesterday": "Yesterday",
+  "complaintsAddUpdate": "Add an update…",
+  "complaintsCategoryCleaning": "Cleaning",
+  "complaintsCategoryElectrical": "Electrical",
+  "complaintsCategoryFurniture": "Furniture",
+  "complaintsCategoryInternet": "Internet",
+  "complaintsCategoryLabel": "Category",
+  "complaintsCategoryNoise": "Noise",
+  "complaintsCategoryOther": "Other",
+  "complaintsCategoryPlumbing": "Plumbing",
+  "complaintsCategoryRoom": "{category} · Room {room}",
+  "@complaintsCategoryRoom": {
+    "placeholders": {
+      "category": {
+        "type": "String"
+      },
+      "room": {
+        "type": "String"
+      }
+    }
+  },
+  "complaintsDescribeIssue": "Describe the issue",
+  "complaintsDescription": "Description",
+  "complaintsEmptyOpen": "No open requests — tap \"New request\" to raise one.",
+  "complaintsEmptyResolved": "No resolved requests yet.",
+  "complaintsLoadFailed": "Could not load your maintenance requests — try again",
+  "complaintsNewRequest": "New request",
+  "complaintsNoReply": "No reply yet",
+  "complaintsNoUpdates": "No updates yet — your property manager will reply here.",
+  "complaintsOpenTab": "Open · {count}",
+  "@complaintsOpenTab": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "complaintsPropertyManager": "Property manager",
+  "complaintsResolvedTab": "Resolved · {count}",
+  "@complaintsResolvedTab": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "complaintsSendFailed": "Could not send — try again",
+  "complaintsStatusInProgress": "In progress",
+  "complaintsStatusOpen": "Open",
+  "complaintsStatusResolved": "Resolved",
+  "complaintsSubmit": "Submit",
+  "complaintsSubmitFailed": "Could not submit — try again",
+  "complaintsSubmitting": "Submitting…",
+  "complaintsTitle": "Maintenance",
+  "complaintsUpdatesLoadFailed": "Could not load updates — try again",
+  "complaintsYou": "You",
+  "contactsCall": "Call",
+  "contactsEmpty": "No contacts on file yet",
+  "contactsLoadFailed": "Could not load your property's contacts — try again",
+  "contactsNoEmailApp": "No email app found — write to {email} directly",
+  "@contactsNoEmailApp": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "contactsNoPhoneApp": "No phone app found — call {phone} directly",
+  "@contactsNoPhoneApp": {
+    "placeholders": {
+      "phone": {
+        "type": "String"
+      }
+    }
+  },
+  "contactsRoleManager": "Property manager",
+  "contactsRoleOwner": "Owner",
+  "contactsTitle": "Contacts",
+  "documentsDelete": "Delete…",
+  "documentsDownload": "Download",
+  "documentsEmpty": "No documents yet — tap \"Upload a document\" to add an ID proof or other document.",
+  "documentsLoadFailed": "Could not load your documents — try again",
+  "documentsOpenFailed": "Could not open — try again",
+  "documentsRejected": "Rejected",
+  "documentsRejectedWithNote": "Rejected — {note}",
+  "@documentsRejectedWithNote": {
+    "placeholders": {
+      "note": {
+        "type": "String"
+      }
+    }
+  },
+  "documentsRemove": "Remove",
+  "documentsRemoveBody": "\"{name}\" will be permanently removed. This can't be undone.",
+  "@documentsRemoveBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "documentsRemoveTitle": "Remove document?",
+  "documentsShare": "Share",
+  "documentsShareFailed": "Could not share — try again",
+  "documentsTitle": "Documents",
+  "documentsUpload": "Upload a document",
+  "documentsUploadFailed": "Could not upload — try again",
+  "documentsUploading": "Uploading…",
+  "documentsVisibility": "Documents you upload are visible to your property manager.",
+  "foodAwayDays": "Days you will be away",
+  "foodFirstDayAway": "First day away",
+  "foodLastDayAway": "Last day away",
+  "foodNotPaused": "Meals are not paused",
+  "foodCancelItemTitle": "Cancel {item}?",
+  "@foodCancelItemTitle": {
+    "placeholders": {
+      "item": {
+        "type": "String"
+      }
+    }
+  },
+  "foodCancelOrder": "Cancel order",
+  "foodCancelPause": "Cancel pause",
+  "foodCannotLeave": "You cannot leave this plan.",
+  "foodChangeUntil": "Change until {when}",
+  "@foodChangeUntil": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "foodChooseItem": "Choose an item",
+  "foodClosedForChanges": "Closed for changes",
+  "foodCodeHint": "Show this where you collect your food.",
+  "foodCutoffWhen": "{time} {day}",
+  "@foodCutoffWhen": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      },
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "foodDayRange": "{start} to {end}",
+  "@foodDayRange": {
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
+  },
+  "foodEatAfterAll": "Eat after all",
+  "foodEndPause": "End pause",
+  "foodEndsOn": "Ends on {date}",
+  "@foodEndsOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "foodEveryoneOnPlan": "Everyone here is on this plan.",
+  "foodExtraWith": "Extra with {meal} {day}",
+  "@foodExtraWith": {
+    "placeholders": {
+      "meal": {
+        "type": "String"
+      },
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "foodGoesOnInvoice": "Goes on your next invoice. You can cancel until {when}.",
+  "@foodGoesOnInvoice": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "foodJoinAgain": "Join again",
+  "foodJoinBody": "{price} a month, billed with your rent. It starts on {date}, and you pay only for the days from then.",
+  "@foodJoinBody": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "foodJoinNamed": "Join {name}",
+  "@foodJoinNamed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "foodJoinPlan": "Join plan",
+  "foodJoinTitle": "Join {name}?",
+  "@foodJoinTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "foodLeaveBody": "Meals already being cooked are still served. Days you have paid for and will not eat come off your next invoice.",
+  "foodLeavePlan": "Leave plan",
+  "foodLeaveThePlan": "Leave the plan",
+  "foodLeaveTitle": "Leave {name}?",
+  "@foodLeaveTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "foodLeft": "You have left the plan",
+  "foodLeftCount": "{count} left",
+  "@foodLeftCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "foodListAnd": "{rest} and {last}",
+  "@foodListAnd": {
+    "placeholders": {
+      "rest": {
+        "type": "String"
+      },
+      "last": {
+        "type": "String"
+      }
+    }
+  },
+  "foodMealBackOn": "{meal} {day} is back on",
+  "@foodMealBackOn": {
+    "placeholders": {
+      "meal": {
+        "type": "String"
+      },
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "foodMealPlans": "Meal plans",
+  "foodMealSkipped": "{meal} {day} skipped",
+  "@foodMealSkipped": {
+    "placeholders": {
+      "meal": {
+        "type": "String"
+      },
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "foodMealSkippedCredit": "{meal} {day} skipped. {amount} comes off your next invoice",
+  "@foodMealSkippedCredit": {
+    "placeholders": {
+      "meal": {
+        "type": "String"
+      },
+      "day": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "foodMealsEveryDay": "{meals}, every day",
+  "@foodMealsEveryDay": {
+    "placeholders": {
+      "meals": {
+        "type": "String"
+      }
+    }
+  },
+  "foodMealsPaused": "Meals paused {days}",
+  "@foodMealsPaused": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "foodMenuNotSet": "Menu not set yet",
+  "foodNoMealsHere": "No meals are served here yet.",
+  "foodNonVegetarian": "Non-vegetarian",
+  "foodOneLess": "One less",
+  "foodOneMore": "One more",
+  "foodOrderCancelled": "Order cancelled",
+  "foodOrderExtra": "Order extra",
+  "foodOrderFailed": "Could not order. Check your connection and try again",
+  "foodOrderFor": "Order for {price}",
+  "@foodOrderFor": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "foodOrdered": "Ordered",
+  "foodOrdering": "Ordering…",
+  "foodPause": "Pause",
+  "foodPauseEnded": "Pause ended",
+  "foodPauseSomeDays": "Pause for some days",
+  "foodPausedRange": "Paused {days}",
+  "@foodPausedRange": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "foodPricePerMonth": "{price} a month",
+  "@foodPricePerMonth": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "foodRemindMe": "Remind me before a meal closes",
+  "foodRemindersOff": "Reminders off",
+  "foodRemindersOn": "Reminders on",
+  "foodSkipAllowed": "You can skip meals.",
+  "foodSkipAllowedLimited": "You can skip meals, up to {count} times a month.",
+  "@foodSkipAllowedLimited": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "foodSkipCredit": "Skip a meal and get {amount} back.",
+  "@foodSkipCredit": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "foodSkipCreditLimited": "Skip a meal and get {amount} back, up to {count} times a month.",
+  "@foodSkipCreditLimited": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "foodSkipThisMeal": "Skip this meal",
+  "foodSkippedThisPeriod": "{used} skipped this billing period",
+  "@foodSkippedThisPeriod": {
+    "placeholders": {
+      "used": {
+        "type": "int"
+      }
+    }
+  },
+  "foodSkipsUsed": "{used} of {max} skips used this billing period",
+  "@foodSkipsUsed": {
+    "placeholders": {
+      "used": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "foodSoldOut": "Sold out",
+  "foodStandingCollected": "Collected",
+  "foodStandingOnPlan": "On your plan",
+  "foodStandingPaused": "Paused",
+  "foodStandingSkipped": "Skipped",
+  "foodStartsOn": "Starts on {date}",
+  "@foodStartsOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "foodStayOnIt": "Stay on it",
+  "foodTitle": "Food",
+  "foodVegetarian": "Vegetarian",
+  "foodWouldStartOn": "Would start on {date}",
+  "@foodWouldStartOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "foodYouAreOn": "You are on {name}",
+  "@foodYouAreOn": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "guestsAdd": "Add",
+  "guestsAddAGuest": "Add a guest",
+  "guestsAddFailed": "Could not add — try again",
+  "guestsAddTitle": "Add guest",
+  "guestsAdding": "Adding…",
+  "guestsDelete": "Delete",
+  "guestsDenied": "Denied entry",
+  "guestsDeparted": "Departed",
+  "guestsDepartedAt": "Departed {time}",
+  "@guestsDepartedAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "guestsEmptyMessage": "Add your visitor here and the front desk will know they're coming. Only you and your property manager can see this list.",
+  "guestsEmptyTitle": "Expecting someone?",
+  "guestsEnterName": "Enter a name",
+  "guestsInside": "Inside",
+  "guestsInsideSince": "Inside since {time}",
+  "@guestsInsideSince": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "guestsLoadFailed": "Could not load your guests — try again",
+  "guestsName": "Name",
+  "guestsNotArrived": "Not arrived yet",
+  "guestsNotesOptional": "Notes (optional)",
+  "guestsPhoneOptional": "Phone (optional)",
+  "guestsPickDate": "Pick a visit date",
+  "guestsRemove": "Remove",
+  "guestsRemoveBody": "\"{name}\" will be removed from your guest list. This can't be undone.",
+  "@guestsRemoveBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "guestsRemoveFailed": "Could not remove — try again",
+  "guestsRemoveTitle": "Remove guest?",
+  "guestsTitle": "Guests",
+  "guestsTryAgain": "Try again",
+  "guestsVisitDate": "Visit date: {date}",
+  "@guestsVisitDate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "homeAccount": "Account",
+  "homeAcrossBills": "{count, plural, one{Across {count} bill} other{Across {count} bills}}",
+  "@homeAcrossBills": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeAllPaidUp": "All paid up",
+  "homeAlmostThere": "Almost there",
+  "homeAlmostThereBody": "Your account is ready. Ask your property manager to add {who} to your room — the moment they do, everything here unlocks on its own. There's no code to enter.",
+  "@homeAlmostThereBody": {
+    "placeholders": {
+      "who": {
+        "type": "String"
+      }
+    }
+  },
+  "homeAlmostThereYou": "you using the email you signed up with",
+  "homeAmenities": "Amenities",
+  "homeBed": "Bed {name}",
+  "@homeBed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "homeBillsAndReceipts": "Bills and receipts",
+  "homeCheckAgain": "Check again",
+  "homeCheckingRent": "Checking your rent…",
+  "homeComingUp": "Coming up",
+  "homeConnected": "You're connected to your property!",
+  "homeConnectionCheckFailed": "Could not check connection — try again",
+  "homeContacts": "Contacts",
+  "homeCopyEmail": "Copy my email address",
+  "homeDocuments": "Documents",
+  "homeDropOffToday": "{name}: drop off today",
+  "@homeDropOffToday": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "homeDueBy": "Due {date}",
+  "@homeDueBy": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "homeDueNow": "Due now",
+  "homeDueToday": "Due today",
+  "homeEmailCopied": "Email address copied",
+  "homeFileCount": "{count, plural, one{{count} file} other{{count} files}}",
+  "@homeFileCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeFood": "Food",
+  "homeGreeting": "Namaskaram 🙏",
+  "homeGuests": "Guests",
+  "homeInUseUntil": "In use until {time}",
+  "@homeInUseUntil": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "homeLastChecked": "Last checked {when}. Could not update.",
+  "@homeLastChecked": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "homeLaundryReady": "{name} ready",
+  "@homeLaundryReady": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "homeLease": "Lease",
+  "homeLeaseAwaitingSignature": "Your lease is waiting for your signature",
+  "homeLeaseDraft": "Draft",
+  "homeLeaseEndsInDays": "{days, plural, one{Your lease ends in {days} day} other{Your lease ends in {days} days}}",
+  "@homeLeaseEndsInDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "homeLeaseEndsToday": "Your lease ends today",
+  "homeLeaseSigned": "Signed",
+  "homeLeaseStatusEnds": "{status}, ends {date}",
+  "@homeLeaseStatusEnds": {
+    "placeholders": {
+      "status": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "homeLeaseTerminated": "Terminated",
+  "homeMenuAndPlans": "Menu and meal plans",
+  "homeNoFiles": "No files yet",
+  "homeNoOpenRequests": "No open requests",
+  "homeNotConnectedYet": "Not connected yet — check back after your manager adds you.",
+  "homeNow": "Now",
+  "homeOpenRequests": "{count, plural, one{{count} open request} other{{count} open requests}}",
+  "@homeOpenRequests": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeOverdueSince": "Overdue since {date}",
+  "@homeOverdueSince": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "homePayAmount": "Pay {amount}",
+  "@homePayAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "homePayments": "Payments",
+  "homeReadyToCollect": "{name} is ready to collect",
+  "@homeReadyToCollect": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "homeReadyToStart": "{unit}, ready to start",
+  "@homeReadyToStart": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "homeRentLoadFailed": "Could not load your rent.",
+  "homeRoom": "Room {name}",
+  "@homeRoom": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "homeServingUntil": "Serving until {time}",
+  "@homeServingUntil": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "homeTryAgain": "Try again",
+  "homeUnlocksWhenConnected": "Unlocks once you're connected",
+  "homeUpdating": "Updating…",
+  "homeYourAccount": "Your account",
+  "homeYourStay": "Your stay",
+  "kycAadhaarInvalid": "Enter your 12-digit Aadhaar number",
+  "kycAadhaarNumber": "Aadhaar number",
+  "kycDifferentNumber": "Use a different Aadhaar number",
+  "kycEnterOtp": "Enter the OTP",
+  "kycIntro": "We'll send a one-time code to verify your identity. Your full Aadhaar number is never stored — only the last 4 digits.",
+  "kycOtpIntro": "Enter the 6-digit code sent to verify your Aadhaar.",
+  "kycSendFailed": "Could not send the OTP — check your connection and try again",
+  "kycSendOtp": "Send OTP",
+  "kycSending": "Sending…",
+  "kycTitle": "Identity verification",
+  "kycUnavailable": "Your property does not offer Aadhaar verification in the app.",
+  "kycVerify": "Verify",
+  "kycVerifyFailed": "Could not verify — check your connection and try again",
+  "kycVerifyWithAadhaar": "Verify with Aadhaar",
+  "kycVerifying": "Verifying…",
+  "languageLabel": "App language",
+  "leaseAgreeConsent": "I have read and agree to the terms of this Rental Agreement.",
+  "leaseAgreementTitle": "Rental Agreement",
+  "leaseDaysLeft": "{count, plural, one{{count} day left} other{{count} days left}}",
+  "@leaseDaysLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "leaseDeposit": "Deposit",
+  "leaseEnded": "Lease ended",
+  "leaseFullName": "Full legal name",
+  "leaseFullNameHint": "As it appears on your ID",
+  "leaseLoadFailed": "Could not load your lease details",
+  "leaseLoadFailedRetry": "Could not load your lease details — try again",
+  "leaseMonthlyRent": "Monthly rent",
+  "leaseMonthsLeft": "{count, plural, one{{count} month left} other{{count} months left}}",
+  "@leaseMonthsLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "leaseMovedIn": "Moved in",
+  "leaseNoAgreement": "No agreement on file yet",
+  "leaseNoBed": "Not assigned to a bed yet",
+  "leaseNoBilling": "No billing set up yet",
+  "leaseNotCheckedIn": "Not checked in yet",
+  "leaseOpenAgreementFailed": "Could not open the agreement — try again",
+  "leaseOpening": "Opening…",
+  "leasePerDay": "/ day",
+  "leasePerMonth": "/ month",
+  "leasePerWeek": "/ week",
+  "leaseReadAgreement": "Read the agreement",
+  "leaseRent": "Rent",
+  "leaseReviewSign": "Review & sign",
+  "leaseRoomAndBed": "Room & bed",
+  "leaseRoomBedValue": "Room {room} · Bed {bed}",
+  "@leaseRoomBedValue": {
+    "placeholders": {
+      "room": {
+        "type": "String"
+      },
+      "bed": {
+        "type": "String"
+      }
+    }
+  },
+  "leaseSecurityDeposit": "Security deposit",
+  "leaseSessionExpired": "Your session expired — please log in again",
+  "leaseSignFailed": "Could not sign the agreement — try again",
+  "leaseSignSubmit": "Sign & Submit",
+  "leaseSignatureNotice": "Typing your name above and submitting is a legally binding electronic signature under the Information Technology Act, 2000, Section 10A.",
+  "leaseSince": "Since {date}",
+  "@leaseSince": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "leaseStatusDraft": "Draft",
+  "leaseStatusSigned": "Signed",
+  "leaseStatusTerminated": "Terminated",
+  "leaseSubmitting": "Submitting…",
+  "leaseTerm": "Term",
+  "leaseTermRange": "{start} to {end}",
+  "@leaseTermRange": {
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
+  },
+  "leaseTermsAndConditions": "Terms & Conditions",
+  "leaseTitle": "Lease",
+  "leaseTryAgain": "Try again",
+  "leaseYourRental": "Your rental",
+  "paymentsAllInvoices": "All invoices",
+  "paymentsAmountDue": "Amount due",
+  "paymentsCaughtUp": "You're all caught up.",
+  "paymentsDownloadPdf": "Download PDF",
+  "paymentsDueDate": "Due {date}",
+  "@paymentsDueDate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "paymentsDueDateStatus": "Due {date} · {status}",
+  "@paymentsDueDateStatus": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "paymentsEntryDeposit": "Deposit",
+  "paymentsEntryPayment": "Payment",
+  "paymentsEntryRent": "Rent · {month}",
+  "@paymentsEntryRent": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "paymentsFailed": "Payment failed",
+  "paymentsInCredit": "You are in credit by {amount}.",
+  "@paymentsInCredit": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "paymentsInvoice": "Invoice",
+  "paymentsInvoiceCount": "{count, plural, one{{count} invoice} other{{count} invoices}}",
+  "@paymentsInvoiceCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "paymentsInvoices": "Invoices",
+  "paymentsLoadError": "Could not load — try again",
+  "paymentsLoadFailed": "Could not load your dues — try again",
+  "paymentsMethodBankTransfer": "Bank transfer",
+  "paymentsMethodCash": "Cash",
+  "paymentsMethodOnline": "Online",
+  "paymentsNoActivity": "No recent activity",
+  "paymentsNoInvoices": "No invoices yet",
+  "paymentsNotConfigured": "Payments are not configured yet — try again later",
+  "paymentsNotYetBilled": "Not yet billed",
+  "paymentsNothingRightNow": "Nothing to pay right now",
+  "paymentsNothingToPay": "Nothing to Pay",
+  "paymentsPaidOn": "Paid {date}",
+  "@paymentsPaidOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "paymentsPay": "Pay",
+  "paymentsPayAmount": "Pay {amount}",
+  "@paymentsPayAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "paymentsPdfGetFailed": "Could not get the PDF — try again",
+  "paymentsPdfOpenFailed": "Could not open the PDF",
+  "paymentsRecent": "Recent payments",
+  "paymentsReconnect": "Reconnect",
+  "paymentsSeeDetails": "See details",
+  "paymentsSeeInvoices": "{count, plural, one{See the {count} invoice} other{See the {count} invoices}}",
+  "@paymentsSeeInvoices": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "paymentsStartFailed": "Could not start payment — try again",
+  "paymentsStatusCancelled": "Cancelled",
+  "paymentsStatusPaid": "Paid",
+  "paymentsStatusToPay": "To pay",
+  "paymentsSubmitted": "Payment submitted — pull to refresh in a moment to confirm",
+  "paymentsTitle": "Payments",
+  "paymentsTotal": "Total",
+  "paymentsTransactionsFailed": "Could not load recent transactions",
+  "paymentsTryAgain": "Try again",
+  "paymentsUnbilledFailed": "Could not load charges since your last invoice",
+  "paymentsUnbilledTotal": "Total {amount}. This goes on your next invoice.",
+  "@paymentsUnbilledTotal": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "profileAccountDetails": "Account Details",
+  "profileAccountTitle": "Account",
+  "profileActionNeeded": "Action needed",
+  "profileAdd": "Add",
+  "profileAddContact": "Add contact",
+  "profileAdding": "Adding…",
+  "profileAppFeedback": "App Feedback",
+  "profileButtonLoading": "Loading…",
+  "profileChangePassword": "Change password",
+  "profileContactSaveFailed": "Could not save — try again",
+  "profileContactsLoadFailed": "Could not load your emergency contacts — try again",
+  "profileCurrentPassword": "Current password",
+  "profileCurrentPasswordHint": "Your current password",
+  "profileCurrentPasswordWrong": "Current password is incorrect",
+  "profileDelete": "Delete",
+  "profileDetailsSaved": "Account details updated",
+  "profileEditContact": "Edit contact",
+  "profileEmergencyContacts": "Emergency Contacts",
+  "profileEnterCurrentPassword": "Enter your current password",
+  "profileFeedbackIntro": "Tell us what’s working, what’s not, or what you wish the app did.",
+  "profileFeedbackSentAs": "Sent as an email to {email}",
+  "@profileFeedbackSentAs": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "profileIdentityVerification": "Identity verification",
+  "profileLanguageEnglish": "English",
+  "profileLanguageHindi": "Hindi",
+  "profileLanguageMalayalam": "Malayalam",
+  "profileLanguageRow": "Language: {language}",
+  "@profileLanguageRow": {
+    "placeholders": {
+      "language": {
+        "type": "String"
+      }
+    }
+  },
+  "profileLanguageTamil": "Tamil",
+  "profileLanguageTelugu": "Telugu",
+  "profileLanguageUpdateFailed": "Could not update language — try again",
+  "profileLegalUpdated": "Last updated {date}",
+  "@profileLegalUpdated": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "profileLoadFailed": "Could not load your profile",
+  "profileLoadFailedRetry": "Could not load your profile — try again",
+  "profileMessagesBody": "Messages about your rent and stay, such as payment updates, may be sent to your registered phone number — this can’t be turned off from the app yet.",
+  "profileMessagesTitle": "WhatsApp & SMS messages",
+  "profileName": "Name",
+  "profileNamePhoneRequired": "Name and phone are required",
+  "profileNoEmail": "No email on file",
+  "profileNoEmergencyContacts": "No emergency contacts yet — tap \"Add contact\" to add one.",
+  "profileNoProperty": "No property on file",
+  "profileNotVerified": "Not verified",
+  "profileNotifications": "Notifications",
+  "profileNotificationsIntro": "Per-notification controls aren't available yet — here's what's on today.",
+  "profileOpeningEmail": "Opening your email app…",
+  "profileOptional": "Optional",
+  "profileOtpExpired": "OTP expired — try again",
+  "profilePasswordMinHint": "At least 8 characters",
+  "profilePasswordTooShort": "Must be at least 8 characters",
+  "profilePasswordUpdated": "Password updated",
+  "profilePending": "Pending",
+  "profilePermanentAddress": "Permanent address",
+  "profilePhone": "Phone",
+  "profilePreferredLanguage": "Preferred language",
+  "profilePrimary": "Primary",
+  "profilePrivacyPolicy": "Privacy Policy",
+  "profileProperty": "Property",
+  "profilePushBody": "Sent to this device when your property manager or the app has an update for you, if you granted permission on install.",
+  "profilePushTitle": "Push notifications",
+  "profileRelationship": "Relationship (optional)",
+  "profileRelationshipHint": "e.g. Parent, Spouse, Sibling",
+  "profileRemoveFailed": "Could not remove — try again",
+  "profileSaveFailed": "Could not save — check your connection and try again",
+  "profileSaving": "Saving…",
+  "profileSectionLegal": "Legal",
+  "profileSectionPreferences": "Preferences",
+  "profileSectionProfile": "Profile",
+  "profileSend": "Send",
+  "profileSetPrimary": "Set as primary",
+  "profileSignOut": "Sign out",
+  "profileSignOutBody": "You'll need to sign in again to use the app.",
+  "profileSignOutRow": "Sign Out",
+  "profileSignOutTitle": "Sign out?",
+  "profileTerms": "Terms & Conditions",
+  "profileTryAgain": "Try again",
+  "profileUnconnected": "Account Details, Emergency Contacts, and your property will show up here once your property manager adds you.",
+  "profileUpdateFailed": "Could not update — try again",
+  "profileUpdatePassword": "Update password",
+  "profileUpdating": "Updating…",
+  "profileVerificationFailed": "Verification failed — try again",
+  "profileVerificationInProgress": "Verification in progress",
+  "profileVerified": "Verified",
+  "profileVerifyNow": "Verify now",
+  "profileVersion": "Version {version} ({build})",
+  "@profileVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      },
+      "build": {
+        "type": "String"
+      }
+    }
+  },
+  "profileWriteMessage": "Write a message before sending",
+  "profileYourFeedback": "Your feedback",
+  "renewalAlreadyPending": "A renewal request is already pending",
+  "renewalDateChange": "Change",
+  "renewalDateOptional": "Optional",
+  "renewalHistory": "Request history",
+  "renewalIntro": "Ask your manager to renew and they'll draw up a new agreement.",
+  "renewalIntroEnds": "Your stay ends in {month}. Ask your manager to renew and they'll draw up a new agreement.",
+  "@renewalIntroEnds": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "renewalNone": "No renewal requests yet",
+  "renewalPendingNotice": "A renewal request is pending — your property manager has been notified.",
+  "renewalPreferredDate": "Preferred end date",
+  "renewalReconnectToRequest": "Reconnect to request a renewal",
+  "renewalRequest": "Request renewal",
+  "renewalRequested": "Renewal requested — your property manager has been notified",
+  "renewalRequestedEndDate": "Requested end date: {date}",
+  "@renewalRequestedEndDate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "renewalRequestedOn": "Requested {date}",
+  "@renewalRequestedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "renewalSendFailed": "Could not send the request — try again",
+  "renewalSending": "Sending…",
+  "renewalStatusAcknowledged": "Acknowledged",
+  "renewalStatusPending": "Pending",
+  "renewalTitle": "Renewal",
+  "staleEarlier": "Showing saved data from earlier — check your connection",
+  "staleSince": "Showing saved data from {when} — check your connection",
+  "@staleSince": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "vehiclesAdd": "Add",
+  "vehiclesAddFailed": "Could not add — try again",
+  "vehiclesAddRow": "Add a vehicle",
+  "vehiclesAddTitle": "Add vehicle",
+  "vehiclesAdding": "Adding…",
+  "vehiclesColorOptional": "Color (optional)",
+  "vehiclesEmpty": "No vehicles yet — tap \"Add a vehicle\" below to add one.",
+  "vehiclesEnterPlate": "Enter a plate number",
+  "vehiclesLoadFailed": "Could not load your vehicles — try again",
+  "vehiclesMenuDelete": "Delete…",
+  "vehiclesMenuStop": "Stop parking…",
+  "vehiclesMenuWithdraw": "Withdraw request…",
+  "vehiclesNoSpace": "No parking space free",
+  "vehiclesParking": "Parking",
+  "vehiclesParkingDeclined": "Parking declined: {reason}",
+  "@vehiclesParkingDeclined": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "vehiclesParkingFrom": "Parking from {date}",
+  "@vehiclesParkingFrom": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "vehiclesParkingLoadFailed": "Could not load parking. Pull down to try again.",
+  "vehiclesParkingRequested": "Parking requested · waiting for the hostel",
+  "vehiclesParkingUntil": "Parking until {date}",
+  "@vehiclesParkingUntil": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "vehiclesPlateNumber": "Plate number",
+  "vehiclesPriceFree": "free",
+  "vehiclesPriceMonthly": "{price} a month",
+  "@vehiclesPriceMonthly": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "vehiclesRemove": "Remove",
+  "vehiclesRemoveBody": "\"{plate}\" will be permanently removed. This can't be undone.",
+  "@vehiclesRemoveBody": {
+    "placeholders": {
+      "plate": {
+        "type": "String"
+      }
+    }
+  },
+  "vehiclesRemoveFailed": "Could not remove — try again",
+  "vehiclesRemoveTitle": "Remove vehicle?",
+  "vehiclesRequestBodyFree": "Free. It starts once the hostel approves it.",
+  "vehiclesRequestBodyPaid": "{price} a month, added to your rent bill. It starts once the hostel approves it.",
+  "@vehiclesRequestBodyPaid": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "vehiclesRequestParkingFree": "Request parking · free",
+  "vehiclesRequestParkingPaid": "Request parking · {price} a month",
+  "@vehiclesRequestParkingPaid": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "vehiclesRequestTitle": "Request parking?",
+  "vehiclesSendFailed": "Could not send — try again",
+  "vehiclesSendRequest": "Send request",
+  "vehiclesSpace": "space {space}",
+  "@vehiclesSpace": {
+    "placeholders": {
+      "space": {
+        "type": "String"
+      }
+    }
+  },
+  "vehiclesStopBody": "You keep the space until {date} and pay up to then. Days you do not use are not refunded.",
+  "@vehiclesStopBody": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "vehiclesStopNotStarted": "Your parking has not started, so nothing is charged.",
+  "vehiclesStopParking": "Stop parking",
+  "vehiclesStopTitle": "Stop parking?",
+  "vehiclesTitle": "Vehicles",
+  "vehiclesType": "Type",
+  "vehiclesTypeBike": "Bike",
+  "vehiclesTypeCar": "Car",
+  "vehiclesTypeOther": "Other",
+  "vehiclesWithdraw": "Withdraw",
+  "vehiclesWithdrawBody": "The hostel will no longer see your request for {plate}.",
+  "@vehiclesWithdrawBody": {
+    "placeholders": {
+      "plate": {
+        "type": "String"
+      }
+    }
+  },
+  "vehiclesWithdrawFirst": "Withdraw the parking request first.",
+  "vehiclesWithdrawTitle": "Withdraw request?"
+}

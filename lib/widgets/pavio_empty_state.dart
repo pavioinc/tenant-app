@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import '../theme/pavio_colors.dart';
 import '../theme/pavio_spacing.dart';
 import '../theme/pavio_text_styles.dart';
+import 'pavio_fit.dart';
 
 /// The empty state as a first screen (doc option "1g") — centred icon, headline, one
 /// sentence saying what the feature is for and who can see it, and the action under the
@@ -48,7 +49,7 @@ class PavioEmptyState extends StatelessWidget {
               child: Icon(icon, size: 40, color: PavioColors.primary700),
             ),
             const SizedBox(height: PavioSpacing.s24 - 2),
-            Text(title, style: PavioText.h2, textAlign: TextAlign.center),
+            PavioWholeWords(title, style: PavioText.h2, textAlign: TextAlign.center),
             const SizedBox(height: PavioSpacing.s8 + 2),
             Text(
               message,
@@ -56,9 +57,8 @@ class PavioEmptyState extends StatelessWidget {
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: PavioSpacing.s24 + 2),
-            SizedBox(
-              width: double.infinity,
-              height: 52,
+            ConstrainedBox(
+              constraints: const BoxConstraints(minWidth: double.infinity, minHeight: 52),
               child: ElevatedButton.icon(
                 onPressed: onAction,
                 icon: Icon(actionIcon, size: 20),

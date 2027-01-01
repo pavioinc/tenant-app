@@ -1,12 +1,15 @@
 import 'package:material_ui/material_ui.dart';
 import '../../core/api_client.dart';
+import '../../l10n/l10n.dart';
 import '../../theme/pavio_colors.dart';
 import '../../theme/pavio_spacing.dart';
 import '../../theme/pavio_text_styles.dart';
 import '../../widgets/pavio_button.dart';
+import '../../widgets/pavio_language_picker.dart';
 import '../../widgets/pavio_password_field.dart';
 import 'auth_repository.dart';
 import 'login_screen.dart';
+import '../../widgets/pavio_fit.dart';
 
 /// Second half of the forgot-password flow — [ForgotPasswordScreen] pushes here after
 /// requesting a reset code. No deep-link handling yet (see auth-service's
@@ -28,9 +31,9 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
   final _passwordController = TextEditingController();
   final _confirmController = TextEditingController();
 
-  String? _tokenError;
-  String? _passwordError;
-  String? _confirmError;
+  String Function(AppLocalizations l10n)? _tokenError;
+  String Function(AppLocalizations l10n)? _passwordError;
+  String Function(AppLocalizations l10n)? _confirmError;
   bool _submitting = false;
 
   @override
@@ -51,9 +54,9 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
     final confirm = _confirmController.text;
 
     setState(() {
-      _tokenError = token.isEmpty ? 'Enter the reset code from your email' : null;
-      _passwordError = _isStrongPassword(password) ? null : 'Password does not meet the requirements below';
-      _confirmError = confirm != password ? 'Passwords do not match' : null;
+      _tokenError = token.isEmpty ? (l10n) => l10n.authEnterResetCode : null;
+      _passwordError = _isStrongPassword(password) ? null : (l10n) => l10n.authWeakPassword;
+      _confirmError = confirm != password ? (l10n) => l10n.authPasswordMismatch : null;
     });
     if (_tokenError != null || _passwordError != null || _confirmError != null) return;
 
@@ -61,20 +64,20 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
     try {
       await _auth.resetPassword(token: token, newPassword: password);
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Password updated — log in with your new password')));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.l10n.authPasswordResetDone)));
       Navigator.of(context).pushAndRemoveUntil(MaterialPageRoute(builder: (_) => LoginScreen(authRepository: _auth)), (route) => false);
     } on ApiException catch (e) {
       setState(() {
         if (e.code == 'invalid_token') {
-          _tokenError = 'This code is invalid or has expired — request a new one';
+          _tokenError = (l10n) => l10n.authInvalidResetCode;
         } else if (e.code == 'weak_password') {
-          _passwordError = e.message;
+          _passwordError = (_) => e.message;
         } else {
-          _tokenError = e.message;
+          _tokenError = (_) => e.message;
         }
       });
     } catch (_) {
-      setState(() => _tokenError = 'Network error — check your connection and try again');
+      setState(() => _tokenError = (l10n) => l10n.authNetworkError);
     } finally {
       if (mounted) setState(() => _submitting = false);
     }
@@ -82,49 +85,55 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return Scaffold(
-      appBar: AppBar(title: const Text('Reset password')),
+      appBar: AppBar(title: PavioAppBarTitle(l10n.authResetPassword)),
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.all(PavioSpacing.s24),
+          padding: const EdgeInsets.fromLTRB(PavioSpacing.s24, PavioSpacing.s8, PavioSpacing.s24, PavioSpacing.s24),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              const Align(
+                alignment: Alignment.centerRight,
+                child: PavioLanguageButton(),
+              ),
+              const SizedBox(height: PavioSpacing.s8),
               Text(
-                "Enter the code we emailed you, along with your new password.",
+                l10n.authResetIntro,
                 style: PavioText.body.copyWith(color: PavioColors.ink500),
               ),
               const SizedBox(height: PavioSpacing.s24),
-              Text('Reset code', style: PavioText.label),
+              Text(l10n.authResetCode, style: PavioText.label),
               const SizedBox(height: PavioSpacing.s8),
               TextField(
                 controller: _tokenController,
                 style: PavioText.body,
-                decoration: InputDecoration(hintText: 'Paste the code from your email', errorText: _tokenError),
+                decoration: InputDecoration(hint: PavioHint(l10n.authResetCodeHint), errorText: _tokenError?.call(l10n)),
               ),
               const SizedBox(height: PavioSpacing.s16),
-              Text('New password', style: PavioText.label),
+              Text(l10n.authNewPassword, style: PavioText.label),
               const SizedBox(height: PavioSpacing.s8),
               PavioPasswordField(
                 controller: _passwordController,
                 autofillHints: const [AutofillHints.newPassword],
-                hintText: 'Enter a new password',
-                errorText: _passwordError,
+                hintText: l10n.authNewPasswordHint,
+                errorText: _passwordError?.call(l10n),
               ),
               const SizedBox(height: PavioSpacing.s8),
-              Text('Minimum 8 characters, 1 lowercase letter, 1 uppercase letter, 1 number, and 1 special character', style: PavioText.caption),
+              Text(l10n.authPasswordRules, style: PavioText.caption),
               const SizedBox(height: PavioSpacing.s16),
-              Text('Confirm new password', style: PavioText.label),
+              Text(l10n.authConfirmNewPassword, style: PavioText.label),
               const SizedBox(height: PavioSpacing.s8),
               PavioPasswordField(
                 controller: _confirmController,
                 autofillHints: const [AutofillHints.newPassword],
-                hintText: 'Re-enter new password',
-                errorText: _confirmError,
+                hintText: l10n.authReenterPasswordHint,
+                errorText: _confirmError?.call(l10n),
                 onSubmitted: (_) => _submit(),
               ),
               const SizedBox(height: PavioSpacing.s24),
-              PavioPrimaryButton(label: 'Reset password', loading: _submitting, loadingLabel: 'Resetting…', onPressed: _submit),
+              PavioPrimaryButton(label: l10n.authResetPassword, loading: _submitting, loadingLabel: l10n.authResetting, onPressed: _submit),
             ],
           ),
         ),

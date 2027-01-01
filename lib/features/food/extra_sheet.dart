@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import '../../core/api_client.dart';
+import '../../l10n/l10n.dart';
 import '../../theme/pavio_colors.dart';
 import '../../theme/pavio_spacing.dart';
 import '../../theme/pavio_text_styles.dart';
@@ -37,7 +38,7 @@ class _ExtraSheetState extends State<ExtraSheet> {
   // Kept while the order stays the same, so that trying again cannot order twice.
   String _key = newIdempotencyKey();
   bool _sending = false;
-  String? _error;
+  Object? _error;
 
   int get _most {
     final left = _item?.left;
@@ -68,15 +69,19 @@ class _ExtraSheetState extends State<ExtraSheet> {
       if (!mounted) return;
       setState(() {
         _sending = false;
-        _error = error is ApiException
-            ? error.message
-            : 'Could not order. Check your connection and try again';
+        _error = error;
       });
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final failure = _error;
+    // English puts the meal mid-sentence in small letters; other languages keep the name as is.
+    final mealName = l10n.localeName == 'en'
+        ? widget.meal.name.toLowerCase()
+        : widget.meal.name;
     final item = _item;
     final now = widget.clock();
     final muted = PavioText.bodySmall.copyWith(color: PavioColors.ink500);
@@ -93,19 +98,18 @@ class _ExtraSheetState extends State<ExtraSheet> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
-              'Extra with ${widget.meal.name.toLowerCase()} '
-              '${dayInWords(widget.date, now)}',
+              l10n.foodExtraWith(mealName, dayInWords(widget.date, now)),
               style: PavioText.h3,
             ),
             const SizedBox(height: PavioSpacing.s8),
-            for (final extra in widget.meal.extras) _choice(extra, muted),
+            for (final extra in widget.meal.extras) _choice(l10n, extra, muted),
             if (item != null) ...[
               const SizedBox(height: PavioSpacing.s8),
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   IconButton(
-                    tooltip: 'One less',
+                    tooltip: l10n.foodOneLess,
                     onPressed: _quantity > 1
                         ? () => _choose(item, _quantity - 1)
                         : null,
@@ -120,7 +124,7 @@ class _ExtraSheetState extends State<ExtraSheet> {
                     ),
                   ),
                   IconButton(
-                    tooltip: 'One more',
+                    tooltip: l10n.foodOneMore,
                     onPressed: _quantity < _most
                         ? () => _choose(item, _quantity + 1)
                         : null,
@@ -131,13 +135,14 @@ class _ExtraSheetState extends State<ExtraSheet> {
             ],
             const SizedBox(height: PavioSpacing.s8),
             Text(
-              'Goes on your next invoice. You can cancel until '
-              '${cutoffWords(widget.meal.cutoffAt, now)}.',
+              l10n.foodGoesOnInvoice(cutoffWords(widget.meal.cutoffAt, now)),
               style: muted,
             ),
-            if (_error != null)
+            if (failure != null)
               Text(
-                _error!,
+                failure is ApiException
+                    ? failure.message
+                    : l10n.foodOrderFailed,
                 style: PavioText.body.copyWith(
                   color: PavioColors.negativeTextOnTint,
                 ),
@@ -145,10 +150,10 @@ class _ExtraSheetState extends State<ExtraSheet> {
             const SizedBox(height: PavioSpacing.s12),
             PavioPrimaryButton(
               label: item == null
-                  ? 'Choose an item'
-                  : 'Order for ${formatPaise(item.price * _quantity)}',
+                  ? l10n.foodChooseItem
+                  : l10n.foodOrderFor(formatPaise(item.price * _quantity)),
               loading: _sending,
-              loadingLabel: 'Ordering…',
+              loadingLabel: l10n.foodOrdering,
               onPressed: item == null ? null : _send,
             ),
           ],
@@ -157,7 +162,7 @@ class _ExtraSheetState extends State<ExtraSheet> {
     );
   }
 
-  Widget _choice(Extra extra, TextStyle muted) {
+  Widget _choice(AppLocalizations l10n, Extra extra, TextStyle muted) {
     final soldOut = extra.left == 0;
     final chosen = _item?.itemId == extra.itemId;
     final radius = BorderRadius.circular(PavioRadius.card);
@@ -181,7 +186,9 @@ class _ExtraSheetState extends State<ExtraSheet> {
             subtitle: extra.left == null
                 ? null
                 : Text(
-                    soldOut ? 'Sold out' : '${extra.left} left',
+                    soldOut
+                        ? l10n.foodSoldOut
+                        : l10n.foodLeftCount(extra.left!),
                     style: muted,
                   ),
             trailing: Text(

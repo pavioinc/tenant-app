@@ -1,10 +1,12 @@
 import 'package:material_ui/material_ui.dart';
+import '../../l10n/l10n.dart';
 import '../../theme/pavio_colors.dart';
 import '../../theme/pavio_spacing.dart';
 import '../../theme/pavio_text_styles.dart';
 import '../amenities/slot_times.dart';
 import '../food/veg_mark.dart';
 import 'home_agenda.dart';
+import '../../widgets/pavio_fit.dart';
 
 /// Something the resident should act on, with no particular time on it.
 class HomeNotice extends StatelessWidget {
@@ -33,7 +35,7 @@ class HomeNotice extends StatelessWidget {
         child: ListTile(
           shape: RoundedRectangleBorder(borderRadius: radius),
           leading: Icon(icon, color: PavioColors.warningTextOnTint),
-          title: Text(
+          title: PavioWholeWords(
             text,
             style: PavioText.body.copyWith(fontWeight: FontWeight.w600),
           ),
@@ -112,14 +114,19 @@ class _DayRow extends StatelessWidget {
               width: timeWidth,
               child: Padding(
                 padding: const EdgeInsets.only(top: PavioSpacing.s12),
-                child: Text(
-                  item.now ? 'Now' : clockTime(item.at),
-                  textAlign: TextAlign.right,
-                  style: PavioText.mono.copyWith(
-                    color: item.now
-                        ? PavioColors.primary700
-                        : PavioColors.ink700,
-                    fontWeight: item.now ? FontWeight.w600 : FontWeight.w500,
+                // "Now" is one word in every language, but a long one in some: shrink it to fit
+                // rather than break it in the middle.
+                child: PavioShrink(
+                  alignment: Alignment.topRight,
+                  child: Text(
+                    item.now ? context.l10n.homeNow : clockTime(item.at),
+                    textAlign: TextAlign.right,
+                    style: PavioText.mono.copyWith(
+                      color: item.now
+                          ? PavioColors.primary700
+                          : PavioColors.ink700,
+                      fontWeight: item.now ? FontWeight.w600 : FontWeight.w500,
+                    ),
                   ),
                 ),
               ),
@@ -249,7 +256,8 @@ class StayRow extends StatelessWidget {
                     if (status != null)
                       Text(
                         status!,
-                        maxLines: 2,
+                        // Three, so that a date stays whole with larger text.
+                        maxLines: 3,
                         overflow: TextOverflow.ellipsis,
                         style: PavioText.bodySmall.copyWith(
                           color: PavioColors.ink500,
@@ -269,7 +277,8 @@ class StayRow extends StatelessWidget {
 
 typedef Shortcut = ({IconData icon, String label, VoidCallback onTap});
 
-/// Destinations with nothing to report, side by side. Two rows when text is large, so
+/// Destinations with nothing to report, side by side. Two rows when text is large, or in
+/// a language other than English, whose words are too long for a quarter of a phone, so
 /// that a word is never squeezed into a sliver.
 class ShortcutRow extends StatelessWidget {
   const ShortcutRow({super.key, required this.shortcuts});
@@ -278,7 +287,9 @@ class ShortcutRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final perRow = MediaQuery.textScalerOf(context).scale(13) > 17
+    final perRow =
+        context.l10n.localeName != 'en' ||
+            MediaQuery.textScalerOf(context).scale(13) > 16
         ? 2
         : shortcuts.length;
     return Column(

@@ -73,6 +73,14 @@ class HomeServer {
     bool? booked,
     this.orderStatus,
     this.leaseEnds = '2027-12-31',
+    this.leaseStatus = 'signed',
+    this.dropOffDate = '2027-01-08',
+    this.readyAt,
+    this.bookingStatus = 'booked',
+    this.canStart = false,
+    this.bills = 1,
+    this.complaints = 1,
+    this.documents = 0,
   }) : booked = booked ?? amenities;
 
   int totalDue;
@@ -83,6 +91,14 @@ class HomeServer {
   final bool booked;
   final String? orderStatus;
   final String leaseEnds;
+  final String leaseStatus;
+  final String dropOffDate;
+  final String? readyAt;
+  final String bookingStatus;
+  final bool canStart;
+  final int bills;
+  final int complaints;
+  final int documents;
 
   /// What the phone has kept. Reused by every [app] built from this server, so a second
   /// one is a second launch.
@@ -119,9 +135,9 @@ class HomeServer {
     if (path.endsWith('/payments/v1/tenant/me/invoices')) {
       return {
         'invoices': [
-          if (totalDue > 0)
+          for (var i = 0; i < (totalDue > 0 ? bills : 0); i++)
             {
-              'invoice_id': 'i1',
+              'invoice_id': 'i$i',
               'amount': totalDue,
               'currency': 'INR',
               'due_date': dueDate,
@@ -134,13 +150,14 @@ class HomeServer {
     if (path.endsWith('/complaints')) {
       return {
         'complaints': [
-          {
-            'complaint_id': 'c1',
-            'category': 'Plumbing',
-            'description': 'Tap leaks',
-            'status': 'open',
-            'created_at': '2027-01-07',
-          },
+          for (var i = 0; i < complaints; i++)
+            {
+              'complaint_id': 'c$i',
+              'category': 'Plumbing',
+              'description': 'Tap leaks',
+              'status': 'open',
+              'created_at': '2027-01-07',
+            },
         ],
       };
     }
@@ -149,7 +166,7 @@ class HomeServer {
         'bed': {'label': 'C', 'room_name': '204', 'floor_name': 'Second floor'},
         'agreement': {
           'agreement_id': 'a1',
-          'status': 'signed',
+          'status': leaseStatus,
           'monthly_rent': 750000,
           'security_deposit': 1500000,
           'start_date': '2026-01-01',
@@ -159,7 +176,17 @@ class HomeServer {
     }
     if (path.endsWith('/billing-profile')) return {'billing_profile': null};
     if (path.endsWith('/documents')) {
-      return {'documents': <Object>[]};
+      return {
+        'documents': [
+          for (var i = 0; i < documents; i++)
+            {
+              'document_id': 'd$i',
+              'label': 'ID proof',
+              'content_type': 'application/pdf',
+              'uploaded_at': '2027-01-01',
+            },
+        ],
+      };
     }
     if (path.endsWith('/tenant/me/food')) {
       return {
@@ -215,9 +242,9 @@ class HomeServer {
               'starts_at': '2027-01-09T10:30:00.000Z',
               'ends_at': '2027-01-09T11:30:00.000Z',
               'price': 5000,
-              'status': 'booked',
+              'status': bookingStatus,
               'start_by': '2027-01-09T10:45:00.000Z',
-              'can_start': false,
+              'can_start': canStart,
               'can_cancel': true,
               'cancel_fee': 0,
             },
@@ -232,11 +259,11 @@ class HomeServer {
               'order_id': 'o1',
               'amenity_name': 'Ironing',
               'status': orderStatus,
-              'drop_off_date': '2027-01-08',
+              'drop_off_date': dropOffDate,
               'estimated_count': 6,
               'lines': <Object>[],
               'total': 6000,
-              'expected_ready_at': null,
+              'expected_ready_at': readyAt,
               'collected_at': null,
               'charged': false,
               'can_cancel': false,

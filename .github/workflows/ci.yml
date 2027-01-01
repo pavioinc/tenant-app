@@ -21,6 +21,7 @@ jobs:
       - run: flutter pub get
       - run: flutter analyze
       - run: dart run tool/token_lint.dart
+      - run: dart run tool/l10n_lint.dart
       - run: flutter test
 
   build:
