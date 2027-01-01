@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -102,5 +103,70 @@ void main() {
 
     expect(find.text('this agreement has already been signed'), findsOneWidget);
     expect(find.widgetWithText(ElevatedButton, 'Sign & Submit'), findsOneWidget); // still on the sign screen, not popped
+  });
+
+  Future<void> fillIn(WidgetTester tester, AuthRepository auth, MockClient client) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: PavioTheme.light(),
+        home: AgreementSignScreen(
+          agreement: _draftAgreement,
+          authRepository: auth,
+          rentalRepository: RentalRepository(apiClient: ApiClient(httpClient: client)),
+        ),
+      ),
+    );
+    await tester.enterText(find.byType(TextField), 'Amit Kumar');
+    await tester.ensureVisible(find.byType(Checkbox));
+    await tester.tap(find.byType(Checkbox));
+    await tester.pump();
+    await tester.ensureVisible(find.widgetWithText(ElevatedButton, 'Sign & Submit'));
+  }
+
+  testWidgets('a double tap sends the signature once', (tester) async {
+    var sent = 0;
+    // Never answered, so the screen stays as it is while the second tap lands.
+    final client = MockClient((request) {
+      sent++;
+      return Completer<http.Response>().future;
+    });
+    await fillIn(tester, await _connectedAuth(), client);
+
+    final button = find.widgetWithText(ElevatedButton, 'Sign & Submit');
+    await tester.tap(button);
+    await tester.tap(button);
+    await tester.pump();
+
+    expect(sent, 1);
+  });
+
+  testWidgets('with no session it says so and can be tried again', (tester) async {
+    final client = MockClient((request) async => throw StateError('unexpected request'));
+    await fillIn(tester, AuthRepository(sessionStore: SessionStore(storage: _InMemorySecureStore())), client);
+
+    await tester.tap(find.widgetWithText(ElevatedButton, 'Sign & Submit'));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('Your session expired'), findsOneWidget);
+    expect(tester.widget<ElevatedButton>(find.byType(ElevatedButton)).onPressed, isNotNull);
+  });
+
+  testWidgets('says signing failed when the session cannot be renewed offline', (tester) async {
+    final store = _InMemorySecureStore();
+    await store.write('pavio.access_token', 'access-token');
+    await store.write('pavio.refresh_token', 'refresh-token');
+    await store.write('pavio.user', jsonEncode({'user_id': 'account-1', 'name': 'Amit Kumar', 'role': 'tenant', 'connected': true}));
+    final offline = MockClient((request) async => throw http.ClientException('offline'));
+    await fillIn(
+      tester,
+      AuthRepository(apiClient: ApiClient(httpClient: offline), sessionStore: SessionStore(storage: store)),
+      offline,
+    );
+
+    await tester.tap(find.widgetWithText(ElevatedButton, 'Sign & Submit'));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('Could not sign the agreement'), findsOneWidget);
+    expect(tester.widget<ElevatedButton>(find.byType(ElevatedButton)).onPressed, isNotNull);
   });
 }

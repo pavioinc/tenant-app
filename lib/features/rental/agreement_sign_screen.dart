@@ -48,23 +48,26 @@ class _AgreementSignScreenState extends State<AgreementSignScreen> {
   bool get _canSubmit => _nameController.text.trim().isNotEmpty && _agreed && !_submitting;
 
   Future<void> _submit() async {
-    final session = await _auth.currentSession();
-    if (session == null) {
-      setState(() => _error = (l10n) => l10n.leaseSessionExpired);
-      return;
-    }
+    // A second tap can arrive before the button has been redrawn as busy.
+    if (_submitting) return;
+    final signedByName = _nameController.text.trim();
     setState(() {
       _submitting = true;
       _error = null;
     });
     try {
-      await _rentals.signAgreement(session.accessToken, agreementId: widget.agreement.agreementId, signedByName: _nameController.text.trim());
+      final session = await _auth.currentSession();
+      if (session == null) {
+        if (mounted) setState(() => _error = (l10n) => l10n.leaseSessionExpired);
+        return;
+      }
+      await _rentals.signAgreement(session.accessToken, agreementId: widget.agreement.agreementId, signedByName: signedByName);
       if (!mounted) return;
       Navigator.of(context).pop(true);
     } on ApiException catch (e) {
-      setState(() => _error = (_) => e.message);
+      if (mounted) setState(() => _error = (_) => e.message);
     } catch (_) {
-      setState(() => _error = (l10n) => l10n.leaseSignFailed);
+      if (mounted) setState(() => _error = (l10n) => l10n.leaseSignFailed);
     } finally {
       if (mounted) setState(() => _submitting = false);
     }
