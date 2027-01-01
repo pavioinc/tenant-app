@@ -264,7 +264,7 @@ void main() {
       tester.view.physicalSize = const Size(360, 1600);
       final cache = _Store();
       await cache.write(
-        'guests',
+        'u.account-1.guests',
         jsonEncode({
           'data': [_guest(1)],
           'cached_at': DateTime(2026, 8, 1, 9, 15).toIso8601String(),

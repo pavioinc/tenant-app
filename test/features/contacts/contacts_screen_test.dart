@@ -215,7 +215,7 @@ void main() {
     final auth = await _connectedAuth();
     final cache = _InMemoryCacheStore();
     await cache.write(
-      'contacts',
+      'u.account-1.contacts',
       jsonEncode({
         'data': [
           {

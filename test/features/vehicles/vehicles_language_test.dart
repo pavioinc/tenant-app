@@ -285,7 +285,7 @@ void main() {
       tester.view.physicalSize = const Size(360, 1600);
       final cache = _Store();
       await cache.write(
-        'vehicles',
+        'u.account-1.vehicles',
         jsonEncode({
           'data': [_vehicle(1)],
           'cached_at': DateTime(2026, 8, 1, 9, 15).toIso8601String(),

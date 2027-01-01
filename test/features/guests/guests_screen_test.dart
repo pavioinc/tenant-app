@@ -324,7 +324,7 @@ void main() {
     final auth = await _connectedAuth();
     final cache = _InMemoryCacheStore();
     await cache.write(
-      'guests',
+      'u.account-1.guests',
       jsonEncode({
         'data': [
           {

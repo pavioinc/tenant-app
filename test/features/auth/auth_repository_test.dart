@@ -4,8 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:pavio_tenant_app/core/api_client.dart';
-import 'package:pavio_tenant_app/core/cache_store.dart';
-import 'package:pavio_tenant_app/core/remembered.dart';
+import 'package:pavio_tenant_app/core/resident_data.dart';
 import 'package:pavio_tenant_app/core/session_store.dart';
 import 'package:pavio_tenant_app/features/auth/auth_repository.dart';
 
@@ -188,10 +187,10 @@ void main() {
       return store;
     }
 
-    AuthRepository repoFor(_InMemorySecureStore store, MockClient client, {CacheStore? cache}) => AuthRepository(
+    AuthRepository repoFor(_InMemorySecureStore store, MockClient client, {ResidentData? data}) => AuthRepository(
       apiClient: ApiClient(httpClient: client),
       sessionStore: SessionStore(storage: store),
-      cacheStore: cache ?? _InMemoryCacheStore(),
+      residentData: data ?? _ResidentData(),
     );
 
     test('storedSession reads the session without asking the network, even when it has expired', () async {
@@ -245,21 +244,52 @@ void main() {
       });
     }
 
-    test('forgets what Home kept for a resident whose session has ended', () async {
-      final store = await expiredSession();
-      final cache = _InMemoryCacheStore();
-      for (final name in Memory.sections) {
-        cache.values['home.account-1.$name'] = '{}';
-        cache.values['home.account-2.$name'] = '{}';
-      }
-      final repo = repoFor(store, MockClient((request) async => _json({'error': 'invalid_refresh_token', 'message': 'x'}, 401)), cache: cache);
+    test('removes what was saved for a resident whose session has ended', () async {
+      final data = _ResidentData();
+      final repo = repoFor(
+        await expiredSession(),
+        MockClient((request) async => _json({'error': 'invalid_refresh_token', 'message': 'x'}, 401)),
+        data: data,
+      );
 
       await repo.currentSession();
-      await pumpEventQueue();
 
-      expect(cache.values.keys.where((k) => k.startsWith('home.account-1.')), isEmpty);
-      expect(cache.values.keys.where((k) => k.startsWith('home.account-2.')), hasLength(Memory.sections.length));
+      expect(data.purges, [null]);
     });
+
+    test('a refresh answered after sign-out does not bring the session back', () async {
+      final store = await expiredSession();
+      final answer = Completer<http.Response>();
+      final repo = repoFor(
+        store,
+        MockClient((request) async => request.url.path.endsWith('/refresh') ? answer.future : _json({}, 200)),
+      );
+
+      final asked = repo.currentSession();
+      await pumpEventQueue();
+      await repo.logout();
+      answer.complete(_json({'access_token': 'new', 'refresh_token': 'newer', 'expires_at': DateTime(2099).toIso8601String()}, 200));
+
+      expect(await asked, isNull);
+      expect(await repo.storedSession(), isNull);
+    });
+
+    for (final status in [200, 401]) {
+      test('a refresh answered with $status after someone else signed in leaves their session alone', () async {
+        final store = await expiredSession();
+        final answer = Completer<http.Response>();
+        final repo = repoFor(store, MockClient((request) async => answer.future));
+
+        final asked = repo.currentSession();
+        await pumpEventQueue();
+        await store.write('pavio.refresh_token', 'theirs');
+        await store.write('pavio.user', jsonEncode({'user_id': 'account-2', 'name': 'Bina', 'role': 'tenant', 'connected': true}));
+        answer.complete(_json({'access_token': 'new', 'refresh_token': 'newer', 'expires_at': DateTime(2099).toIso8601String()}, status));
+
+        expect((await asked)!.user.userId, 'account-2');
+        expect(await store.read('pavio.refresh_token'), 'theirs');
+      });
+    }
 
     test('gives the session back without asking while the token is still good', () async {
       final store = await expiredSession();
@@ -292,67 +322,60 @@ void main() {
       expect(await repo.currentSession(), isNull);
     });
 
-    test('forgets what Home kept for that resident, and only that resident', () async {
+    for (final (how, data) in [('fails', _ResidentData(fail: true)), ('never finishes', _ResidentData(hang: true))]) {
+      test('signs out even when removing the saved copies $how', () async {
+        final store = _InMemorySecureStore();
+        await store.write('pavio.access_token', 'a');
+        await store.write('pavio.refresh_token', 'r');
+        await store.write('pavio.user', jsonEncode({'user_id': 'account-1', 'name': 'Amit', 'role': 'tenant', 'connected': true}));
+        final repo = AuthRepository(
+          apiClient: ApiClient(httpClient: MockClient((request) async => http.Response('{}', 200))),
+          sessionStore: SessionStore(storage: store),
+          residentData: data,
+        );
+
+        await repo.logout();
+
+        expect(await repo.currentSession(), isNull);
+      });
+    }
+
+    test('signs the phone out before telling the server', () async {
       final store = _InMemorySecureStore();
       await store.write('pavio.access_token', 'a');
       await store.write('pavio.refresh_token', 'r');
       await store.write('pavio.user', jsonEncode({'user_id': 'account-1', 'name': 'Amit', 'role': 'tenant', 'connected': true}));
-      final cache = _InMemoryCacheStore();
-      for (final name in Memory.sections) {
-        cache.values['home.account-1.$name'] = '{}';
-        cache.values['home.account-2.$name'] = '{}';
-      }
-
-      final client = MockClient((request) async => http.Response('{}', 200));
+      final data = _ResidentData();
+      // The server never answers, as when the app is closed while waiting.
       final repo = AuthRepository(
-        apiClient: ApiClient(httpClient: client),
+        apiClient: ApiClient(httpClient: MockClient((request) => Completer<http.Response>().future)),
         sessionStore: SessionStore(storage: store),
-        cacheStore: cache,
+        residentData: data,
       );
 
-      await repo.logout();
+      unawaited(repo.logout());
       await pumpEventQueue();
 
-      expect(cache.values.keys.where((k) => k.startsWith('home.account-1.')), isEmpty);
-      expect(cache.values.keys.where((k) => k.startsWith('home.account-2.')), hasLength(Memory.sections.length));
-    });
-
-    test('signs out even when the saved copies cannot be cleared', () async {
-      final store = _InMemorySecureStore();
-      await store.write('pavio.access_token', 'a');
-      await store.write('pavio.refresh_token', 'r');
-      await store.write('pavio.user', jsonEncode({'user_id': 'account-1', 'name': 'Amit', 'role': 'tenant', 'connected': true}));
-
-      final client = MockClient((request) async => http.Response('{}', 200));
-      final repo = AuthRepository(
-        apiClient: ApiClient(httpClient: client),
-        sessionStore: SessionStore(storage: store),
-        cacheStore: _BrokenCacheStore(),
-      );
-
-      await repo.logout();
-
-      expect(await repo.currentSession(), isNull);
+      expect(await repo.storedSession(), isNull);
+      expect(data.purges, [null]);
     });
   });
 }
 
-class _InMemoryCacheStore implements CacheStore {
-  final values = <String, String>{};
-  @override
-  Future<void> write(String key, String value) async => values[key] = value;
-  @override
-  Future<String?> read(String key) async => values[key];
-  @override
-  Future<void> delete(String key) async => values.remove(key);
-}
+class _ResidentData implements ResidentData {
+  _ResidentData({this.fail = false, this.hang = false});
 
-/// A store that fails, or never answers.
-class _BrokenCacheStore implements CacheStore {
+  final bool fail;
+  final bool hang;
+
+  /// Whose copies each purge was told to keep.
+  final purges = <String?>[];
+
   @override
-  Future<void> write(String key, String value) async => throw StateError('broken');
-  @override
-  Future<String?> read(String key) async => throw StateError('broken');
-  @override
-  Future<void> delete(String key) => Completer<void>().future;
+  Future<void> purge({String? keep}) {
+    purges.add(keep);
+    if (fail) return Future.error(StateError('broken'));
+    if (hang) return Completer<void>().future;
+    return Future.value();
+  }
 }

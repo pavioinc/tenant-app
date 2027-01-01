@@ -106,6 +106,7 @@ class _ContactsScreenState extends State<ContactsScreen> {
       if (session == null) throw StateError('no active session');
       final result = await fetchWithCache<List<Contact>>(
         cache: _cache,
+        residentId: session.user.userId,
         cacheKey: 'contacts',
         fetchNetwork: () => _contacts.list(session.accessToken),
         toJson: (items) => items.map((c) => c.toJson()).toList(),

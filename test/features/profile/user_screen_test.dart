@@ -435,7 +435,7 @@ void main() {
     final auth = await _connectedAuth();
     final cache = _InMemoryCacheStore();
     await cache.write(
-      'profile',
+      'u.account-1.profile',
       jsonEncode({
         'data': _profileJson(),
         'cached_at': DateTime(2026, 8, 1, 9, 15).toIso8601String(),

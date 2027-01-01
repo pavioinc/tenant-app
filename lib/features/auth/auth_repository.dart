@@ -1,8 +1,7 @@
 import 'dart:async' show unawaited;
 import '../../core/api_client.dart';
-import '../../core/cache_store.dart';
 import '../../core/push_notifications.dart';
-import '../../core/remembered.dart';
+import '../../core/resident_data.dart';
 import '../../core/session_store.dart';
 
 /// Renters sign up directly with full name/email/password — a general Pavio platform
@@ -13,16 +12,16 @@ import '../../core/session_store.dart';
 /// beyond what's in the current session — [refreshConnectionStatus] is how the app picks
 /// up a manager having linked the renter in the meantime.
 class AuthRepository {
-  AuthRepository({ApiClient? apiClient, SessionStore? sessionStore, PushNotifications? pushNotifications, CacheStore? cacheStore})
+  AuthRepository({ApiClient? apiClient, SessionStore? sessionStore, PushNotifications? pushNotifications, ResidentData? residentData})
     : _api = apiClient ?? ApiClient(),
       _sessions = sessionStore ?? SessionStore(),
       _push = pushNotifications ?? PushNotifications(),
-      _cache = cacheStore ?? const SharedPreferencesCacheStore();
+      _residentData = residentData ?? const ResidentData();
 
   final ApiClient _api;
   final SessionStore _sessions;
   final PushNotifications _push;
-  final CacheStore _cache;
+  final ResidentData _residentData;
 
   Future<Session> signup({
     required String firstName,
@@ -59,8 +58,19 @@ class AuthRepository {
       user: TenantUser.fromJson(body['user'] as Map<String, dynamic>),
       accessTokenExpiresAt: DateTime.parse(body['expires_at'] as String),
     );
+    ResidentData.sessionStarted(session.user.userId);
     await _sessions.save(session);
+    // Someone else may have been signed in here without ever signing out.
+    unawaited(purgeSavedData(keep: session.user.userId));
     return session;
+  }
+
+  /// Removes what the phone keeps for anyone but [keep]; with no [keep], for everyone.
+  /// Never throws: signing in, signing out and starting the app do not depend on it.
+  Future<void> purgeSavedData({String? keep}) async {
+    try {
+      await _residentData.purge(keep: keep);
+    } catch (_) {}
   }
 
   Future<Session?>? _refreshInFlight;
@@ -88,7 +98,7 @@ class AuthRepository {
     final session = await _sessions.read();
     if (session == null) return null;
     if (_isFresh(session)) return session;
-    return _refreshInFlight ??= _refreshStaleSession().whenComplete(() => _refreshInFlight = null);
+    return _refreshInFlight ??= _refreshStaleSession(session).whenComplete(() => _refreshInFlight = null);
   }
 
   bool _isFresh(Session session) {
@@ -97,9 +107,11 @@ class AuthRepository {
     return DateTime.now().isBefore(expiresAt.subtract(const Duration(seconds: 30)));
   }
 
-  Future<Session?> _refreshStaleSession() async {
+  Future<Session?> _refreshStaleSession(Session stale) async {
     try {
-      return await rotateTokens();
+      return await _rotate(stale);
+    } on _SessionReplaced {
+      return _sessions.read();
     } on ApiException catch (e) {
       // Only a verdict on the refresh token itself ends the session: auth-service
       // answers 401 for one that is invalid, expired or already used, 403 for an account
@@ -109,11 +121,15 @@ class AuthRepository {
       if (e.statusCode != 400 && e.statusCode != 401 && e.statusCode != 403) rethrow;
       // The session is genuinely gone (past its 7-day TTL, revoked or reused). Clear it
       // so callers' existing "no active session" handling takes over, instead of
-      // retrying forever with tokens that will never work, and forget what Home kept for
+      // retrying forever with tokens that will never work, and remove what was saved for
       // that resident.
-      final gone = await _sessions.read();
+      final now = await _sessions.read();
+      // The refused token is no longer the saved one (signed out, or signed in again
+      // meanwhile), so the answer says nothing about the session there is now.
+      if (now == null || now.refreshToken != stale.refreshToken) return now;
+      ResidentData.sessionEnded(now.user.userId);
       await _sessions.clear();
-      if (gone != null) unawaited(Memory.forget(_cache, gone.user.userId));
+      unawaited(purgeSavedData());
       return null;
     }
     // Any other exception (connectivity failure mid-refresh) intentionally
@@ -131,6 +147,10 @@ class AuthRepository {
     if (current == null) {
       throw StateError('no active session to refresh');
     }
+    return _rotate(current);
+  }
+
+  Future<Session> _rotate(Session current) async {
     final refreshed = await _api.post('/api/auth/v1/refresh', {'refresh_token': current.refreshToken});
     final session = Session(
       accessToken: refreshed['access_token'] as String,
@@ -138,6 +158,7 @@ class AuthRepository {
       user: current.user,
       accessTokenExpiresAt: DateTime.parse(refreshed['expires_at'] as String),
     );
+    await _requireSaved(current.refreshToken);
     await _sessions.save(session);
     return session;
   }
@@ -156,8 +177,16 @@ class AuthRepository {
       user: TenantUser.fromJson(me),
       accessTokenExpiresAt: rotated.accessTokenExpiresAt,
     );
+    await _requireSaved(rotated.refreshToken);
     await _sessions.save(session);
     return session;
+  }
+
+  /// An answer that arrives after sign-out, or after another sign-in, must not put the
+  /// old session back.
+  Future<void> _requireSaved(String refreshToken) async {
+    final saved = await _sessions.read();
+    if (saved?.refreshToken != refreshToken) throw _SessionReplaced();
   }
 
   Future<void> changePassword({required String currentPassword, required String newPassword}) async {
@@ -185,20 +214,32 @@ class AuthRepository {
   }
 
   Future<void> logout() async {
-    final session = await _sessions.read();
+    Session? session;
+    try {
+      session = await _sessions.read();
+    } catch (_) {
+      // A session that cannot be read is still cleared below.
+    }
+    if (session != null) ResidentData.sessionEnded(session.user.userId);
+    // The phone is signed out first, so that closing the app while the server is being
+    // told leaves nobody signed in.
+    await _sessions.clear();
+    // Not waited for: signing out must never depend on it. Each resident's copies are
+    // kept apart anyway, and the app purges again when it starts.
+    unawaited(purgeSavedData());
     if (session != null) {
       try {
         await _api.post('/api/auth/v1/logout', {'refresh_token': session.refreshToken});
       } catch (_) {
-        // Best-effort — clear the local session regardless, same rationale as
+        // Best-effort — the local session is already gone, same rationale as
         // owner-dashboard's AccountMenu.onLogout.
       }
       await _push.unregister(session.accessToken);
-      // What Home kept for this resident goes with the session, so it is not left on a
-      // phone that someone else may sign in on. Not waited for: signing out must never
-      // depend on it, and each resident's copies are kept apart anyway.
-      unawaited(Memory.forget(_cache, session.user.userId));
     }
-    await _sessions.clear();
   }
+}
+
+/// The saved session changed while a request for it was on its way.
+class _SessionReplaced extends StateError {
+  _SessionReplaced() : super('the session has changed');
 }

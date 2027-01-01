@@ -4,7 +4,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:pavio_tenant_app/core/api_client.dart';
-import 'package:pavio_tenant_app/core/cache_store.dart';
 import 'package:pavio_tenant_app/core/session_store.dart';
 import 'package:pavio_tenant_app/features/auth/auth_repository.dart';
 import 'package:pavio_tenant_app/features/auth/login_screen.dart';
@@ -12,16 +11,6 @@ import 'package:pavio_tenant_app/features/home/home_screen.dart';
 import 'package:pavio_tenant_app/main.dart';
 
 class _SecureStore implements SecureStore {
-  final values = <String, String>{};
-  @override
-  Future<void> write(String key, String value) async => values[key] = value;
-  @override
-  Future<String?> read(String key) async => values[key];
-  @override
-  Future<void> delete(String key) async => values.remove(key);
-}
-
-class _Cache implements CacheStore {
   final values = <String, String>{};
   @override
   Future<void> write(String key, String value) async => values[key] = value;
@@ -66,7 +55,6 @@ Future<void> _open(
   final auth = AuthRepository(
     apiClient: ApiClient(httpClient: MockClient(server)),
     sessionStore: SessionStore(storage: store),
-    cacheStore: _Cache(),
   );
   await tester.pumpWidget(PavioTenantApp(authRepository: auth));
   await tester.pumpAndSettle();
@@ -142,7 +130,6 @@ void main() {
     final auth = AuthRepository(
       apiClient: ApiClient(httpClient: MockClient((_) async => _refused(401))),
       sessionStore: SessionStore(storage: _SecureStore()),
-      cacheStore: _Cache(),
     );
     await tester.pumpWidget(
       MaterialApp(home: HomeScreen(authRepository: auth)),

@@ -43,6 +43,7 @@ class _EmergencyContactsScreenState extends State<EmergencyContactsScreen> {
   late final CacheStore _cache = widget.cacheStore ?? const SecureCacheStore();
 
   String? _token;
+  String? _residentId;
   List<EmergencyContact> _items = [];
   bool _loading = true;
   bool _stale = false;
@@ -64,8 +65,10 @@ class _EmergencyContactsScreenState extends State<EmergencyContactsScreen> {
       final session = await _auth.currentSession();
       if (session == null) throw StateError('no active session');
       _token = session.accessToken;
+      _residentId = session.user.userId;
       final result = await fetchWithCache<List<EmergencyContact>>(
         cache: _cache,
+        residentId: _residentId!,
         cacheKey: 'emergency_contacts',
         fetchNetwork: () => _contacts.list(_token!),
         toJson: (items) => items.map((c) => c.toJson()).toList(),

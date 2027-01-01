@@ -329,7 +329,7 @@ void main() {
       testWidgets('saved data while offline, and its sheet', (tester) async {
         final cache = _InMemoryCacheStore();
         await cache.write(
-          'payments_invoices',
+          'u.account-1.payments_invoices',
           jsonEncode({
             'data': {
               'invoices': [_due],

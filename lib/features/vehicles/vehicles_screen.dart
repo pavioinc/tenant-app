@@ -54,6 +54,7 @@ class _VehiclesScreenState extends State<VehiclesScreen> {
       widget.cacheStore ?? const SharedPreferencesCacheStore();
 
   String? _token;
+  String? _residentId;
   List<Vehicle> _items = [];
 
   /// Null until it has loaded, and when it could not be: the vehicles show without it.
@@ -85,8 +86,10 @@ class _VehiclesScreenState extends State<VehiclesScreen> {
       final session = await _auth.currentSession();
       if (session == null) throw StateError('no active session');
       _token = session.accessToken;
+      _residentId = session.user.userId;
       final result = await fetchWithCache<List<Vehicle>>(
         cache: _cache,
+        residentId: _residentId!,
         cacheKey: 'vehicles',
         fetchNetwork: () => _vehicles.list(_token!),
         toJson: (items) => items.map((v) => v.toJson()).toList(),

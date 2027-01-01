@@ -260,7 +260,7 @@ void main() {
     final auth = await _connectedAuth();
     final cache = _InMemoryCacheStore();
     await cache.write(
-      'emergency_contacts',
+      'u.account-1.emergency_contacts',
       jsonEncode({
         'data': [
           {'contact_id': 'contact-1', 'name': 'Priya Kumar', 'phone': '+919888888888', 'relationship': 'Spouse'},

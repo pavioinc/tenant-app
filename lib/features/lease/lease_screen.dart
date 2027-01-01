@@ -113,6 +113,7 @@ class _LeaseScreenState extends State<LeaseScreen> {
   late final UrlOpener _urlOpener = widget.urlOpener ?? const RealUrlOpener();
 
   String? _token;
+  String? _residentId;
   RentalInfo? _rental;
   List<RenewalRequest> _requests = [];
   DateTime? _preferredEndDate;
@@ -142,9 +143,11 @@ class _LeaseScreenState extends State<LeaseScreen> {
       final session = await _auth.currentSession();
       if (session == null) throw StateError('no active session');
       _token = session.accessToken;
+      _residentId = session.user.userId;
       final results = await Future.wait([
         fetchWithCache<RentalInfo>(
           cache: _cache,
+          residentId: _residentId!,
           cacheKey: 'rental_info',
           fetchNetwork: () => _rentals.fetch(_token!),
           toJson: (r) => r.toJson(),
@@ -152,6 +155,7 @@ class _LeaseScreenState extends State<LeaseScreen> {
         ),
         fetchWithCache<List<RenewalRequest>>(
           cache: _cache,
+          residentId: _residentId!,
           cacheKey: 'renewal_requests',
           fetchNetwork: () => _renewals.list(_token!),
           toJson: (items) => items.map((r) => r.toJson()).toList(),
