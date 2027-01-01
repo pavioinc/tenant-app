@@ -515,4 +515,122 @@ void main() {
     answer.complete(http.Response('', 204));
     await tester.pumpAndSettle();
   });
+
+  // The Navigator already drops a second pointer tap while a dialog opens, so
+  // these two call the control's handler twice, as a second activation would.
+  testWidgets(
+    'Request parking pressed twice asks once, and Cancel can be undone',
+    (tester) async {
+      final posts = await showBike(
+        tester,
+        parkingOf({'state': 'none'}),
+        after: parkingOf({'state': 'requested', 'pass_id': 'pass-1'}),
+      );
+      final request = find.text('Request parking · ₹300 a month');
+
+      final button = tester.widget<TextButton>(
+        find.ancestor(of: request, matching: find.byType(TextButton)),
+      );
+      button.onPressed!();
+      button.onPressed!();
+      await tester.pumpAndSettle();
+      expect(find.byType(AlertDialog), findsOneWidget);
+
+      await tester.tap(find.text('Cancel'));
+      await tester.pumpAndSettle();
+      expect(posts, isEmpty);
+
+      await tester.tap(request);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Send request'));
+      await tester.pumpAndSettle();
+      expect(posts, hasLength(1));
+    },
+  );
+
+  testWidgets('two asks to stop parking ask once, and Cancel can be undone', (
+    tester,
+  ) async {
+    final posts = await showBike(
+      tester,
+      parkingOf({
+        'state': 'active',
+        'pass_id': 'pass-1',
+        'starts_on': '2027-01-10',
+        'stop_last_day': '2027-01-31',
+      }),
+    );
+
+    final menu = tester.widget<PopupMenuButton<String>>(
+      find.byType(PopupMenuButton<String>),
+    );
+    menu.onSelected!('stop');
+    menu.onSelected!('stop');
+    await tester.pumpAndSettle();
+    expect(find.byType(AlertDialog), findsOneWidget);
+
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+    expect(posts, isEmpty);
+
+    await tester.tap(find.byIcon(Icons.more_vert));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Stop parking…'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(TextButton, 'Stop parking'));
+    await tester.pumpAndSettle();
+    expect(posts, hasLength(1));
+  });
+
+  testWidgets('parking can be asked for again after a request that failed', (
+    tester,
+  ) async {
+    var sent = 0;
+    final client = MockClient((request) async {
+      if (request.method == 'POST') {
+        sent++;
+        throw const SocketException('offline');
+      }
+      if (request.url.path.endsWith('/parking')) {
+        return _json(parkingOf({'state': 'none'}), 200);
+      }
+      return _json({
+        'vehicles': [
+          {
+            'vehicle_id': 'vehicle-1',
+            'plate_number': 'KL07CE4412',
+            'vehicle_type': 'bike',
+          },
+        ],
+      }, 200);
+    });
+    await tester.pumpWidget(
+      _wrap(
+        VehiclesScreen(
+          authRepository: await _connectedAuth(),
+          vehiclesRepository: VehiclesRepository(
+            apiClient: ApiClient(httpClient: client),
+          ),
+          cacheStore: _InMemoryCacheStore(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    Future<void> ask() async {
+      await tester.tap(find.text('Request parking · ₹300 a month'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Send request'));
+      await tester.pumpAndSettle();
+      // The message lies over the row's button on a short screen.
+      tester
+          .state<ScaffoldMessengerState>(find.byType(ScaffoldMessenger))
+          .removeCurrentSnackBar();
+      await tester.pumpAndSettle();
+    }
+
+    await ask();
+    await ask();
+    expect(sent, 2);
+  });
 }

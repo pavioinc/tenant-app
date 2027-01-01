@@ -138,6 +138,10 @@ class _PaymentsScreenState extends State<PaymentsScreen> {
   UnbilledCharges? _unbilled;
   String Function(AppLocalizations)? _unbilledError;
   String? _payingInvoiceId;
+
+  /// An order is being made. Apart from [_payingInvoiceId], which waits on the
+  /// checkout to answer, so that a checkout that never does cannot stop paying.
+  bool _creatingOrder = false;
   bool _loading = true;
   bool _stale = false;
   DateTime? _lastSyncedAt;
@@ -262,7 +266,8 @@ class _PaymentsScreenState extends State<PaymentsScreen> {
   }
 
   Future<void> _pay(PendingInvoice invoice) async {
-    if (_token == null) return;
+    if (_token == null || _creatingOrder) return;
+    _creatingOrder = true;
     setState(() => _payingInvoiceId = invoice.invoiceId);
     try {
       final idempotencyKey =
@@ -317,6 +322,8 @@ class _PaymentsScreenState extends State<PaymentsScreen> {
       ScaffoldMessenger.of(
         context,
       ).showSnackBar(SnackBar(content: Text(context.l10n.paymentsStartFailed)));
+    } finally {
+      _creatingOrder = false;
     }
   }
 

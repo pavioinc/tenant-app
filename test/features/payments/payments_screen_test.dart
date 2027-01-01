@@ -43,6 +43,8 @@ class _FakeRazorpayCheckout implements RazorpayCheckout {
   CheckoutOrder? openedWith;
   bool succeed = true;
   String failureMessage = 'Payment cancelled';
+  bool answers = true;
+  int opened = 0;
 
   @override
   void open({
@@ -53,6 +55,8 @@ class _FakeRazorpayCheckout implements RazorpayCheckout {
     required void Function(String message) onError,
   }) {
     openedWith = order;
+    opened++;
+    if (!answers) return;
     if (succeed) {
       onSuccess();
     } else {
@@ -664,5 +668,133 @@ void main() {
 
     answer.complete();
     await tester.pumpAndSettle();
+  });
+
+  const orderJson = {
+    'payment_id': 'payment-1',
+    'invoice_id': 'invoice-1',
+    'razorpay_order_id': 'order_123',
+    'key_id': 'rzp_test_key',
+  };
+
+  /// One invoice to pay. Each order asked for is answered by [order].
+  Future<void> showInvoiceDue(
+    WidgetTester tester,
+    Future<http.Response> Function() order,
+    _FakeRazorpayCheckout checkout,
+  ) async {
+    final client = MockClient((request) async {
+      if (request.method == 'POST') return order();
+      if (request.url.path.endsWith('/charges')) {
+        return _json({'charges': [], 'unbilled_total': 0}, 200);
+      }
+      if (request.url.path.endsWith('/transactions')) {
+        return _json(_emptyTransactions, 200);
+      }
+      return _json({
+        'invoices': [_invoiceJson],
+        'total_due': 150000,
+      }, 200);
+    });
+    await tester.pumpWidget(
+      _wrap(
+        PaymentsScreen(
+          authRepository: await _connectedAuth(),
+          paymentsRepository: PaymentsRepository(
+            apiClient: ApiClient(httpClient: client),
+          ),
+          billingRepository: BillingRepository(
+            apiClient: ApiClient(httpClient: client),
+          ),
+          cacheStore: _InMemoryCacheStore(),
+          checkout: checkout,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+  }
+
+  /// Not pumpAndSettle: the Pay bar's spinner may still be turning.
+  Future<void> payFromTheSheet(WidgetTester tester) async {
+    await tester.tap(find.text('See the 1 invoice'));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    await tester.tap(find.text('Pay'));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+  }
+
+  testWidgets('no second order from the sheet while one is being made', (
+    tester,
+  ) async {
+    var asked = 0;
+    final answer = Completer<http.Response>();
+    final checkout = _FakeRazorpayCheckout();
+    await showInvoiceDue(tester, () {
+      asked++;
+      return answer.future;
+    }, checkout);
+
+    await tester.tap(find.text('Pay ₹1,500'));
+    await tester.pump();
+    await payFromTheSheet(tester);
+    expect(asked, 1);
+
+    answer.complete(_json(orderJson, 201));
+    await tester.pumpAndSettle();
+    expect(checkout.opened, 1);
+  });
+
+  final failedOrders = <String, Future<http.Response> Function()>{
+    'is refused': () async => _json({'message': 'Try later'}, 500),
+    'finds no connection': () async => throw const SocketException('offline'),
+    'has no key': () async => _json({...orderJson, 'key_id': null}, 201),
+  };
+  for (final failed in failedOrders.entries) {
+    testWidgets('paying works again after an order that ${failed.key}', (
+      tester,
+    ) async {
+      var asked = 0;
+      final checkout = _FakeRazorpayCheckout();
+      await showInvoiceDue(
+        tester,
+        () async => ++asked == 1 ? failed.value() : _json(orderJson, 201),
+        checkout,
+      );
+
+      await tester.tap(find.text('Pay ₹1,500'));
+      await tester.pumpAndSettle();
+      expect(checkout.opened, 0);
+      // The message lies over the Pay bar.
+      tester
+          .state<ScaffoldMessengerState>(find.byType(ScaffoldMessenger))
+          .removeCurrentSnackBar();
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Pay ₹1,500'));
+      await tester.pumpAndSettle();
+      expect(asked, 2);
+      expect(checkout.opened, 1);
+    });
+  }
+
+  testWidgets('paying works again after a checkout that never answers', (
+    tester,
+  ) async {
+    var asked = 0;
+    final checkout = _FakeRazorpayCheckout()..answers = false;
+    await showInvoiceDue(tester, () async {
+      asked++;
+      return _json(orderJson, 201);
+    }, checkout);
+
+    await tester.tap(find.text('Pay ₹1,500'));
+    await tester.pump();
+    await tester.pump();
+    expect(checkout.opened, 1);
+
+    await payFromTheSheet(tester);
+    expect(asked, 2);
+    expect(checkout.opened, 2);
   });
 }

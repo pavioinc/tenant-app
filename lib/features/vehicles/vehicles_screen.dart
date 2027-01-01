@@ -161,8 +161,19 @@ class _VehiclesScreenState extends State<VehiclesScreen> {
     context,
   ).showSnackBar(SnackBar(content: Text(message)));
 
-  Future<void> _changeParking(Future<Parking> Function() change) async {
+  /// Marks parking busy from the question to the answer, so that a second tap
+  /// cannot ask twice.
+  Future<void> _whileParkingBusy(Future<void> Function() action) async {
+    if (_parkingBusy) return;
     setState(() => _parkingBusy = true);
+    try {
+      await action();
+    } finally {
+      if (mounted) setState(() => _parkingBusy = false);
+    }
+  }
+
+  Future<void> _changeParking(Future<Parking> Function() change) async {
     try {
       final parking = await change();
       if (!mounted) return;
@@ -175,12 +186,16 @@ class _VehiclesScreenState extends State<VehiclesScreen> {
     } catch (_) {
       if (!mounted) return;
       _say(context.l10n.vehiclesSendFailed);
-    } finally {
-      if (mounted) setState(() => _parkingBusy = false);
     }
   }
 
-  Future<void> _requestParking(Vehicle vehicle, VehicleParking parking) async {
+  Future<void> _requestParking(Vehicle vehicle, VehicleParking parking) =>
+      _whileParkingBusy(() => _confirmAndRequestParking(vehicle, parking));
+
+  Future<void> _confirmAndRequestParking(
+    Vehicle vehicle,
+    VehicleParking parking,
+  ) async {
     final l10n = context.l10n;
     final sure = await _confirm(
       title: l10n.vehiclesRequestTitle,
@@ -206,7 +221,13 @@ class _VehiclesScreenState extends State<VehiclesScreen> {
     });
   }
 
-  Future<void> _stopParking(Vehicle vehicle, VehicleParking parking) async {
+  Future<void> _stopParking(Vehicle vehicle, VehicleParking parking) =>
+      _whileParkingBusy(() => _confirmAndStopParking(vehicle, parking));
+
+  Future<void> _confirmAndStopParking(
+    Vehicle vehicle,
+    VehicleParking parking,
+  ) async {
     final requested = parking.state == 'requested';
     final lastDay = parking.stopLastDay;
     final notStarted =
@@ -315,6 +336,7 @@ class _VehiclesScreenState extends State<VehiclesScreen> {
       vehicle: vehicle,
       parking: parking,
       noSpace: mayAsk && full,
+      canRequest: mayAsk && !full,
       onRequest: mayAsk && !full && !_parkingBusy
           ? () => _requestParking(vehicle, parking)
           : null,
@@ -449,6 +471,7 @@ class _VehicleRow extends StatelessWidget {
     required this.onDelete,
     this.parking,
     this.noSpace = false,
+    this.canRequest = false,
     this.onRequest,
     this.onStop,
   });
@@ -456,6 +479,7 @@ class _VehicleRow extends StatelessWidget {
   final Vehicle vehicle;
   final VehicleParking? parking;
   final bool noSpace;
+  final bool canRequest;
   final VoidCallback? onRequest;
   final VoidCallback? onStop;
   final VoidCallback? onDelete;
@@ -515,7 +539,7 @@ class _VehicleRow extends StatelessWidget {
                   const SizedBox(height: 3),
                   Text(l10n.vehiclesNoSpace, style: PavioText.caption),
                 ],
-                if (onRequest != null)
+                if (canRequest)
                   TextButton(
                     onPressed: onRequest,
                     style: TextButton.styleFrom(
