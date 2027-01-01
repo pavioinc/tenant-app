@@ -300,8 +300,9 @@ class _WhenSegmentedControl extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Taller than 40 only where a label needs a second line.
     return Container(
-      height: 40,
+      constraints: const BoxConstraints(minHeight: 40),
       padding: const EdgeInsets.all(3),
       decoration: BoxDecoration(
         color: PavioColors.canvas,
@@ -334,22 +335,21 @@ class _WhenSegmentedControl extends StatelessWidget {
       onTap: () => onChanged(value),
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 120),
+        constraints: const BoxConstraints(minHeight: 34),
         alignment: Alignment.center,
         decoration: BoxDecoration(
           color: active ? PavioColors.white : null,
           borderRadius: BorderRadius.circular(PavioRadius.segment),
           boxShadow: active ? PavioElevation.e1 : null,
         ),
-        // Shrunk rather than cut where the word is wider than its half of the bar.
-        child: PavioShrink(
-          child: Text(
-            label,
-            textAlign: TextAlign.center,
-            style: PavioText.body.copyWith(
-              fontSize: 14,
-              fontWeight: FontWeight.w600,
-              color: active ? PavioColors.ink900 : PavioColors.ink500,
-            ),
+        // The whole label, count included, however large the text.
+        child: PavioWholeWords(
+          label,
+          textAlign: TextAlign.center,
+          style: PavioText.body.copyWith(
+            fontSize: 14,
+            fontWeight: FontWeight.w600,
+            color: active ? PavioColors.ink900 : PavioColors.ink500,
           ),
         ),
       ),

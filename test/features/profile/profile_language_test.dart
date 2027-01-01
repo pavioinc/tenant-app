@@ -226,6 +226,37 @@ void main() {
       _expectTranslated(tester);
     });
 
+    // A cut "Not verified" can read as "Verified", so the badge may never be cut.
+    testWidgets('$code: the verification badge is whole, with large text too', (tester) async {
+      final faults = <String>[];
+      for (final (status, label) in [
+        ('verified', words.profileVerified),
+        ('pending', words.profilePending),
+        ('failed', words.profileActionNeeded),
+        ('not_started', words.profileNotVerified),
+      ]) {
+        for (final scale in [1.0, 1.3, 2.0]) {
+          final screen = await _userScreen((request) async {
+            if (request.url.path.endsWith('/kyc/status')) return _json({'status': status}, 200);
+            return _json(_profile(), 200);
+          });
+          tester.view.physicalSize = const Size(320, 3000);
+          tester.view.devicePixelRatio = 1.0;
+          addTearDown(tester.view.reset);
+          tester.platformDispatcher.textScaleFactorTestValue = scale;
+          addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+          await tester.pumpWidget(const SizedBox());
+          await pumpInLanguage(tester, Theme(data: PavioTheme.light(), child: screen), code);
+          await tester.pumpAndSettle();
+          faults.addAll([
+            for (final fault in textFaults(tester, find.text(label)))
+              if (!fault.startsWith('broken word')) '$status x$scale $fault',
+          ]);
+        }
+      }
+      expect(faults, isEmpty);
+    });
+
     testWidgets('$code: account details, saving, and each verification state', (tester) async {
       var kyc = <String, dynamic>{'status': 'not_started'};
       var saveFails = false;

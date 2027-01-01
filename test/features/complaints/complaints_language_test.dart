@@ -200,6 +200,26 @@ void main() {
   for (final code in ['en', ..._codes]) {
     final l10n = lookupAppLocalizations(Locale(code));
 
+    testWidgets('$code: both tabs and their counts are whole, with large text too', (tester) async {
+      final faults = <String>[];
+      for (final (width, scale) in [(360.0, 1.0), (320.0, 1.3), (320.0, 2.0), (320.0, 3.0)]) {
+        _phone(tester);
+        tester.view.physicalSize = Size(width, 690);
+        tester.platformDispatcher.textScaleFactorTestValue = scale;
+        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+        await tester.pumpWidget(const SizedBox());
+        await pumpInLanguage(tester, await _list(_server([])), code);
+        await tester.pumpAndSettle();
+        for (final label in [l10n.complaintsOpenTab(0), l10n.complaintsResolvedTab(0)]) {
+          faults.addAll([
+            for (final fault in textFaults(tester, find.text(label)))
+              if (!fault.startsWith('broken word')) '$width x$scale $fault',
+          ]);
+        }
+      }
+      expect(faults, isEmpty);
+    });
+
     testWidgets('$code: the chosen category is shown whole', (tester) async {
       _phone(tester);
       await pumpInLanguage(tester, await _list(_server([])), code);

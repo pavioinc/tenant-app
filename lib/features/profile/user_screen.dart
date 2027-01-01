@@ -659,15 +659,11 @@ class _KycBadge extends StatelessWidget {
         color: tint,
         borderRadius: BorderRadius.circular(PavioRadius.pill),
       ),
-      // One word in some languages, and wider than the row leaves on a narrow phone.
-      child: PavioShrink(
-        child: Text(
-          _kycBadgeLabel(status?.status, context.l10n),
-          style: PavioText.caption.copyWith(
-            color: fg,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
+      // Never cut off: in Tamil "not" is at the end of the word, so a cut "Not verified" reads as
+      // "Verified". A word too wide for the row is drawn a little smaller, and then wraps.
+      child: PavioWholeWords(
+        _kycBadgeLabel(status?.status, context.l10n),
+        style: PavioText.caption.copyWith(color: fg, fontWeight: FontWeight.w600),
       ),
     );
   }
