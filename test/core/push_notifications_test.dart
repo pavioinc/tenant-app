@@ -35,12 +35,16 @@ class _Messaging implements PushMessaging {
   bool online = true;
   bool permitted = true;
   int deletions = 0;
+  Completer<void>? holdReady;
   Completer<void>? holdPermission;
   Completer<void>? holdToken;
   Completer<void>? holdDelete;
 
   @override
-  Future<bool> ready() async => true;
+  Future<bool> ready() async {
+    await holdReady?.future;
+    return true;
+  }
 
   @override
   Future<bool> requestPermission() async {
@@ -74,6 +78,7 @@ class _Server {
   final asked = <String>[];
   bool online = true;
   int refreshStatus = 200;
+  bool loseRegisterAnswer = false;
   Completer<void>? holdRegister;
   Completer<void>? holdEverything;
 
@@ -91,6 +96,7 @@ class _Server {
       if (request.method == 'POST') {
         await holdRegister?.future;
         owners[token] = who;
+        if (loseRegisterAnswer) throw http.ClientException('no answer');
       } else if (owners[token] == who) {
         owners.remove(token);
       }
@@ -370,6 +376,56 @@ void main() {
 
     test('when the same resident signs in again before the deletion ran', () async {
       await phone.signIn('asha');
+      final late = phone.messaging.holdReady = Completer<void>();
+      await phone.signOut();
+      phone.messaging.holdReady = null;
+
+      await phone.signIn('asha');
+      late.complete();
+      await pumpEventQueue();
+
+      expect(phone.messaging.deletions, 0);
+      expect(phone.messaging.token, 'token-1');
+      expect(phone.receivesFor, 'asha');
+    });
+
+    test('when the same resident is back and not yet registered again', () async {
+      await phone.signIn('asha');
+      final late = phone.messaging.holdReady = Completer<void>();
+      await phone.signOut();
+      phone.messaging.holdReady = null;
+      // The retry gets there first, so nothing is noted any more.
+      await phone.reopen();
+      expect(phone.messaging.deletions, 1);
+
+      phone.messaging.holdPermission = Completer<void>();
+      await phone.signIn('asha');
+      late.complete();
+      await pumpEventQueue();
+
+      expect(phone.messaging.deletions, 1);
+      phone.messaging.holdPermission!.complete();
+      await pumpEventQueue();
+      expect(phone.receivesFor, 'asha');
+    });
+
+    test('when they have registered before the last deletion runs', () async {
+      await phone.signIn('asha');
+      final late = phone.messaging.holdReady = Completer<void>();
+      await phone.signOut();
+      phone.messaging.holdReady = null;
+
+      await phone.signIn('bina');
+      late.complete();
+      await pumpEventQueue();
+
+      expect(phone.messaging.deletions, 1, reason: "asha's token only");
+      expect(phone.messaging.token, 'token-2');
+      expect(phone.receivesFor, 'bina');
+    });
+
+    test('when the same resident signs in again while the deletion is running', () async {
+      await phone.signIn('asha');
       phone.messaging.holdToken = Completer<void>();
       await phone.signOut();
 
@@ -410,5 +466,57 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(phone.messaging.token, isNull);
+  });
+
+  testWidgets('opening the app with nobody signed in retries the deletion', (tester) async {
+    SharedPreferences.setMockInitialValues({'pavio.push.registered_for': 'asha'});
+    phone.messaging.token = 'token-1';
+
+    await tester.pumpWidget(PavioTenantApp(authRepository: phone.app()));
+    await tester.pumpAndSettle();
+
+    expect(phone.messaging.token, isNull);
+  });
+
+  test('a phone with nothing noted still owes the deletion after an offline sign-out', () async {
+    await phone.signIn('asha');
+    // As on a phone registered by a version of the app that noted nothing.
+    await (await SharedPreferences.getInstance()).remove('pavio.push.registered_for');
+    phone.connection(false);
+    await phone.signOut();
+
+    phone.connection(true);
+    await phone.reopen();
+
+    expect(phone.messaging.token, isNull);
+  });
+
+  test('a registration that got no answer is still deleted later', () async {
+    phone.server.loseRegisterAnswer = true;
+    await phone.signIn('asha');
+    expect(phone.receivesFor, 'asha');
+
+    // The session goes without a sign-out, which would have noted it too.
+    phone.store.values.clear();
+    await phone.reopen();
+
+    expect(phone.messaging.token, isNull);
+  });
+
+  // Last, as a turn that never ends would hold up every test after it.
+  testWidgets('a server that never answers does not hold up the deletion', (tester) async {
+    final answer = phone.server.holdRegister = Completer<void>();
+    unawaited(phone.signIn('asha'));
+    await tester.pump();
+    unawaited(phone.signOut());
+    await tester.pump();
+    expect(phone.messaging.token, 'token-1', reason: 'the deletion waits its turn');
+
+    await tester.pump(const Duration(seconds: 15));
+    await tester.pump();
+
+    expect(phone.messaging.token, isNull);
+    answer.complete();
+    await tester.pump();
   });
 }
