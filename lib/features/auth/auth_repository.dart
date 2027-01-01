@@ -127,8 +127,8 @@ class AuthRepository {
       // The refused token is no longer the saved one (signed out, or signed in again
       // meanwhile), so the answer says nothing about the session there is now.
       if (now == null || now.refreshToken != stale.refreshToken) return now;
+      if (!await _sessions.clearIf(stale.refreshToken)) return _sessions.read();
       ResidentData.sessionEnded(now.user.userId);
-      await _sessions.clear();
       unawaited(purgeSavedData());
       return null;
     }
@@ -158,8 +158,7 @@ class AuthRepository {
       user: current.user,
       accessTokenExpiresAt: DateTime.parse(refreshed['expires_at'] as String),
     );
-    await _requireSaved(current.refreshToken);
-    await _sessions.save(session);
+    await _replace(current.refreshToken, session);
     return session;
   }
 
@@ -177,16 +176,14 @@ class AuthRepository {
       user: TenantUser.fromJson(me),
       accessTokenExpiresAt: rotated.accessTokenExpiresAt,
     );
-    await _requireSaved(rotated.refreshToken);
-    await _sessions.save(session);
+    await _replace(rotated.refreshToken, session);
     return session;
   }
 
   /// An answer that arrives after sign-out, or after another sign-in, must not put the
   /// old session back.
-  Future<void> _requireSaved(String refreshToken) async {
-    final saved = await _sessions.read();
-    if (saved?.refreshToken != refreshToken) throw _SessionReplaced();
+  Future<void> _replace(String refreshToken, Session session) async {
+    if (!await _sessions.replace(refreshToken, session)) throw _SessionReplaced();
   }
 
   Future<void> changePassword({required String currentPassword, required String newPassword}) async {

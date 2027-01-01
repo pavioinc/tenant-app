@@ -274,6 +274,30 @@ void main() {
       expect(await repo.storedSession(), isNull);
     });
 
+    test('a sign-out that starts while the new tokens are being saved still signs out', () async {
+      // Starts the sign-out a step later each time, so that it falls across the whole save.
+      for (var step = 0; step < 150; step++) {
+        final store = await expiredSession();
+        final answer = Completer<http.Response>();
+        final repo = repoFor(
+          store,
+          MockClient((request) async => request.url.path.endsWith('/refresh') ? answer.future : _json({}, 200)),
+        );
+
+        final asked = repo.currentSession();
+        await pumpEventQueue();
+        answer.complete(_json({'access_token': 'new', 'refresh_token': 'newer', 'expires_at': DateTime(2099).toIso8601String()}, 200));
+        for (var i = 0; i < step; i++) {
+          await Future<void>.microtask(() {});
+        }
+        await repo.logout();
+        await asked;
+        await pumpEventQueue();
+
+        expect(await repo.storedSession(), isNull, reason: 'sign-out $step steps after the answer');
+      }
+    });
+
     for (final status in [200, 401]) {
       test('a refresh answered with $status after someone else signed in leaves their session alone', () async {
         final store = await expiredSession();

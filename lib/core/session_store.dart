@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
@@ -102,7 +103,43 @@ class SessionStore {
   static const _userKey = 'pavio.user';
   static const _accessTokenExpiresAtKey = 'pavio.access_token_expires_at';
 
-  Future<void> save(Session session) async {
+  /// Set while a change to the saved session is under way. Changes take turns, so that a
+  /// sign-out cannot land in the middle of a save and leave the session behind. Shared by all
+  /// instances, because each screen may make its own.
+  static Future<void>? _busy;
+
+  static Future<T> _inTurn<T>(Future<T> Function() change) async {
+    while (_busy != null) {
+      await _busy;
+    }
+    final done = Completer<void>();
+    _busy = done.future;
+    try {
+      return await change();
+    } finally {
+      _busy = null;
+      done.complete();
+    }
+  }
+
+  Future<void> save(Session session) => _inTurn(() => _write(session));
+
+  /// Saves [session] only if the saved refresh token is still [refreshToken]. False when
+  /// the resident has signed out, or signed in again, meanwhile.
+  Future<bool> replace(String refreshToken, Session session) => _inTurn(() async {
+    if ((await read())?.refreshToken != refreshToken) return false;
+    await _write(session);
+    return true;
+  });
+
+  /// Clears the session only if the saved refresh token is still [refreshToken].
+  Future<bool> clearIf(String refreshToken) => _inTurn(() async {
+    if ((await read())?.refreshToken != refreshToken) return false;
+    await _delete();
+    return true;
+  });
+
+  Future<void> _write(Session session) async {
     await _storage.write(_accessTokenKey, session.accessToken);
     await _storage.write(_refreshTokenKey, session.refreshToken);
     await _storage.write(_userKey, jsonEncode(session.user.toJson()));
@@ -134,7 +171,9 @@ class SessionStore {
     );
   }
 
-  Future<void> clear() async {
+  Future<void> clear() => _inTurn(_delete);
+
+  Future<void> _delete() async {
     await _storage.delete(_accessTokenKey);
     await _storage.delete(_refreshTokenKey);
     await _storage.delete(_userKey);
