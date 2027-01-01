@@ -102,7 +102,12 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
   String? _residentId;
   List<TenantDocument> _items = [];
   bool _loading = true;
+  /// The file picker is open.
+  bool _picking = false;
   bool _uploading = false;
+
+  /// A row's action (download, share or delete) is on its way.
+  bool _busy = false;
   bool _stale = false;
   DateTime? _lastSyncedAt;
   String Function(AppLocalizations l10n)? _error;
@@ -149,17 +154,19 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
   }
 
   Future<void> _upload() async {
-    if (_token == null) return;
-    final picked = await _filePicker.pickDocument();
-    if (picked == null || !mounted) return;
-    setState(() => _uploading = true);
+    if (_token == null || _picking || _uploading) return;
+    setState(() => _picking = true);
     try {
+      final picked = await _filePicker.pickDocument();
+      if (picked == null || !mounted) return;
+      setState(() => _uploading = true);
       await _documents.upload(
         _token!,
         label: picked.name,
         contentType: picked.contentType,
         bytes: picked.bytes,
       );
+      if (!mounted) return;
       await _load();
     } on ApiException catch (e) {
       if (!mounted) return;
@@ -172,12 +179,18 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
         SnackBar(content: Text(context.l10n.documentsUploadFailed)),
       );
     } finally {
-      if (mounted) setState(() => _uploading = false);
+      if (mounted) {
+        setState(() {
+          _picking = false;
+          _uploading = false;
+        });
+      }
     }
   }
 
   Future<void> _download(TenantDocument document) async {
-    if (_token == null) return;
+    if (_token == null || _busy) return;
+    setState(() => _busy = true);
     try {
       final url = await _documents.downloadUrl(_token!, document.documentId);
       await _urlOpener.open(url);
@@ -186,11 +199,14 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(context.l10n.documentsOpenFailed)),
       );
+    } finally {
+      if (mounted) setState(() => _busy = false);
     }
   }
 
   Future<void> _share(TenantDocument document) async {
-    if (_token == null) return;
+    if (_token == null || _busy) return;
+    setState(() => _busy = true);
     try {
       final url = await _documents.downloadUrl(_token!, document.documentId);
       await _shareService.shareUrl(url);
@@ -199,11 +215,22 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(context.l10n.documentsShareFailed)),
       );
+    } finally {
+      if (mounted) setState(() => _busy = false);
     }
   }
 
   Future<void> _delete(TenantDocument document) async {
-    if (_token == null) return;
+    if (_token == null || _busy) return;
+    setState(() => _busy = true);
+    try {
+      await _confirmAndDelete(document);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _confirmAndDelete(TenantDocument document) async {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
@@ -222,7 +249,7 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
         ],
       ),
     );
-    if (confirmed != true) return;
+    if (confirmed != true || !mounted) return;
     try {
       await _documents.delete(_token!, document.documentId);
       if (!mounted) return;
@@ -322,6 +349,7 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
                                       ) ...[
                                         _DocumentRow(
                                           document: _items[i],
+                                          enabled: !_busy,
                                           onMenuSelected: (action) =>
                                               _onMenuSelected(
                                                 action,
@@ -351,7 +379,7 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
                   ),
                   _UploadBar(
                     uploading: _uploading,
-                    onPressed: _uploading ? null : _upload,
+                    onPressed: _picking || _uploading ? null : _upload,
                   ),
                 ],
               ),
@@ -361,9 +389,14 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
 }
 
 class _DocumentRow extends StatelessWidget {
-  const _DocumentRow({required this.document, required this.onMenuSelected});
+  const _DocumentRow({
+    required this.document,
+    required this.enabled,
+    required this.onMenuSelected,
+  });
 
   final TenantDocument document;
+  final bool enabled;
   final ValueChanged<String> onMenuSelected;
 
   @override
@@ -422,6 +455,7 @@ class _DocumentRow extends StatelessWidget {
             ),
           ),
           PopupMenuButton<String>(
+            enabled: enabled,
             icon: const Icon(Icons.more_vert, color: PavioColors.ink500),
             color: PavioColors.ink900,
             shape: RoundedRectangleBorder(

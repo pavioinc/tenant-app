@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'package:material_ui/material_ui.dart';
@@ -612,4 +613,56 @@ void main() {
       expect(find.textContaining('Showing saved data from'), findsOneWidget);
     },
   );
+
+  testWidgets('a double tap on Download PDF asks for it once', (tester) async {
+    final auth = await _connectedAuth();
+    final billing = _billingClient();
+    var asked = 0;
+    final answer = Completer<void>();
+    final counting = MockClient((request) async {
+      if (request.url.path.endsWith('/pdf')) {
+        asked++;
+        await answer.future;
+      }
+      final response = await billing.get(
+        request.url,
+        headers: request.headers,
+      );
+      return http.Response.bytes(
+        response.bodyBytes,
+        response.statusCode,
+        headers: response.headers,
+      );
+    });
+    await tester.pumpWidget(
+      _wrap(
+        PaymentsScreen(
+          authRepository: auth,
+          paymentsRepository: PaymentsRepository(
+            apiClient: ApiClient(httpClient: _clientFor()),
+          ),
+          billingRepository: BillingRepository(
+            apiClient: ApiClient(httpClient: counting),
+          ),
+          cacheStore: _InMemoryCacheStore(),
+          urlOpener: _FakeUrlOpener(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('All invoices'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('₹8,040'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Download PDF'));
+    await tester.tap(find.text('Download PDF'));
+    await tester.pump();
+    await tester.tap(find.text('Download PDF'), warnIfMissed: false);
+    await tester.pump();
+    expect(asked, 1);
+
+    answer.complete();
+    await tester.pumpAndSettle();
+  });
 }

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'package:material_ui/material_ui.dart';
@@ -457,5 +458,61 @@ void main() {
       findsOneWidget,
     );
     expect(find.textContaining('Request parking'), findsNothing);
+  });
+
+  testWidgets('a vehicle asked to be deleted twice is deleted once', (
+    tester,
+  ) async {
+    final auth = await _connectedAuth();
+    var sent = 0;
+    final answer = Completer<http.Response>();
+    final client = MockClient((request) {
+      if (request.method == 'DELETE') {
+        sent++;
+        return answer.future;
+      }
+      return Future.value(
+        _json({
+          'vehicles': [
+            {
+              'vehicle_id': 'vehicle-1',
+              'plate_number': 'KA01AB1234',
+              'vehicle_type': 'car',
+              'color': null,
+            },
+          ],
+        }, 200),
+      );
+    });
+    await tester.pumpWidget(
+      _wrap(
+        VehiclesScreen(
+          authRepository: auth,
+          vehiclesRepository: VehiclesRepository(
+            apiClient: ApiClient(httpClient: client),
+          ),
+          cacheStore: _InMemoryCacheStore(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    Future<void> ask() async {
+      await tester.tap(find.byIcon(Icons.more_vert));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Delete…'), warnIfMissed: false);
+      await tester.pumpAndSettle();
+      // No question while one vehicle is already being deleted.
+      if (find.text('Remove').evaluate().isEmpty) return;
+      await tester.tap(find.text('Remove'));
+      await tester.pumpAndSettle();
+    }
+
+    await ask();
+    await ask();
+    expect(sent, 1);
+
+    answer.complete(http.Response('', 204));
+    await tester.pumpAndSettle();
   });
 }

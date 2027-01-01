@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'package:material_ui/material_ui.dart';
@@ -358,5 +359,101 @@ void main() {
 
     expect(find.text('Priya Friend'), findsOneWidget);
     expect(find.textContaining('Showing saved data from'), findsOneWidget);
+  });
+
+  testWidgets('a double tap on delete removes the guest once', (tester) async {
+    _useTallSurface(tester);
+    final auth = await _connectedAuth();
+    var sent = 0;
+    final answer = Completer<http.Response>();
+    final client = MockClient((request) {
+      if (request.method == 'DELETE') {
+        sent++;
+        return answer.future;
+      }
+      return Future.value(
+        _json({
+          'guests': [
+            {
+              'guest_id': 'guest-1',
+              'name': 'Priya Friend',
+              'phone': null,
+              'visit_date': '2026-08-20',
+              'notes': null,
+              'status': 'expected',
+            },
+          ],
+        }, 200),
+      );
+    });
+    await tester.pumpWidget(
+      _wrap(
+        GuestsScreen(
+          authRepository: auth,
+          guestsRepository: GuestsRepository(
+            apiClient: ApiClient(httpClient: client),
+          ),
+          cacheStore: _InMemoryCacheStore(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final delete = find.byIcon(Icons.delete_outline);
+
+    await tester.tap(delete);
+    await tester.tap(delete);
+    await tester.pumpAndSettle();
+    expect(find.text('Remove'), findsOneWidget, reason: 'one question, not two');
+    await tester.tap(find.text('Remove'));
+    await tester.pumpAndSettle();
+
+    // Again while the request is on its way.
+    await tester.tap(delete);
+    await tester.pumpAndSettle();
+    expect(find.text('Remove'), findsNothing);
+    expect(sent, 1);
+
+    answer.complete(http.Response('', 204));
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('delete works again after Cancel', (tester) async {
+    _useTallSurface(tester);
+    final auth = await _connectedAuth();
+    final client = MockClient(
+      (request) async => _json({
+        'guests': [
+          {
+            'guest_id': 'guest-1',
+            'name': 'Priya Friend',
+            'phone': null,
+            'visit_date': '2026-08-20',
+            'notes': null,
+            'status': 'expected',
+          },
+        ],
+      }, 200),
+    );
+    await tester.pumpWidget(
+      _wrap(
+        GuestsScreen(
+          authRepository: auth,
+          guestsRepository: GuestsRepository(
+            apiClient: ApiClient(httpClient: client),
+          ),
+          cacheStore: _InMemoryCacheStore(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byIcon(Icons.delete_outline));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byIcon(Icons.delete_outline));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Remove'), findsOneWidget);
   });
 }

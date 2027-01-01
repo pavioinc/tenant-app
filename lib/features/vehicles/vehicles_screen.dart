@@ -61,6 +61,7 @@ class _VehiclesScreenState extends State<VehiclesScreen> {
   Parking? _parking;
   bool _parkingFailed = false;
   bool _parkingBusy = false;
+  bool _deleting = false;
 
   /// Kept until the request goes through, so that trying again cannot make two.
   final _requestKeys = <String, String>{};
@@ -227,11 +228,20 @@ class _VehiclesScreenState extends State<VehiclesScreen> {
   }
 
   Future<void> _delete(Vehicle vehicle) async {
-    if (_token == null) return;
+    if (_token == null || _deleting) return;
     if (_parking?.byVehicle[vehicle.vehicleId]?.state == 'requested') {
       _say(context.l10n.vehiclesWithdrawFirst);
       return;
     }
+    setState(() => _deleting = true);
+    try {
+      await _confirmAndDelete(vehicle);
+    } finally {
+      if (mounted) setState(() => _deleting = false);
+    }
+  }
+
+  Future<void> _confirmAndDelete(Vehicle vehicle) async {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
@@ -250,7 +260,7 @@ class _VehiclesScreenState extends State<VehiclesScreen> {
         ],
       ),
     );
-    if (confirmed != true) return;
+    if (confirmed != true || !mounted) return;
     try {
       await _vehicles.delete(_token!, vehicle.vehicleId);
       if (!mounted) return;
@@ -315,7 +325,7 @@ class _VehiclesScreenState extends State<VehiclesScreen> {
               (parking.state == 'requested' || parking.stopLastDay != null)
           ? () => _stopParking(vehicle, parking)
           : null,
-      onDelete: () => _delete(vehicle),
+      onDelete: _deleting ? null : () => _delete(vehicle),
     );
   }
 
@@ -448,7 +458,7 @@ class _VehicleRow extends StatelessWidget {
   final bool noSpace;
   final VoidCallback? onRequest;
   final VoidCallback? onStop;
-  final VoidCallback onDelete;
+  final VoidCallback? onDelete;
 
   @override
   Widget build(BuildContext context) {
@@ -530,7 +540,7 @@ class _VehicleRow extends StatelessWidget {
               borderRadius: BorderRadius.circular(PavioRadius.lg),
             ),
             onSelected: (value) =>
-                value == 'stop' ? onStop?.call() : onDelete(),
+                value == 'stop' ? onStop?.call() : onDelete?.call(),
             itemBuilder: (context) => [
               if (onStop != null)
                 PopupMenuItem<String>(
@@ -560,6 +570,7 @@ class _VehicleRow extends StatelessWidget {
                 ),
               PopupMenuItem<String>(
                 value: 'delete',
+                enabled: onDelete != null,
                 height: 46,
                 child: Row(
                   children: [

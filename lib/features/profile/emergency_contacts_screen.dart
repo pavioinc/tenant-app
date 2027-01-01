@@ -46,6 +46,8 @@ class _EmergencyContactsScreenState extends State<EmergencyContactsScreen> {
   String? _residentId;
   List<EmergencyContact> _items = [];
   bool _loading = true;
+  /// A delete or a change of primary contact is on its way.
+  bool _busy = false;
   bool _stale = false;
   DateTime? _lastSyncedAt;
   String Function(AppLocalizations l10n)? _error;
@@ -92,7 +94,8 @@ class _EmergencyContactsScreenState extends State<EmergencyContactsScreen> {
   }
 
   Future<void> _delete(EmergencyContact contact) async {
-    if (_token == null) return;
+    if (_token == null || _busy) return;
+    setState(() => _busy = true);
     try {
       await _contacts.delete(_token!, contact.contactId);
       if (!mounted) return;
@@ -111,6 +114,8 @@ class _EmergencyContactsScreenState extends State<EmergencyContactsScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(context.l10n.profileRemoveFailed)),
       );
+    } finally {
+      if (mounted) setState(() => _busy = false);
     }
   }
 
@@ -118,11 +123,12 @@ class _EmergencyContactsScreenState extends State<EmergencyContactsScreen> {
   /// new primary also clears whichever contact was primary before, and re-fetching is the
   /// simplest way to reflect that server-side side effect correctly.
   Future<void> _setPrimary(EmergencyContact contact) async {
-    if (_token == null) return;
+    if (_token == null || _busy) return;
+    setState(() => _busy = true);
     try {
       await _contacts.setPrimary(_token!, contact.contactId);
       if (!mounted) return;
-      _load();
+      await _load();
     } on ApiException catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(
@@ -133,6 +139,8 @@ class _EmergencyContactsScreenState extends State<EmergencyContactsScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(context.l10n.profileUpdateFailed)),
       );
+    } finally {
+      if (mounted) setState(() => _busy = false);
     }
   }
 
@@ -219,7 +227,11 @@ class _EmergencyContactsScreenState extends State<EmergencyContactsScreen> {
                               itemBuilder: (context, index) {
                                 final item = _items[index];
                                 return InkWell(
-                                  onTap: () => _openEditSheet(item),
+                                  // Also off while busy: a tap on a button that
+                                  // is off would otherwise open the card.
+                                  onTap: _busy
+                                      ? null
+                                      : () => _openEditSheet(item),
                                   borderRadius: BorderRadius.circular(
                                     PavioRadius.card,
                                   ),
@@ -316,8 +328,11 @@ class _EmergencyContactsScreenState extends State<EmergencyContactsScreen> {
                                                           MaterialTapTargetSize
                                                               .shrinkWrap,
                                                     ),
-                                                    onPressed: () =>
-                                                        _setPrimary(item),
+                                                    onPressed: _busy
+                                                        ? null
+                                                        : () => _setPrimary(
+                                                            item,
+                                                          ),
                                                     child: Text(
                                                       l10n.profileSetPrimary,
                                                     ),
@@ -333,7 +348,9 @@ class _EmergencyContactsScreenState extends State<EmergencyContactsScreen> {
                                             color: PavioColors.negativeFg,
                                           ),
                                           tooltip: l10n.profileDelete,
-                                          onPressed: () => _delete(item),
+                                          onPressed: _busy
+                                              ? null
+                                              : () => _delete(item),
                                         ),
                                       ],
                                     ),

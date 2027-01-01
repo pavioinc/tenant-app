@@ -144,25 +144,6 @@ class InvoiceDetailScreen extends StatelessWidget {
   final String invoiceId;
   final UrlOpener urlOpener;
 
-  Future<void> _openPdf(BuildContext context) async {
-    final messenger = ScaffoldMessenger.of(context);
-    final l10n = context.l10n;
-    try {
-      final opened = await urlOpener.open(
-        await billing.invoicePdfUrl(token, invoiceId),
-      );
-      if (!opened) {
-        messenger.showSnackBar(
-          SnackBar(content: Text(l10n.paymentsPdfOpenFailed)),
-        );
-      }
-    } catch (_) {
-      messenger.showSnackBar(
-        SnackBar(content: Text(l10n.paymentsPdfGetFailed)),
-      );
-    }
-  }
-
   Widget _row(
     String label,
     int amount, {
@@ -225,14 +206,68 @@ class InvoiceDetailScreen extends StatelessWidget {
               padding: EdgeInsets.zero,
             ),
             const SizedBox(height: PavioSpacing.s24),
-            OutlinedButton.icon(
-              onPressed: () => _openPdf(context),
-              icon: const Icon(Icons.picture_as_pdf_outlined),
-              label: Text(context.l10n.paymentsDownloadPdf),
+            _PdfButton(
+              billing: billing,
+              token: token,
+              invoiceId: invoiceId,
+              urlOpener: urlOpener,
             ),
           ],
         ),
       ),
+    );
+  }
+}
+
+class _PdfButton extends StatefulWidget {
+  const _PdfButton({
+    required this.billing,
+    required this.token,
+    required this.invoiceId,
+    required this.urlOpener,
+  });
+
+  final BillingRepository billing;
+  final String token;
+  final String invoiceId;
+  final UrlOpener urlOpener;
+
+  @override
+  State<_PdfButton> createState() => _PdfButtonState();
+}
+
+class _PdfButtonState extends State<_PdfButton> {
+  bool _opening = false;
+
+  Future<void> _openPdf() async {
+    if (_opening) return;
+    setState(() => _opening = true);
+    final messenger = ScaffoldMessenger.of(context);
+    final l10n = context.l10n;
+    try {
+      final opened = await widget.urlOpener.open(
+        await widget.billing.invoicePdfUrl(widget.token, widget.invoiceId),
+      );
+      if (!opened) {
+        messenger.showSnackBar(
+          SnackBar(content: Text(l10n.paymentsPdfOpenFailed)),
+        );
+      }
+    } catch (_) {
+      messenger.showSnackBar(
+        SnackBar(content: Text(l10n.paymentsPdfGetFailed)),
+      );
+    } finally {
+      if (mounted) setState(() => _opening = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return OutlinedButton.icon(
+      onPressed: _opening ? null : _openPdf,
+      icon: const Icon(Icons.picture_as_pdf_outlined),
+      label: Text(context.l10n.paymentsDownloadPdf),
     );
   }
 }

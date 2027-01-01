@@ -108,6 +108,29 @@ Future<void> _tapMenuAction(WidgetTester tester, String label) async {
   await tester.pumpAndSettle();
 }
 
+class _SlowFilePicker implements FilePickerService {
+  final answer = Completer<PickedFile?>();
+  var opened = 0;
+
+  @override
+  Future<PickedFile?> pickDocument() {
+    opened++;
+    return answer.future;
+  }
+}
+
+const _oneDocument = {
+  'documents': [
+    {
+      'document_id': 'document-1',
+      'label': 'lease.pdf',
+      'content_type': 'application/pdf',
+      'uploaded_at': '2026-03-04T00:00:00Z',
+      'status': 'not_reviewed',
+    },
+  ],
+};
+
 void main() {
   testWidgets(
     'shows a shimmer list skeleton while loading, not a bare spinner (1l mock)',
@@ -535,4 +558,102 @@ void main() {
     expect(find.text('Aadhaar card'), findsOneWidget);
     expect(find.textContaining('Showing saved data from'), findsOneWidget);
   });
+
+  testWidgets('a double tap on Upload picks and sends one file', (tester) async {
+    final auth = await _connectedAuth();
+    var sent = 0;
+    final client = MockClient((request) async {
+      if (request.method != 'POST') return _json({'documents': []}, 200);
+      sent++;
+      return _json({
+        'document_id': 'document-1',
+        'label': 'aadhaar.pdf',
+        'content_type': 'application/pdf',
+        'uploaded_at': '2026-08-18T00:00:00Z',
+        'status': 'not_reviewed',
+      }, 201);
+    });
+    final picker = _SlowFilePicker();
+    await tester.pumpWidget(
+      _wrap(
+        DocumentsScreen(
+          authRepository: auth,
+          documentsRepository: DocumentsRepository(
+            apiClient: ApiClient(httpClient: client),
+          ),
+          cacheStore: _InMemoryCacheStore(),
+          filePicker: picker,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Upload a document'));
+    await tester.tap(find.text('Upload a document'));
+    await tester.pump();
+    expect(picker.opened, 1);
+
+    picker.answer.complete(
+      PickedFile(
+        bytes: Uint8List.fromList([1, 2, 3]),
+        name: 'aadhaar.pdf',
+        contentType: 'application/pdf',
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(sent, 1);
+  });
+
+  for (final action in ['Download', 'Share', 'Delete…']) {
+    testWidgets('$action asked for again while on its way is sent once', (
+      tester,
+    ) async {
+      final auth = await _connectedAuth();
+      var sent = 0;
+      final answer = Completer<http.Response>();
+      final client = MockClient((request) {
+        if (request.url.path.endsWith('/documents') && request.method == 'GET') {
+          return Future.value(_json(_oneDocument, 200));
+        }
+        sent++;
+        return answer.future;
+      });
+      await tester.pumpWidget(
+        _wrap(
+          DocumentsScreen(
+            authRepository: auth,
+            documentsRepository: DocumentsRepository(
+              apiClient: ApiClient(httpClient: client),
+            ),
+            cacheStore: _InMemoryCacheStore(),
+            urlOpener: _FakeUrlOpener(),
+            shareService: _FakeShareService(),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      Future<void> ask() async {
+        await tester.tap(find.byIcon(Icons.more_vert));
+        await tester.pumpAndSettle();
+        // No menu opens while the row is busy.
+        if (find.text(action).evaluate().isEmpty) return;
+        await tester.tap(find.text(action));
+        await tester.pumpAndSettle();
+        if (action == 'Delete…') {
+          await tester.tap(find.text('Remove'));
+          await tester.pumpAndSettle();
+        }
+      }
+
+      await ask();
+      await ask();
+      expect(sent, 1);
+
+      answer.complete(
+        _json({'download_url': 'https://example.test/lease.pdf'}, 200),
+      );
+      await tester.pumpAndSettle();
+    });
+  }
 }
