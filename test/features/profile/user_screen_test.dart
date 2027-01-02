@@ -20,13 +20,17 @@ import 'package:pavio_tenant_app/features/profile/profile_repository.dart';
 import 'package:pavio_tenant_app/features/profile/user_screen.dart';
 import 'package:pavio_tenant_app/theme/pavio_theme.dart';
 
-// logout() awaits PushNotifications.unregister(), which calls Firebase.initializeApp() —
+// logout() starts PushNotifications.unregister(), which calls Firebase.initializeApp() —
 // unavailable in the widget-test environment. Same stub as the old settings_screen_test.dart.
 class _NoopPushNotifications extends PushNotifications {
   @override
-  Future<void> register(String accessToken) async {}
+  Future<void> register(Session session) async {}
   @override
-  Future<void> unregister(String accessToken) async {}
+  Future<void> sessionEnding(String residentId) async {}
+  @override
+  Future<void> unregister(Session session) async {}
+  @override
+  Future<void> removeLeftoverToken() async {}
 }
 
 class _InMemorySecureStore implements SecureStore {
