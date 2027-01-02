@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'package:material_ui/material_ui.dart';
@@ -276,4 +277,45 @@ void main() {
     expect(find.text('Priya Kumar'), findsOneWidget);
     expect(find.textContaining('Showing saved data from'), findsOneWidget);
   });
+
+  for (final (what, control) in [
+    ('Set as primary', () => find.text('Set as primary')),
+    ('Delete', () => find.byTooltip('Delete').last),
+  ]) {
+    testWidgets('a double tap on $what sends one request', (tester) async {
+      final auth = await _connectedAuth();
+      var sent = 0;
+      final answer = Completer<http.Response>();
+      final client = MockClient((request) {
+        if (request.method == 'GET') {
+          return Future.value(
+            _json({
+              'emergency_contacts': [
+                {'contact_id': 'contact-1', 'name': 'Priya Kumar', 'phone': '+919888888888', 'is_primary': true},
+                {'contact_id': 'contact-2', 'name': 'Ravi Kumar', 'phone': '+919777777777', 'is_primary': false},
+              ],
+            }, 200),
+          );
+        }
+        sent++;
+        return answer.future;
+      });
+      await tester.pumpWidget(_wrap(_screen(auth: auth, client: client)));
+      await tester.pumpAndSettle();
+
+      // Before the screen is redrawn, and again after.
+      await tester.tap(control());
+      await tester.tap(control());
+      await tester.pump();
+      await tester.tap(control());
+      await tester.pumpAndSettle();
+
+      expect(sent, 1);
+      // The tap on a button that is off does not open the card behind it.
+      expect(find.byType(TextField), findsNothing);
+
+      answer.complete(_json({}, 200));
+      await tester.pumpAndSettle();
+    });
+  }
 }

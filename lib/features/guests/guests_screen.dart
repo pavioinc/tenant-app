@@ -105,6 +105,7 @@ class _GuestsScreenState extends State<GuestsScreen> {
   String? _residentId;
   List<ExpectedGuest> _items = [];
   bool _loading = true;
+  bool _deleting = false;
   bool _stale = false;
   DateTime? _lastSyncedAt;
   String Function(AppLocalizations)? _error;
@@ -151,7 +152,16 @@ class _GuestsScreenState extends State<GuestsScreen> {
   }
 
   Future<void> _delete(ExpectedGuest guest) async {
-    if (_token == null) return;
+    if (_token == null || _deleting) return;
+    setState(() => _deleting = true);
+    try {
+      await _confirmAndDelete(guest);
+    } finally {
+      if (mounted) setState(() => _deleting = false);
+    }
+  }
+
+  Future<void> _confirmAndDelete(ExpectedGuest guest) async {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
@@ -170,7 +180,7 @@ class _GuestsScreenState extends State<GuestsScreen> {
         ],
       ),
     );
-    if (confirmed != true) return;
+    if (confirmed != true || !mounted) return;
     try {
       await _guests.delete(_token!, guest.guestId);
       if (!mounted) return;
@@ -260,7 +270,9 @@ class _GuestsScreenState extends State<GuestsScreen> {
                                   const SizedBox(height: PavioSpacing.s12),
                               itemBuilder: (context, index) => _GuestCard(
                                 guest: _items[index],
-                                onDelete: () => _delete(_items[index]),
+                                onDelete: _deleting
+                                    ? null
+                                    : () => _delete(_items[index]),
                               ),
                             ),
                     ),
@@ -277,7 +289,7 @@ class _GuestCard extends StatelessWidget {
   const _GuestCard({required this.guest, required this.onDelete});
 
   final ExpectedGuest guest;
-  final VoidCallback onDelete;
+  final VoidCallback? onDelete;
 
   @override
   Widget build(BuildContext context) {

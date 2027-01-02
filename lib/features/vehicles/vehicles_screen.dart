@@ -61,6 +61,7 @@ class _VehiclesScreenState extends State<VehiclesScreen> {
   Parking? _parking;
   bool _parkingFailed = false;
   bool _parkingBusy = false;
+  bool _deleting = false;
 
   /// Kept until the request goes through, so that trying again cannot make two.
   final _requestKeys = <String, String>{};
@@ -160,8 +161,19 @@ class _VehiclesScreenState extends State<VehiclesScreen> {
     context,
   ).showSnackBar(SnackBar(content: Text(message)));
 
-  Future<void> _changeParking(Future<Parking> Function() change) async {
+  /// Marks parking busy from the question to the answer, so that a second tap
+  /// cannot ask twice.
+  Future<void> _whileParkingBusy(Future<void> Function() action) async {
+    if (_parkingBusy) return;
     setState(() => _parkingBusy = true);
+    try {
+      await action();
+    } finally {
+      if (mounted) setState(() => _parkingBusy = false);
+    }
+  }
+
+  Future<void> _changeParking(Future<Parking> Function() change) async {
     try {
       final parking = await change();
       if (!mounted) return;
@@ -174,12 +186,16 @@ class _VehiclesScreenState extends State<VehiclesScreen> {
     } catch (_) {
       if (!mounted) return;
       _say(context.l10n.vehiclesSendFailed);
-    } finally {
-      if (mounted) setState(() => _parkingBusy = false);
     }
   }
 
-  Future<void> _requestParking(Vehicle vehicle, VehicleParking parking) async {
+  Future<void> _requestParking(Vehicle vehicle, VehicleParking parking) =>
+      _whileParkingBusy(() => _confirmAndRequestParking(vehicle, parking));
+
+  Future<void> _confirmAndRequestParking(
+    Vehicle vehicle,
+    VehicleParking parking,
+  ) async {
     final l10n = context.l10n;
     final sure = await _confirm(
       title: l10n.vehiclesRequestTitle,
@@ -205,7 +221,13 @@ class _VehiclesScreenState extends State<VehiclesScreen> {
     });
   }
 
-  Future<void> _stopParking(Vehicle vehicle, VehicleParking parking) async {
+  Future<void> _stopParking(Vehicle vehicle, VehicleParking parking) =>
+      _whileParkingBusy(() => _confirmAndStopParking(vehicle, parking));
+
+  Future<void> _confirmAndStopParking(
+    Vehicle vehicle,
+    VehicleParking parking,
+  ) async {
     final requested = parking.state == 'requested';
     final lastDay = parking.stopLastDay;
     final notStarted =
@@ -227,11 +249,20 @@ class _VehiclesScreenState extends State<VehiclesScreen> {
   }
 
   Future<void> _delete(Vehicle vehicle) async {
-    if (_token == null) return;
+    if (_token == null || _deleting) return;
     if (_parking?.byVehicle[vehicle.vehicleId]?.state == 'requested') {
       _say(context.l10n.vehiclesWithdrawFirst);
       return;
     }
+    setState(() => _deleting = true);
+    try {
+      await _confirmAndDelete(vehicle);
+    } finally {
+      if (mounted) setState(() => _deleting = false);
+    }
+  }
+
+  Future<void> _confirmAndDelete(Vehicle vehicle) async {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
@@ -250,7 +281,7 @@ class _VehiclesScreenState extends State<VehiclesScreen> {
         ],
       ),
     );
-    if (confirmed != true) return;
+    if (confirmed != true || !mounted) return;
     try {
       await _vehicles.delete(_token!, vehicle.vehicleId);
       if (!mounted) return;
@@ -305,6 +336,7 @@ class _VehiclesScreenState extends State<VehiclesScreen> {
       vehicle: vehicle,
       parking: parking,
       noSpace: mayAsk && full,
+      canRequest: mayAsk && !full,
       onRequest: mayAsk && !full && !_parkingBusy
           ? () => _requestParking(vehicle, parking)
           : null,
@@ -315,7 +347,7 @@ class _VehiclesScreenState extends State<VehiclesScreen> {
               (parking.state == 'requested' || parking.stopLastDay != null)
           ? () => _stopParking(vehicle, parking)
           : null,
-      onDelete: () => _delete(vehicle),
+      onDelete: _deleting ? null : () => _delete(vehicle),
     );
   }
 
@@ -439,6 +471,7 @@ class _VehicleRow extends StatelessWidget {
     required this.onDelete,
     this.parking,
     this.noSpace = false,
+    this.canRequest = false,
     this.onRequest,
     this.onStop,
   });
@@ -446,9 +479,10 @@ class _VehicleRow extends StatelessWidget {
   final Vehicle vehicle;
   final VehicleParking? parking;
   final bool noSpace;
+  final bool canRequest;
   final VoidCallback? onRequest;
   final VoidCallback? onStop;
-  final VoidCallback onDelete;
+  final VoidCallback? onDelete;
 
   @override
   Widget build(BuildContext context) {
@@ -505,7 +539,7 @@ class _VehicleRow extends StatelessWidget {
                   const SizedBox(height: 3),
                   Text(l10n.vehiclesNoSpace, style: PavioText.caption),
                 ],
-                if (onRequest != null)
+                if (canRequest)
                   TextButton(
                     onPressed: onRequest,
                     style: TextButton.styleFrom(
@@ -530,7 +564,7 @@ class _VehicleRow extends StatelessWidget {
               borderRadius: BorderRadius.circular(PavioRadius.lg),
             ),
             onSelected: (value) =>
-                value == 'stop' ? onStop?.call() : onDelete(),
+                value == 'stop' ? onStop?.call() : onDelete?.call(),
             itemBuilder: (context) => [
               if (onStop != null)
                 PopupMenuItem<String>(
@@ -560,6 +594,7 @@ class _VehicleRow extends StatelessWidget {
                 ),
               PopupMenuItem<String>(
                 value: 'delete',
+                enabled: onDelete != null,
                 height: 46,
                 child: Row(
                   children: [

@@ -138,6 +138,10 @@ class _PaymentsScreenState extends State<PaymentsScreen> {
   UnbilledCharges? _unbilled;
   String Function(AppLocalizations)? _unbilledError;
   String? _payingInvoiceId;
+
+  /// An order is being made. Apart from [_payingInvoiceId], which waits on the
+  /// checkout to answer, so that a checkout that never does cannot stop paying.
+  bool _creatingOrder = false;
   bool _loading = true;
   bool _stale = false;
   DateTime? _lastSyncedAt;
@@ -262,16 +266,21 @@ class _PaymentsScreenState extends State<PaymentsScreen> {
   }
 
   Future<void> _pay(PendingInvoice invoice) async {
-    if (_token == null) return;
+    if (_token == null || _creatingOrder) return;
+    _creatingOrder = true;
     setState(() => _payingInvoiceId = invoice.invoiceId);
     try {
       final idempotencyKey =
           '${invoice.invoiceId}-${DateTime.now().microsecondsSinceEpoch}';
-      final order = await _payments.createOrder(
-        _token!,
-        invoiceId: invoice.invoiceId,
-        idempotencyKey: idempotencyKey,
-      );
+      // A request that is never answered would otherwise leave Pay doing nothing.
+      // An order that arrives late is not opened, so nothing is charged for it.
+      final order = await _payments
+          .createOrder(
+            _token!,
+            invoiceId: invoice.invoiceId,
+            idempotencyKey: idempotencyKey,
+          )
+          .timeout(const Duration(seconds: 30));
       if (!mounted) return;
       if (order.keyId == null) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -317,6 +326,9 @@ class _PaymentsScreenState extends State<PaymentsScreen> {
       ScaffoldMessenger.of(
         context,
       ).showSnackBar(SnackBar(content: Text(context.l10n.paymentsStartFailed)));
+    } finally {
+      _creatingOrder = false;
+      if (mounted) setState(() {});
     }
   }
 
@@ -552,7 +564,9 @@ class _PaymentsScreenState extends State<PaymentsScreen> {
                           : l10n.paymentsPayAmount(
                               _formatInr(primaryInvoice.amount),
                             ),
-                      loading: _payingInvoiceId == primaryInvoice.invoiceId,
+                      loading:
+                          _creatingOrder ||
+                          _payingInvoiceId == primaryInvoice.invoiceId,
                       onPressed: _stale ? _load : () => _pay(primaryInvoice),
                     ),
                 ],
